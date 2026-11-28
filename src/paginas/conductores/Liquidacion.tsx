@@ -324,12 +324,20 @@ function DetalleLiquidacion({
             <Pastilla tono="ok">
               Liquidado el {fechaCorta(c.pagada.fechaPago)} por {moneda(c.pagada.total)}
             </Pastilla>
+            <span className="dato-sec">
+              {c.costoVehiculos
+                ? `Su nomina (${moneda(c.costoVehiculos)}) ya esta cargada a sus vehiculos.`
+                : "Su nomina se carga a los vehiculos al cerrar la nomina."}
+            </span>
             <button className="btn-secondary" onClick={() => setVerHoja(true)}>
               Hoja para el conductor
             </button>
             <button
               className="btn-link"
-              onClick={() => window.confirm("¿Quitar la liquidacion?") && accion(() => apiConductores.quitarPago(c.empleadoId, mes))}
+              onClick={() =>
+                window.confirm("¿Quitar la liquidacion? Tambien se quita su nomina de los gastos de los vehiculos.") &&
+                accion(() => apiConductores.quitarPago(c.empleadoId, mes))
+              }
             >
               Quitar liquidacion
             </button>
@@ -345,8 +353,14 @@ function DetalleLiquidacion({
             <button
               className="btn-primary"
               disabled={c.totalAPagar === null}
-              title={c.totalAPagar === null ? "Faltan los parametros de nomina del ano" : "Guarda la liquidacion con esta fecha (aparte de la nomina)"}
-              onClick={() => accion(() => apiConductores.pagar(c.empleadoId, mes, fechaPago))}
+              title={
+                c.totalAPagar === null ? "Faltan los parametros de nomina del ano" : "Guarda la liquidacion con esta fecha y carga su nomina a sus vehiculos"
+              }
+              onClick={() =>
+                window.confirm(
+                  `¿Liquidar a ${c.nombre} por ${moneda(c.totalAPagar)}? Su nomina se carga de una vez a los gastos de sus vehiculos (para la rentabilidad y el reparto a socios) y en Nomina su linea queda con estos valores.`,
+                ) && accion(() => apiConductores.pagar(c.empleadoId, mes, fechaPago))
+              }
             >
               Liquidar
             </button>

@@ -255,7 +255,6 @@ const INDICADORES = [en("indicador-transito", 0, 0), en("indicador-finalizados",
  * Inicio por defecto de un rol (el que se ve sin personalizar):
  * - Administrativas: la operacion, los pendientes (documentos, cumplidos y
  *   Sofi te cuenta), las fichas de por facturar y los dias de cobro.
-
  * - Total: lo mismo con las cifras del mes, la rentabilidad y los dias de cobro.
  * - M&C: la operacion, lo suyo (cifras y rentabilidad de sus carros) y Sofi.
  */

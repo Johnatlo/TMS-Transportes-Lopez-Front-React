@@ -2353,6 +2353,20 @@ export interface LineaNomina {
   repartoManual: boolean;
   /** Lo que va al gasto: al reparto del empleado (general) y al vehiculo de la UPC. */
   gasto: { general: number; upc: number; total: number };
+  /**
+   * Conductor ya liquidado en Cuentas conductores > Liquidacion: la linea queda
+   * con esos valores (no se edita). `costo`: lo que se cargo a los vehiculos al
+   * liquidarlo (null: se carga al cerrar la nomina).
+   */
+  liquidada: {
+    fechaPago: string;
+    totalPagado: number;
+    neto: number;
+    producido: number;
+    integro: number;
+    viajes: number;
+    costo: number | null;
+  } | null;
 }
 
 /** Un prestamo de un empleado visto desde su nomina o su liquidacion: saldo y lo que se descuenta el mes. */
@@ -2883,6 +2897,8 @@ export interface LiquidacionConductor {
   pagada: { fechaPago: string; total: number } | null;
   /** true: es la foto guardada al pagar (no se recalcula). */
   congelada?: boolean;
+  /** Lo que se cargo a los vehiculos al liquidarlo (su nomina); null o ausente si no se cargo nada. */
+  costoVehiculos?: number | null;
 }
 
 /** Liquidacion de todos los conductores de un mes. */

@@ -14,9 +14,14 @@
  *   escribe a mano y se puede volver al del sistema. En cada linea tambien
  *   van los dias, el vehiculo y un ajuste con nota. Se ve lo que se le paga al empleado y el
  *   costo del empleador (aportes redondeados a la centena + provisiones).
- * - Aprobar crea un gasto por empleado en el libro (categoria Nomina) por su
- *   costo total, causado por dias entre los meses del periodo: el del
- *   conductor a su vehiculo, el de oficina a su reparto. Reabrir los borra.
+ * - Los conductores se liquidan en Cuentas conductores > Liquidacion: al
+ *   liquidarlo su costo ya se carga a sus vehiculos, y aqui su linea queda con
+ *   esos valores (aviso "Liquidado", sin editar) y los viajes que se tomaron.
+ * - Cerrar la nomina la deja para planillas y contabilidad: guarda el calculo
+ *   y lleva a gastos a los que aun no tienen el suyo (oficina y conductores
+ *   sin liquidar), causado por dias entre los meses del periodo: el del
+ *   conductor a su vehiculo, el de oficina a su reparto. Reabrir los borra
+ *   (no los de las liquidaciones de conductores).
  * - Exportar saca el Excel con las columnas del modelo de nomina.
  */
 import { useEffect, useState } from "react";
@@ -116,6 +121,9 @@ function Liquidaciones({
   }
   const borrador = n?.estado === "BORRADOR";
   const problemas = n?.lineas.filter((l) => l.problema) ?? [];
+  /** Conductores ya liquidados en Cuentas conductores con su costo cargado (al cerrar no se cargan otra vez). */
+  const liquidados = n?.lineas.filter((l) => l.liquidada) ?? [];
+  const aGastos = n?.lineas.filter((l) => !(l.liquidada && l.liquidada.costo !== null)).reduce((s, l) => s + l.gasto.total, 0) ?? 0;
   const faltan = n
     ? empleados.filter((e) => !n.lineas.some((l) => l.empleadoId === e.id) && e.fechaIngreso <= n.hasta && (!e.fechaRetiro || e.fechaRetiro >= n.desde))
     : [];
@@ -168,11 +176,14 @@ function Liquidaciones({
                   style={{ marginLeft: "auto" }}
                   disabled={problemas.length > 0 || !n.lineas.length}
                   onClick={() =>
-                    window.confirm(`¿Aprobar la nomina ${periodo(n)}? Se crea un gasto por empleado (${moneda(n.totales.costoTotal)} en total).`) &&
-                    accion(() => apiNomina.aprobar(n.id))
+                    window.confirm(
+                      `¿Cerrar la nomina ${periodo(n)}? Queda para planillas y contabilidad.` +
+                        (liquidados.length ? ` Los ${liquidados.length} conductor(es) ya liquidados no se cargan otra vez a los vehiculos.` : "") +
+                        ` Se llevan a gastos ${moneda(aGastos)} de los demas.`,
+                    ) && accion(() => apiNomina.aprobar(n.id))
                   }
                 >
-                  Aprobar y llevar a gastos
+                  Cerrar nomina
                 </button>
                 <button className="btn-link" onClick={() => window.confirm("¿Borrar esta nomina?") && accion(() => apiNomina.borrar(n.id))}>
                   Borrar
@@ -190,7 +201,13 @@ function Liquidaciones({
             )}
           </div>
           {borrador && problemas.length > 0 && (
-            <div className="alert warning">Para aprobar falta: {problemas.map((l) => `${l.nombre} (${l.problema})`).join("; ")}</div>
+            <div className="alert warning">Para cerrar falta: {problemas.map((l) => `${l.nombre} (${l.problema})`).join("; ")}</div>
+          )}
+          {liquidados.length > 0 && (
+            <div className="alert info">
+              {liquidados.length} conductor(es) ya se liquidaron en Cuentas conductores: su nomina queda con los valores de esa liquidacion y su costo ya esta
+              en los vehiculos. Para cambiar uno, quita su liquidacion alla.
+            </div>
           )}
           <div className="panel" style={{ overflowX: "auto" }}>
             <table className="tabla tabla-nomina">
@@ -316,7 +333,8 @@ function FilaLinea({
   alDescontar: (prestamoId: number, valor: number | null) => void;
   alQuitar: () => void;
 }) {
-  const borrador = n.estado === "BORRADOR" && editable;
+  // Liquidado en Cuentas conductores: la linea queda como se liquido (no se edita).
+  const borrador = n.estado === "BORRADOR" && editable && !l.liquidada;
   const c = l.calculo;
   const [nota, setNota] = useState(l.notaAjuste ?? "");
   useEffect(() => setNota(l.notaAjuste ?? ""), [l.notaAjuste]);
@@ -452,6 +470,21 @@ function FilaLinea({
           )}
         </td>
       </tr>
+      {l.liquidada && (
+        <tr className="fila-liquidada">
+          <td colSpan={12}>
+            <Pastilla tono="ok">Liquidado el {fechaCorta(l.liquidada.fechaPago)} en Cuentas conductores</Pastilla>{" "}
+            <span className="dato-sec">
+              {l.liquidada.viajes} viaje(s) · producido {moneda(l.liquidada.producido + l.liquidada.integro)} · neto {moneda(l.liquidada.neto)} · se le pago{" "}
+              {moneda(l.liquidada.totalPagado)} ·{" "}
+              {l.liquidada.costo !== null ? `cargado a los vehiculos ${moneda(l.liquidada.costo)}` : "su costo se carga a los vehiculos al cerrar la nomina"}
+            </span>{" "}
+            <button className="btn-link" onClick={alVerViajes}>
+              Ver los viajes
+            </button>
+          </td>
+        </tr>
+      )}
       {abierta && (
         <tr>
           <td colSpan={12}>

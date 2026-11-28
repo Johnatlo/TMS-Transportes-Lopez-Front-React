@@ -3642,7 +3642,6 @@ _920 funciones, componentes, métodos y rutas en 138 archivos._
   Inicio por defecto de un rol (el que se ve sin personalizar):
   - Administrativas: la operacion, los pendientes (documentos, cumplidos y
     Sofi te cuenta), las fichas de por facturar y los dias de cobro.
-
   - Total: lo mismo con las cifras del mes, la rentabilidad y los dias de cobro.
   - M&C: la operacion, lo suyo (cifras y rentabilidad de sus carros) y Sofi.
 
@@ -3747,9 +3746,14 @@ _920 funciones, componentes, métodos y rutas en 138 archivos._
 >   escribe a mano y se puede volver al del sistema. En cada linea tambien
 >   van los dias, el vehiculo y un ajuste con nota. Se ve lo que se le paga al empleado y el
 >   costo del empleador (aportes redondeados a la centena + provisiones).
-> - Aprobar crea un gasto por empleado en el libro (categoria Nomina) por su
->   costo total, causado por dias entre los meses del periodo: el del
->   conductor a su vehiculo, el de oficina a su reparto. Reabrir los borra.
+> - Los conductores se liquidan en Cuentas conductores > Liquidacion: al
+>   liquidarlo su costo ya se carga a sus vehiculos, y aqui su linea queda con
+>   esos valores (aviso "Liquidado", sin editar) y los viajes que se tomaron.
+> - Cerrar la nomina la deja para planillas y contabilidad: guarda el calculo
+>   y lleva a gastos a los que aun no tienen el suyo (oficina y conductores
+>   sin liquidar), causado por dias entre los meses del periodo: el del
+>   conductor a su vehiculo, el de oficina a su reparto. Reabrir los borra
+>   (no los de las liquidaciones de conductores).
 > - Exportar saca el Excel con las columnas del modelo de nomina.
 
 - **`Nomina()`** · _componente React_
