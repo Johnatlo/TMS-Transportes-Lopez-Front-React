@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_912 funciones, componentes, métodos y rutas en 137 archivos._
+_920 funciones, componentes, métodos y rutas en 138 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (279)
@@ -206,7 +206,7 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 - [`src/componentes/PantallaAcceso.tsx`](#srccomponentespantallaaccesotsx) (2)
 - [`src/componentes/ReintentarViaje.tsx`](#srccomponentesreintentarviajetsx) (3)
 - [`src/componentes/Seccion.tsx`](#srccomponentessecciontsx) (1)
-- [`src/componentes/Shell.tsx`](#srccomponentesshelltsx) (4)
+- [`src/componentes/Shell.tsx`](#srccomponentesshelltsx) (6)
 - [`src/componentes/TablaDatos.tsx`](#srccomponentestabladatostsx) (21)
 - [`src/componentes/clicFuera.ts`](#srccomponentesclicfuerats) (1)
 - [`src/componentes/excelConsecutivos.ts`](#srccomponentesexcelconsecutivosts) (9)
@@ -263,12 +263,13 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 - [`src/paginas/gastos/facturasCredito.ts`](#srcpaginasgastosfacturascreditots) (2)
 - [`src/paginas/gastos/nombres.ts`](#srcpaginasgastosnombrests) (1)
 - [`src/paginas/inicio/DatosInicio.tsx`](#srcpaginasiniciodatosiniciotsx) (2)
+- [`src/paginas/inicio/FichaInicio.tsx`](#srcpaginasiniciofichainiciotsx) (5)
 - [`src/paginas/inicio/Inicio.tsx`](#srcpaginasinicioiniciotsx) (4)
 - [`src/paginas/inicio/MarcoTarjeta.tsx`](#srcpaginasiniciomarcotarjetatsx) (4)
 - [`src/paginas/inicio/ResumenInicio.tsx`](#srcpaginasinicioresumeniniciotsx) (2)
 - [`src/paginas/inicio/TablasInicio.tsx`](#srcpaginasiniciotablasiniciotsx) (9)
 - [`src/paginas/inicio/Tarjetas.tsx`](#srcpaginasiniciotarjetastsx) (17)
-- [`src/paginas/inicio/TarjetasSofi.tsx`](#srcpaginasiniciotarjetassofitsx) (11)
+- [`src/paginas/inicio/TarjetasSofi.tsx`](#srcpaginasiniciotarjetassofitsx) (12)
 - [`src/paginas/inicio/catalogoInicio.ts`](#srcpaginasiniciocatalogoiniciots) (9)
 - [`src/paginas/inicio/reglasInicio.ts`](#srcpaginasinicioreglasiniciots) (10)
 - [`src/paginas/nomina/Empleados.tsx`](#srcpaginasnominaempleadostsx) (4)
@@ -1837,6 +1838,12 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 - **`leerContraido()`** · _función_
   Preferencia del menu contraido. Solo es comodidad: si falla, se ignora.
 
+- **`saludoDeLaHora(hora)`** · _función_
+  Saludo segun la hora: "Buenos dias" hasta las 12, "Buenas tardes" hasta las 7 de la noche.
+
+- **`primerNombre(nombre)`** · _función_
+  "MARIA fernanda lopez" -> "Maria" (el primer nombre, para el saludo).
+
 - **`Shell()`** · _componente React_
   Marco de la aplicacion, siguiendo el template de docs/template de ejemplo.png:
   menu lateral claro con iconos, la empresa abajo y el boton para contraerlo;
@@ -3371,6 +3378,31 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
   conteos al backend. El sistema no recibe GPS: el estado y la posicion salen
   de las citas de cargue y descargue.
 
+### `src/paginas/inicio/FichaInicio.tsx`
+
+> La ficha de indicador del Inicio (como la maqueta D con la letra de la F):
+> una etiqueta de color arriba, la cifra grande en letra fina con su unidad
+> ("605 M", "127 viajes") y el titulo abajo. La usan las cifras de operacion,
+> las de dinero y las fichas de cada modulo arrastrado desde la barra lateral.
+
+- **`cifraCorta(v)`** · _función_
+  Cifra corta para que quepa grande: 634.669.761 -> "634,7" "M";
+  2.644.019.224 -> "2,6" "mil M"; 45.300 -> "45" "mil".
+
+- **`etiquetaVariacion(v)`** · _función_
+  Etiqueta de la variacion contra el periodo anterior: "▲ +12%" o "▼ -8%" (signo y flecha, no solo color).
+
+- **`Valor({...})`** · _componente React_
+  Numero que cuenta hasta su valor al aparecer; los textos van tal cual.
+
+- **`Ficha({...})`** · _componente React_
+  Una ficha: etiqueta (opcional), cifra con unidad y titulo. `pesos` pone el
+  "$" pequeno antes de la cifra; `tamano` "grande" es la principal de una
+  tarjeta y "mini" las de al lado.
+
+- **`FichaPesos({...})`** · _componente React_
+  Ficha de pesos: la cifra corta con su unidad ("$634,7 M").
+
 ### `src/paginas/inicio/Inicio.tsx`
 
 > Pagina de Inicio personalizable: una rejilla de tarjetas que cada usuario
@@ -3435,17 +3467,19 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 
 ### `src/paginas/inicio/TablasInicio.tsx`
 
-> Las seis tablas de pendientes del Inicio, una por modulo de la barra
-> lateral (se agregan arrastrando su pestana al Inicio). Cada una pide sus
-> datos a la API de su modulo (las mismas reglas de esa pantalla) solo
-> cuando esta puesta, y lleva a la pantalla completa.
+> Las fichas de pendientes del Inicio, una por modulo de la barra lateral (se
+> agregan arrastrando su pestana al Inicio). En vez de la tabla entera, cada
+> una trae fichas de indicador: la cifra principal, dos datos al lado y lo
+> primero por atender, que abre su registro. "Abrir" lleva a la pantalla
+> completa. Cada una pide sus datos a la API de su modulo (las mismas reglas
+> de esa pantalla) solo cuando esta puesta.
 
-- **`TablaTarjeta({...})`** · _componente React_
-  Tabla de una tarjeta: encabezado con el conteo (y el total si hay), las
-  primeras FILAS filas (cada una abre su registro) y un vacio amable.
+- **`corto(pesos)`** · _función_
+  "$19,4 M" corto, para las fichas pequenas.
 
-- **`conTotal(valor)`** · _función_
-  " · total $1.234.567"
+- **`FichaModulo({...})`** · _componente React_
+  Tarjeta de un modulo: la ficha principal, las fichas pequenas y lo primero
+  por atender (abre su registro). Si no hay nada, "Al dia".
 
 - **`PorFacturar()`** · _componente React_
   Cuadro pagos por facturar: listos para facturar y enviados sin factura (la alerta de facturacion de cada viaje).
@@ -3474,7 +3508,7 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 > espacio que le da la rejilla (o su alto natural en el celular).
 
 - **`TarjetaCifra(props)`** · _componente React_
-  Tarjeta de una sola cifra.
+  Tarjeta de una sola cifra: una ficha (etiqueta, cifra grande y titulo).
 
 - **`Transito()`** · _componente React_
   Vehiculos en transito (entre la cita de cargue y la de descargue).
@@ -3534,10 +3568,14 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 ### `src/paginas/inicio/TarjetasSofi.tsx`
 
 > Tarjetas del Inicio que salen del resumen (useResumen): "Sofi te cuenta" y
-> las de dinero (cifras del mes, dias de cobro, rentabilidad y reparto).
+> las de dinero (cifras del mes, dias de cobro, rentabilidad y reparto), con
+> fichas de indicador en vez de tablas.
 
 - **`nombreMes(mes)`** · _función_
   Nombre de un mes: "2026-11" -> "noviembre de 2026".
+
+- **`soloMes(mes)`** · _función_
+  "2026-11" -> "Noviembre" (para titulos).
 
 - **`diaCobro(fecha)`** · _función_
   "2026-12-01" -> "lun 01/12".
@@ -3549,25 +3587,28 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
   La parte del resumen de una tarjeta: el esqueleto mientras llega, el error
   con reintentar, o la tarjeta con sus datos.
 
-- **`GrupoPendientes({...})`** · _componente React_
-  Un grupo de una prioridad: sus primeros pendientes y "Ver los N".
+- **`recordatorios(prioridades)`** · _función_
+  Los recordatorios uno detras de otro, en orden de prioridad (1. documentos,
+  2. papeles, 3. facturacion, 4. incidencias) y, dentro de cada grupo, los
+  urgentes primero.
 
-- **`Prioridad({...})`** · _componente React_
-  Una prioridad con sus grupos; se puede plegar. Abierta si tiene pendientes.
+- **`SofiOrbe({...})`** · _componente React_
+  Sofi: una bolita violeta con ojos que parpadean. Respira tranquila si todo
+  esta al dia, atenta si hay pendientes y en durazno si hay algo urgente.
 
 - **`SofiTeCuenta()`** · _componente React_
-  Sofi te cuenta: lo pendiente en orden de prioridad (1. documentos por
-  vencer, 2. papeles, 3. facturacion, 4. incidencias del sistema). Cada cosa
-  lleva a la pantalla que la resuelve.
+  Sofi te cuenta: un recordatorio a la vez, en orden de prioridad, con
+  flechas para pasar al siguiente y "Ver" para ir a la pantalla que lo
+  resuelve. Si el grupo tiene mas de los que trae, ofrece verlos todos.
 
 - **`CifrasDelMes()`** · _componente React_
   Cifras del mes de los carros que el rol ve, contra el mes anterior hasta el mismo dia.
 
 - **`DiasDeCobro()`** · _componente React_
-  Dias de cobro: la cartera vencida y lo que vence en los proximos 15 dias, por dia.
+  Dias de cobro: lo vencido en grande y lo que vence en los proximos 15 dias.
 
 - **`RentabilidadDelMes()`** · _componente React_
-  Rentabilidad del mes: lo que dejan los carros (y la empresa, solo el rol total) y los que mas y menos dejan.
+  Rentabilidad del mes: la utilidad en grande, la de cada grupo en fichas y los carros que mas y menos dejan.
 
 - **`RepartoDelMes()`** · _componente React_
   Reparto a socios del mes anterior: lo de cada socio y si ya se aprobo.
@@ -3578,7 +3619,9 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 > poner) y el inicio por defecto de cada rol. Sin React: se prueba aparte.
 
 - **`tabla(id, titulo, descripcion, ruta)`** · _función_
-  Una tabla de pendientes de un modulo (6 x 5, se arrastra desde su pestana).
+  Las fichas de pendientes de un modulo (3 x 4, se arrastran desde su
+  pestana). Antes eran tablas enteras: los inicios guardados con ese tamano
+  se encogen al maximo (inicioUsable).
 
 - **`definicion(id)`** · _función_
   La definicion de una tarjeta (undefined si ya no existe).
@@ -3598,7 +3641,8 @@ _912 funciones, componentes, métodos y rutas en 137 archivos._
 - **`inicioDelRol(rol)`** · _función_
   Inicio por defecto de un rol (el que se ve sin personalizar):
   - Administrativas: la operacion, los pendientes (documentos, cumplidos y
-    Sofi te cuenta) y el Cuadro pagos por facturar.
+    Sofi te cuenta), las fichas de por facturar y los dias de cobro.
+
   - Total: lo mismo con las cifras del mes, la rentabilidad y los dias de cobro.
   - M&C: la operacion, lo suyo (cifras y rentabilidad de sus carros) y Sofi.
 

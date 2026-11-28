@@ -678,7 +678,8 @@ export const api = {
 // Ayudas de presentacion
 // ---------------------------------------------------------------------------
 
-const FORMATO_MONEDA = new Intl.NumberFormat("es-CO");
+/** Pesos sin centavos: las sumas de fletes repartidos podian salir con decimales ("2.644.019.224,483"). */
+const FORMATO_MONEDA = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
 
 /**
  * Formato que entiende <input type="datetime-local">: YYYY-MM-DDTHH:mm.

@@ -167,6 +167,17 @@ function leerContraido(): boolean {
   }
 }
 
+/** Saludo segun la hora: "Buenos dias" hasta las 12, "Buenas tardes" hasta las 7 de la noche. */
+export function saludoDeLaHora(hora = new Date().getHours()): string {
+  return hora < 12 ? "Buenos dias" : hora < 19 ? "Buenas tardes" : "Buenas noches";
+}
+
+/** "MARIA fernanda lopez" -> "Maria" (el primer nombre, para el saludo). */
+export function primerNombre(nombre: string | undefined | null): string {
+  const n = (nombre ?? "").trim().split(/\s+/)[0] ?? "";
+  return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : "";
+}
+
 /**
  * Marco de la aplicacion, siguiendo el template de docs/template de ejemplo.png:
  * menu lateral claro con iconos, la empresa abajo y el boton para contraerlo;
@@ -329,7 +340,16 @@ export default function Shell() {
           <div className="titulo-pagina">
             {/* Migas de pan: el grupo del menu y la pantalla. */}
             {grupoActual && <span className="crumb">{grupoActual}</span>}
-            <h1>{actual?.etiqueta ?? "SOFI"}</h1>
+            {actual?.ruta === "/dashboard" ? (
+              // En el Inicio, el saludo con la letra fina y el nombre en durazno (la maqueta D).
+              <h1 className="saludo-inicio">
+                {saludoDeLaHora()}
+                {usuario?.nombre ? ", " : ""}
+                <span className="palabra-destacada">{primerNombre(usuario?.nombre)}</span>
+              </h1>
+            ) : (
+              <h1>{actual?.etiqueta ?? "SOFI"}</h1>
+            )}
           </div>
           <div className="actions">
             <button className="btn-primary boton-con-texto" onClick={() => navegar("/despacho")}>

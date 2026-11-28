@@ -546,7 +546,8 @@ textarea { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border: 1px soli
   background: var(--color-surface); border: 1px solid var(--color-border);
   border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-card);
 }
-.indicadores { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+/* Las cifras se reparten el ancho: 3, 4 o 5 en una fila (antes eran 4 fijas y la quinta quedaba sola abajo). */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); padding: 0; }
 .indicador { padding: 1.1rem 1.3rem; border-left: 1px solid var(--color-border); }
 .indicador:first-child { border-left: none; }
 .indicador-titulo { display: flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; color: var(--gris-700); font-weight: 500; }
@@ -650,7 +651,7 @@ textarea { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border: 1px soli
 
 @media (max-width: 1200px) {
   .tablero-cuerpo { grid-template-columns: 1fr; }
-  .indicadores { grid-template-columns: repeat(2, 1fr); }
+
 }
 
 /* Los botones redondos no heredan el padding de los botones generales: con

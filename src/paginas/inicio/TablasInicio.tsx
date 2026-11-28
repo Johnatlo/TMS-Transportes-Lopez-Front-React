@@ -1,134 +1,107 @@
 /**
- * Las seis tablas de pendientes del Inicio, una por modulo de la barra
- * lateral (se agregan arrastrando su pestana al Inicio). Cada una pide sus
- * datos a la API de su modulo (las mismas reglas de esa pantalla) solo
- * cuando esta puesta, y lleva a la pantalla completa.
+ * Las fichas de pendientes del Inicio, una por modulo de la barra lateral (se
+ * agregan arrastrando su pestana al Inicio). En vez de la tabla entera, cada
+ * una trae fichas de indicador: la cifra principal, dos datos al lado y lo
+ * primero por atender, que abre su registro. "Abrir" lleva a la pantalla
+ * completa. Cada una pide sus datos a la API de su modulo (las mismas reglas
+ * de esa pantalla) solo cuando esta puesta.
  */
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiConductores, apiCuadro, apiGastos, apiSeguimiento, hoyColombia, moneda, soloDia } from "../../api/cliente";
+import { apiConductores, apiCuadro, apiGastos, apiSeguimiento, hoyColombia, soloDia } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
-import { IconoBomba, IconoCartera, IconoCuentaViaje, IconoDocumento, IconoRecibo, IconoViajes } from "../../componentes/Iconos";
 import { agruparPorTanqueo } from "../cuadro/tanqueos";
 import { useInicio } from "./DatosInicio";
 import { BotonIr, ErrorTarjeta, Esqueleto, Marco } from "./MarcoTarjeta";
+import { cifraCorta, Ficha, FichaPesos } from "./FichaInicio";
 
-/** Cuantas filas se pintan (el resto se ve en la pantalla del modulo). */
-const FILAS = 30;
-
-/** Una columna de una tabla del Inicio. */
-interface Columna<T> {
-  titulo: string;
-  celda: (f: T) => ReactNode;
-  num?: boolean;
-}
+/** "$19,4 M" corto, para las fichas pequenas. */
+const corto = (pesos: number) => {
+  const c = cifraCorta(pesos);
+  return `$${c.valor}${c.unidad ? ` ${c.unidad}` : ""}`;
+};
 
 /**
- * Tabla de una tarjeta: encabezado con el conteo (y el total si hay), las
- * primeras FILAS filas (cada una abre su registro) y un vacio amable.
+ * Tarjeta de un modulo: la ficha principal, las fichas pequenas y lo primero
+ * por atender (abre su registro). Si no hay nada, "Al dia".
  */
-function TablaTarjeta<T>({
+function FichaModulo<T>({
   titulo,
-  icono,
   ruta,
   estado,
   filas,
-  columnas,
-  clave,
-  abrir,
-  resumen,
+  principal,
+  minis,
+  primero,
   vacio,
 }: {
   titulo: string;
-  icono: ReactNode;
   ruta: string;
   estado: { cargando: boolean; error: string | null; recargar: () => void };
   filas: T[] | null;
-  columnas: Columna<T>[];
-  clave: (f: T) => string | number;
-  abrir: (f: T) => string;
-  resumen?: ReactNode;
+  /** La ficha grande (con todas las filas). */
+  principal: (filas: T[]) => ReactNode;
+  /** Las fichas pequenas de al lado. */
+  minis?: (filas: T[]) => ReactNode;
+  /** Lo primero por atender: su texto y a donde lleva. */
+  primero?: { texto: (f: T) => string; abrir: (f: T) => string };
   vacio: string;
 }) {
   const navegar = useNavigate();
   return (
-    <Marco titulo={titulo} icono={icono} acciones={<BotonIr ruta={ruta} />}>
+    <Marco titulo={titulo} acciones={<BotonIr ruta={ruta} texto="Abrir" />}>
       {!filas ? (
         estado.error ? (
           <ErrorTarjeta mensaje={estado.error} alReintentar={estado.recargar} />
         ) : (
-          <Esqueleto filas={4} />
+          <Esqueleto filas={3} />
         )
+      ) : filas.length === 0 ? (
+        <Ficha tamano="grande" valor="Al dia" titulo={vacio} etiqueta="Nada pendiente" tono="ok" />
       ) : (
-        <>
-          <p className="dato-sec tabla-inicio-resumen">
-            {filas.length === 1 ? "1 registro" : `${filas.length} registros`}
-            {resumen}
-            {filas.length > FILAS ? ` · se ven los primeros ${FILAS}` : ""}
-          </p>
-          <table className="tabla-tablero tabla-inicio">
-            <thead>
-              <tr>
-                {columnas.map((c) => (
-                  <th key={c.titulo} className={c.num ? "num" : undefined}>
-                    {c.titulo}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filas.slice(0, FILAS).map((f) => (
-                <tr key={clave(f)} className="fila-clic" onClick={() => navegar(abrir(f))}>
-                  {columnas.map((c) => (
-                    <td key={c.titulo} className={c.num ? "num" : undefined}>
-                      {c.celda(f)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              {filas.length === 0 && (
-                <tr>
-                  <td colSpan={columnas.length} className="vacio-tablero">
-                    {vacio}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </>
+        <div className="ficha-modulo">
+          <div className="fichas-fila">
+            {principal(filas)}
+            {minis?.(filas)}
+          </div>
+          {primero && (
+            <button className="ficha-primero" onClick={() => navegar(primero.abrir(filas[0]))} title="Abrir">
+              <span className="dato-sec">Primero:</span> <span className="ficha-primero-texto">{primero.texto(filas[0])}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          )}
+        </div>
       )}
     </Marco>
   );
 }
-
-/** " · total $1.234.567" */
-const conTotal = (valor: number) => ` · total ${moneda(valor)}`;
 
 /** Cuadro pagos por facturar: listos para facturar y enviados sin factura (la alerta de facturacion de cada viaje). */
 function PorFacturar() {
   const d = useDatos(() => apiSeguimiento.papeles(), []);
   const filas = d.datos ? d.datos.filter((f) => f.alertaFacturacion).sort((a, b) => a.fecha.localeCompare(b.fecha)) : null;
   return (
-    <TablaTarjeta
-      titulo="Cuadro pagos: por facturar"
-      icono={<IconoDocumento />}
+    <FichaModulo
+      titulo="Por facturar"
       ruta="/cuadro"
       estado={d}
       filas={filas}
-      resumen={filas ? conTotal(filas.reduce((s, f) => s + (f.valorFlete ?? 0), 0)) : null}
-      clave={(f) => f.id}
-      abrir={(f) => `/cuadro?viaje=${f.id}`}
       vacio="No hay viajes por facturar."
-      columnas={[
-        { titulo: "Fecha", celda: (f) => soloDia(f.fecha) },
-        { titulo: "Placa", celda: (f) => f.placa },
-        { titulo: "Cliente", celda: (f) => f.empresa },
-        {
-          titulo: "Que falta",
-          celda: (f) => <span className={f.alertaFacturacion!.nivel === "urgente" ? "texto-vencido" : "texto-aviso"}>{f.alertaFacturacion!.motivos[0]}</span>,
-        },
-        { titulo: "Flete", num: true, celda: (f) => moneda(f.valorFlete) },
-      ]}
+      principal={(f) => {
+        const urgentes = f.filter((x) => x.alertaFacturacion!.nivel === "urgente").length;
+        return (
+          <Ficha
+            tamano="grande"
+            valor={f.length}
+            unidad="viajes"
+            titulo="Listos o enviados sin factura"
+            etiqueta={urgentes ? `${urgentes} urgentes` : "A tiempo"}
+            tono={urgentes ? "alerta" : "aviso"}
+          />
+        );
+      }}
+      minis={(f) => <Ficha tamano="mini" valor={corto(f.reduce((s, x) => s + (x.valorFlete ?? 0), 0))} titulo="en fletes" />}
+      primero={{ texto: (f) => `${soloDia(f.fecha)} · ${f.placa} · ${f.empresa}`, abrir: (f) => `/cuadro?viaje=${f.id}` }}
     />
   );
 }
@@ -136,25 +109,23 @@ function PorFacturar() {
 /** Anticipos sin cruzar con los vales de la bomba (la pestana "Sin cruzar" de Anticipos). */
 function AnticiposSinCruzar() {
   const d = useDatos(() => apiCuadro.cuadroAnticipos(), []);
-  const filas = d.datos ? agruparPorTanqueo(d.datos).filter((t) => t.cruce === "SIN_CRUZAR") : null;
+  const filas = d.datos
+    ? agruparPorTanqueo(d.datos)
+        .filter((t) => t.cruce === "SIN_CRUZAR")
+        .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    : null;
   return (
-    <TablaTarjeta
+    <FichaModulo
       titulo="Anticipos sin cruzar"
-      icono={<IconoBomba />}
       ruta="/anticipos"
       estado={d}
       filas={filas}
-      resumen={filas ? conTotal(filas.reduce((s, t) => s + t.total, 0)) : null}
-      clave={(t) => t.clave}
-      abrir={() => "/anticipos"}
       vacio="Todos los anticipos estan cruzados."
-      columnas={[
-        { titulo: "Fecha", celda: (t) => soloDia(t.fecha) },
-        { titulo: "Placa", celda: (t) => t.placa },
-        { titulo: "Bomba", celda: (t) => t.bomba ?? "-" },
-        { titulo: "Combustible", num: true, celda: (t) => moneda(t.combustible) },
-        { titulo: "Efectivo", num: true, celda: (t) => moneda(t.efectivo) },
-      ]}
+      principal={(f) => (
+        <FichaPesos tamano="grande" pesos={f.reduce((s, t) => s + t.total, 0)} titulo="sin cruzar con la bomba" etiqueta="Bomba" tono="aviso" />
+      )}
+      minis={(f) => <Ficha tamano="mini" valor={f.length} unidad="tanqueos" titulo="por cruzar" />}
+      primero={{ texto: (t) => `${soloDia(t.fecha)} · ${t.placa} · ${t.bomba ?? "sin bomba"}`, abrir: () => "/anticipos" }}
     />
   );
 }
@@ -164,22 +135,27 @@ function CarteraVencida() {
   const d = useDatos(() => apiSeguimiento.cartera(), []);
   const filas = d.datos ? d.datos.facturas.filter((f) => f.diasVencida > 0 && f.valor > 0).sort((a, b) => b.diasVencida - a.diasVencida) : null;
   return (
-    <TablaTarjeta
+    <FichaModulo
       titulo="Cartera vencida"
-      icono={<IconoCartera />}
       ruta="/cartera"
       estado={d}
       filas={filas}
-      resumen={filas ? conTotal(filas.reduce((s, f) => s + f.valor, 0)) : null}
-      clave={(f) => `${f.facturaNumero}|${f.empresa}`}
-      abrir={(f) => `/cartera?factura=${encodeURIComponent(f.facturaNumero)}&empresa=${encodeURIComponent(f.empresa)}`}
       vacio="No hay facturas vencidas."
-      columnas={[
-        { titulo: "Factura", celda: (f) => f.facturaNumero },
-        { titulo: "Cliente", celda: (f) => f.cliente },
-        { titulo: "Vencio", celda: (f) => <span className="texto-vencido">hace {f.diasVencida} dias</span> },
-        { titulo: "Valor", num: true, celda: (f) => moneda(f.valor) },
-      ]}
+      principal={(f) => (
+        <FichaPesos
+          tamano="grande"
+          pesos={f.reduce((s, x) => s + x.valor, 0)}
+          alerta
+          titulo="vencido por cobrar"
+          etiqueta={`${f.length} facturas`}
+          tono="alerta"
+        />
+      )}
+      minis={(f) => <Ficha tamano="mini" valor={f[0].diasVencida} unidad="dias" titulo="la mas vieja" />}
+      primero={{
+        texto: (f) => `${f.facturaNumero} · ${f.cliente} · hace ${f.diasVencida} dias`,
+        abrir: (f) => `/cartera?factura=${encodeURIComponent(f.facturaNumero)}&empresa=${encodeURIComponent(f.empresa)}`,
+      }}
     />
   );
 }
@@ -191,6 +167,7 @@ interface PendienteRndc {
   manifiesto: string;
   que: string;
   urgente: boolean;
+  contingencia: boolean;
 }
 
 /** RNDC: los manifiestos de contingencia (falta el oficial) y los viajes entregados sin cumplir. */
@@ -203,8 +180,9 @@ function RndcPendientes() {
       id: v.id,
       placa: placa(v.vehiculoId, v.placaRndc),
       manifiesto: v.consecutivoManifiesto ?? "-",
-      que: "Contingencia: falta el oficial",
+      que: "contingencia, falta el oficial",
       urgente: true,
+      contingencia: true,
     }));
   const porCumplir: PendienteRndc[] = d.porCumplir.map((v) => {
     const p = v.plazoCumplido!;
@@ -212,26 +190,34 @@ function RndcPendientes() {
       id: v.id,
       placa: placa(v.vehiculoId, v.placaRndc),
       manifiesto: v.consecutivoManifiesto ?? "-",
-      que: p.vencido ? `Cumplido vencido (${p.diasHabilesTranscurridos} dias habiles)` : `Por cumplir: quedan ${p.diasHabilesRestantes} dias habiles`,
+      que: p.vencido ? "cumplido vencido" : `quedan ${p.diasHabilesRestantes} dias habiles`,
       urgente: p.vencido,
+      contingencia: false,
     };
   });
   const filas = d.cargando ? null : [...contingencias, ...porCumplir.sort((a, b) => Number(b.urgente) - Number(a.urgente))];
   return (
-    <TablaTarjeta
-      titulo="RNDC: contingencias y por cumplir"
-      icono={<IconoViajes />}
+    <FichaModulo
+      titulo="RNDC"
       ruta="/historial"
       estado={{ cargando: d.cargando, error: d.error, recargar: d.recargar }}
       filas={filas}
-      clave={(f) => `${f.que.slice(0, 4)}-${f.id}`}
-      abrir={(f) => `/historial?documentos=${f.id}`}
       vacio="Nada pendiente en el RNDC."
-      columnas={[
-        { titulo: "Manifiesto", celda: (f) => f.manifiesto },
-        { titulo: "Placa", celda: (f) => f.placa },
-        { titulo: "Que falta", celda: (f) => <span className={f.urgente ? "texto-vencido" : "texto-aviso"}>{f.que}</span> },
-      ]}
+      principal={(f) => {
+        const vencidos = f.filter((x) => x.urgente && !x.contingencia).length;
+        return (
+          <Ficha
+            tamano="grande"
+            valor={f.length}
+            unidad="pendientes"
+            titulo="contingencias y por cumplir"
+            etiqueta={vencidos ? `${vencidos} vencidos` : "En plazo"}
+            tono={vencidos ? "alerta" : "aviso"}
+          />
+        );
+      }}
+      minis={(f) => <Ficha tamano="mini" valor={f.filter((x) => x.contingencia).length} unidad="" titulo="en contingencia" />}
+      primero={{ texto: (f) => `${f.manifiesto} · ${f.placa} · ${f.que}`, abrir: (f) => `/historial?documentos=${f.id}` }}
     />
   );
 }
@@ -248,22 +234,15 @@ function GastosDelMes() {
         .sort((a, b) => b.delMes - a.delMes)
     : null;
   return (
-    <TablaTarjeta
+    <FichaModulo
       titulo="Gastos del mes"
-      icono={<IconoRecibo />}
       ruta="/gastos"
       estado={d}
       filas={filas}
-      resumen={filas ? conTotal(filas.reduce((s, x) => s + x.delMes, 0)) : null}
-      clave={(x) => x.g.id}
-      abrir={() => "/gastos"}
       vacio="Aun no hay gastos este mes."
-      columnas={[
-        { titulo: "Descripcion", celda: (x) => x.g.descripcion },
-        { titulo: "Categoria", celda: (x) => x.g.categoria },
-        { titulo: "Empresa", celda: (x) => x.g.empresa },
-        { titulo: "Del mes", num: true, celda: (x) => moneda(x.delMes) },
-      ]}
+      principal={(f) => <FichaPesos tamano="grande" pesos={f.reduce((s, x) => s + x.delMes, 0)} titulo="causado este mes" etiqueta="Gastos" tono="neutro" />}
+      minis={(f) => <Ficha tamano="mini" valor={f.length} unidad="gastos" titulo="registrados" />}
+      primero={{ texto: (x) => `El mayor: ${x.g.descripcion} · ${corto(x.delMes)}`, abrir: () => "/gastos" }}
     />
   );
 }
@@ -281,26 +260,20 @@ function SinCuenta() {
   const d = useDatos(() => apiConductores.viajes(mes), [mes]);
   const filas = d.datos ? d.datos.filter((v) => !v.cuenta).sort((a, b) => a.fecha.localeCompare(b.fecha)) : null;
   return (
-    <TablaTarjeta
-      titulo="Cuentas conductores: sin cuenta"
-      icono={<IconoCuentaViaje />}
+    <FichaModulo
+      titulo="Viajes sin cuenta"
       ruta="/cuentas-conductores"
       estado={d}
       filas={filas}
-      clave={(v) => v.cuadroViajeId}
-      abrir={() => "/cuentas-conductores"}
       vacio="Todos los viajes del periodo tienen su cuenta."
-      columnas={[
-        { titulo: "Fecha", celda: (v) => soloDia(v.fecha) },
-        { titulo: "Placa", celda: (v) => v.placa },
-        { titulo: "Conductor", celda: (v) => v.conductor ?? <span className="texto-aviso">Sin conductor</span> },
-        { titulo: "Cliente", celda: (v) => v.cliente },
-      ]}
+      principal={(f) => <Ficha tamano="grande" valor={f.length} unidad="viajes" titulo="sin cuenta de viaje" etiqueta="Conductores" tono="aviso" />}
+      minis={(f) => <Ficha tamano="mini" valor={new Set(f.map((v) => v.conductor ?? "")).size} unidad="" titulo="conductores" />}
+      primero={{ texto: (v) => `${soloDia(v.fecha)} · ${v.placa} · ${v.conductor ?? "sin conductor"}`, abrir: () => "/cuentas-conductores" }}
     />
   );
 }
 
-/** Tablas por id (ver catalogoInicio.ts). */
+/** Fichas por id (ver catalogoInicio.ts; los ids siguen siendo "tabla-..." para no perder los inicios guardados). */
 export const TABLAS_INICIO: Record<string, () => JSX.Element> = {
   "tabla-por-facturar": PorFacturar,
   "tabla-anticipos": AnticiposSinCruzar,

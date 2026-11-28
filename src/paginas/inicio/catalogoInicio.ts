@@ -24,6 +24,9 @@ export interface DefinicionTarjeta {
   h: number;
   minW: number;
   minH: number;
+  /** Tamano maximo (sin esto, toda la rejilla): las fichas no crecen a tabla. */
+  maxW?: number;
+  maxH?: number;
   /** Roles que la pueden poner (sin esto, todos). */
   roles?: Rol[];
   /** Partes del resumen del Inicio que necesita (GET /api/inicio/resumen). */
@@ -35,16 +38,22 @@ export interface DefinicionTarjeta {
 /** Los roles que ven dinero: cifras, rentabilidad y reparto (las administrativas no). */
 const DINERO: Rol[] = ["TOTAL", "MYC"];
 
-/** Una tabla de pendientes de un modulo (6 x 5, se arrastra desde su pestana). */
+/**
+ * Las fichas de pendientes de un modulo (3 x 4, se arrastran desde su
+ * pestana). Antes eran tablas enteras: los inicios guardados con ese tamano
+ * se encogen al maximo (inicioUsable).
+ */
 const tabla = (id: string, titulo: string, descripcion: string, ruta: string): DefinicionTarjeta => ({
   id,
   titulo,
   descripcion,
   grupo: "Pendientes",
-  w: 6,
-  h: 5,
-  minW: 4,
+  w: 3,
+  h: 4,
+  minW: 3,
   minH: 3,
+  maxW: 6,
+  maxH: 5,
   ruta,
 });
 
@@ -53,12 +62,13 @@ export const CATALOGO: DefinicionTarjeta[] = [
   {
     id: "sofi",
     titulo: "Sofi te cuenta",
-    descripcion: "Lo pendiente en orden: documentos por vencer, papeles, facturacion e incidencias del sistema.",
+    descripcion: "Un recordatorio a la vez, en orden: documentos por vencer, papeles, facturacion e incidencias del sistema.",
     grupo: "Sofi",
-    w: 6,
-    h: 7,
-    minW: 4,
-    minH: 4,
+    w: 4,
+    h: 4,
+    minW: 3,
+    minH: 3,
+    maxH: 6,
     partes: ["sofi"],
   },
   {
@@ -158,7 +168,7 @@ export const CATALOGO: DefinicionTarjeta[] = [
     titulo: "Cifras del mes",
     descripcion: "Viajes y fletes del mes contra el mes anterior, facturado, cobrado y por cobrar.",
     grupo: "Dinero",
-    w: 6,
+    w: 8,
     h: 4,
     minW: 4,
     minH: 3,
@@ -202,12 +212,12 @@ export const CATALOGO: DefinicionTarjeta[] = [
     partes: ["reparto"],
     ruta: "/reparto",
   },
-  tabla("tabla-por-facturar", "Cuadro pagos: por facturar", "Viajes listos para facturar y enviados sin factura.", "/cuadro"),
-  tabla("tabla-anticipos", "Anticipos sin cruzar", "Tanqueos que aun no se cruzan con los vales de la bomba.", "/anticipos"),
-  tabla("tabla-cartera", "Cartera vencida", "Facturas vencidas por cliente, de la mas vieja a la mas nueva.", "/cartera"),
-  tabla("tabla-rndc", "RNDC: contingencias y por cumplir", "Manifiestos de contingencia y viajes entregados sin cumplir.", "/historial"),
-  tabla("tabla-gastos", "Gastos del mes", "Los gastos registrados este mes y su total.", "/gastos"),
-  tabla("tabla-sin-cuenta", "Cuentas conductores: sin cuenta", "Viajes del periodo de los conductores sin cuenta de viaje.", "/cuentas-conductores"),
+  tabla("tabla-por-facturar", "Por facturar", "Cuantos viajes faltan por facturar, cuanto suman y el mas viejo.", "/cuadro"),
+  tabla("tabla-anticipos", "Anticipos sin cruzar", "Cuanto falta por cruzar con los vales de la bomba y el tanqueo mas viejo.", "/anticipos"),
+  tabla("tabla-cartera", "Cartera vencida", "Cuanto esta vencido, en cuantas facturas y la mas vieja.", "/cartera"),
+  tabla("tabla-rndc", "RNDC", "Contingencias y viajes entregados sin cumplir, y el mas urgente.", "/historial"),
+  tabla("tabla-gastos", "Gastos del mes", "Cuanto se ha causado este mes y el gasto mayor.", "/gastos"),
+  tabla("tabla-sin-cuenta", "Viajes sin cuenta", "Viajes del periodo de los conductores sin cuenta de viaje.", "/cuentas-conductores"),
 ];
 
 const porId = new Map(CATALOGO.map((t) => [t.id, t]));
@@ -244,7 +254,8 @@ const INDICADORES = [en("indicador-transito", 0, 0), en("indicador-finalizados",
 /**
  * Inicio por defecto de un rol (el que se ve sin personalizar):
  * - Administrativas: la operacion, los pendientes (documentos, cumplidos y
- *   Sofi te cuenta) y el Cuadro pagos por facturar.
+ *   Sofi te cuenta), las fichas de por facturar y los dias de cobro.
+
  * - Total: lo mismo con las cifras del mes, la rentabilidad y los dias de cobro.
  * - M&C: la operacion, lo suyo (cifras y rentabilidad de sus carros) y Sofi.
  */
@@ -254,25 +265,26 @@ export function inicioDelRol(rol: Rol): TarjetaInicio[] {
     base = [
       ...INDICADORES,
       en("cifras-mes", 0, 2),
-      en("rentabilidad-mes", 6, 2),
-      en("sofi", 0, 6),
-      { ...en("tabla-por-facturar", 6, 6), h: 7 },
-      en("hoy", 0, 13),
-      en("dias-cobro", 8, 13),
-      en("ultimos", 0, 18),
-      en("mapa", 8, 18),
+      en("sofi", 8, 2),
+      { ...en("rentabilidad-mes", 0, 6), h: 5 },
+      { ...en("tabla-por-facturar", 6, 6), h: 5 },
+      { ...en("dias-cobro", 9, 6), w: 3 },
+      en("hoy", 0, 11),
+      en("mapa", 8, 11),
+      en("ultimos", 0, 16),
+      en("semana", 8, 16),
     ];
   } else if (rol === "MYC") {
     base = [
       ...INDICADORES,
       en("cifras-mes", 0, 2),
-      en("rentabilidad-mes", 6, 2),
-      en("sofi", 0, 6),
-      { ...en("reparto-mes", 6, 6), w: 6, h: 7 },
-      en("hoy", 0, 13),
-      en("semana", 8, 13),
-      en("ultimos", 0, 18),
-      en("mapa", 8, 18),
+      en("sofi", 8, 2),
+      { ...en("rentabilidad-mes", 0, 6), h: 5 },
+      { ...en("reparto-mes", 6, 6), w: 6, h: 5 },
+      en("hoy", 0, 11),
+      en("semana", 8, 11),
+      en("ultimos", 0, 16),
+      en("mapa", 8, 16),
     ];
   } else {
     base = [
@@ -281,11 +293,12 @@ export function inicioDelRol(rol: Rol): TarjetaInicio[] {
       en("documento-conductor", 4, 2),
       en("por-cumplir", 8, 2),
       en("sofi", 0, 3),
-      { ...en("tabla-por-facturar", 6, 3), h: 7 },
-      en("hoy", 0, 10),
-      en("semana", 8, 10),
-      en("ultimos", 0, 15),
-      en("mapa", 8, 15),
+      { ...en("tabla-por-facturar", 4, 3), w: 4 },
+      { ...en("dias-cobro", 8, 3), h: 4 },
+      en("hoy", 0, 7),
+      en("semana", 8, 7),
+      en("ultimos", 0, 12),
+      en("mapa", 8, 12),
     ];
   }
   const permitidas = new Set(tarjetasDelRol(rol).map((t) => t.id));
@@ -305,9 +318,9 @@ export function inicioUsable(guardado: TarjetaInicio[] | null | undefined, rol: 
     const d = porId.get(t.id);
     if (!d || !permitidas.has(t.id) || vistas.has(t.id)) return [];
     vistas.add(t.id);
-    const w = Math.min(COLUMNAS, Math.max(d.minW, t.w));
+    const w = Math.min(d.maxW ?? COLUMNAS, COLUMNAS, Math.max(d.minW, t.w));
     const x = Math.min(Math.max(0, t.x), COLUMNAS - w);
-    return [{ id: t.id, x, y: Math.max(0, t.y), w, h: Math.max(d.minH, t.h) }];
+    return [{ id: t.id, x, y: Math.max(0, t.y), w, h: Math.min(d.maxH ?? Infinity, Math.max(d.minH, t.h)) }];
   });
 }
 

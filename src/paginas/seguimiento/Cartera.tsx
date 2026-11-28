@@ -345,7 +345,7 @@ export default function Cartera() {
         )}
         {vista === "sinDatos" && (
           <>
-            <div className="dato-sec" style={{ marginBottom: "0.6rem" }}>
+            <div className="dato-sec panel-ayuda">
               Estos viajes estan marcados como facturados pero les falta el numero o la fecha de la factura: sin eso no se sabe cuando vence. Clic para
               completarlos en el cuadro pagos.
             </div>

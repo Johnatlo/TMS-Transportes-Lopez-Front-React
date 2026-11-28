@@ -6,58 +6,48 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { soloDia } from "../../api/cliente";
-import Indicador from "../../componentes/Indicador";
 import MapaSeguimiento from "../../componentes/MapaSeguimiento";
-import { IconoCalendario, IconoCamion, IconoCheck, IconoConductores, IconoDocumento, IconoFlecha, IconoGrafica, IconoMapa } from "../../componentes/Iconos";
+import { IconoCamion, IconoCheck, IconoConductores, IconoDocumento, IconoFlecha } from "../../componentes/Iconos";
+import { etiquetaVariacion, Ficha } from "./FichaInicio";
 import type { AlertaDocumento, Conductor, Viaje } from "../../api/tipos";
 import { useInicio } from "./DatosInicio";
 import { Esqueleto, Marco } from "./MarcoTarjeta";
 import { claseEstado, claveDia, diaMes, estadoViaje, hora, ruta, variacion, type Semana } from "./reglasInicio";
 
-/** Tarjeta de una sola cifra. */
-function TarjetaCifra(props: Parameters<typeof Indicador>[0]) {
+/** Tarjeta de una sola cifra: una ficha (etiqueta, cifra grande y titulo). */
+function TarjetaCifra(props: Parameters<typeof Ficha>[0]) {
   const d = useInicio();
-  return <section className="tarjeta-inicio tarjeta-inicio-cifra">{d.cargando ? <Esqueleto filas={2} /> : <Indicador {...props} />}</section>;
+  return <section className="tarjeta-inicio tarjeta-inicio-cifra">{d.cargando ? <Esqueleto filas={2} /> : <Ficha {...props} />}</section>;
 }
 
 /** Vehiculos en transito (entre la cita de cargue y la de descargue). */
 function Transito() {
   const d = useInicio();
-  return <TarjetaCifra icono={<IconoCamion />} titulo="Vehiculos en transito" valor={d.enCamino.length} />;
+  return <TarjetaCifra etiqueta="En ruta" tono="acento" valor={d.enCamino.length} unidad="carros" titulo="Vehiculos en transito" />;
 }
 
 /** Viajes finalizados en 30 dias contra los 30 anteriores. */
 function Finalizados() {
   const d = useInicio();
+  const v = etiquetaVariacion(variacion(d.finalizados30, d.finalizadosPrevios));
   return (
-    <TarjetaCifra
-      icono={<IconoCheck />}
-      titulo="Viajes finalizados"
-      valor={d.finalizados30}
-      variacion={variacion(d.finalizados30, d.finalizadosPrevios)}
-      detalle="30 dias"
-    />
+    <TarjetaCifra etiqueta={v?.etiqueta ?? "30 dias"} tono={v?.tono ?? "neutro"} valor={d.finalizados30} unidad="viajes" titulo="Finalizados en 30 dias" />
   );
 }
 
 /** Viajes programados que aun no cargan. */
 function Proximos() {
   const d = useInicio();
-  return <TarjetaCifra icono={<IconoCalendario />} titulo="Proximos viajes" valor={d.programados.length} detalle="programados" />;
+  return <TarjetaCifra etiqueta="Programados" tono="neutro" valor={d.programados.length} unidad="viajes" titulo="Proximos viajes" />;
 }
 
 /** Viajes expedidos esta semana contra la pasada. */
 function EstaSemana() {
   const d = useInicio();
   const [actual, anterior] = d.semanas;
+  const v = etiquetaVariacion(variacion(actual.total, anterior.total));
   return (
-    <TarjetaCifra
-      icono={<IconoGrafica />}
-      titulo="Viajes esta semana"
-      valor={actual.total}
-      variacion={variacion(actual.total, anterior.total)}
-      detalle="vs. semana pasada"
-    />
+    <TarjetaCifra etiqueta={v?.etiqueta ?? "Semana"} tono={v?.tono ?? "neutro"} valor={actual.total} unidad="viajes" titulo="Esta semana, vs. la pasada" />
   );
 }
 
@@ -325,7 +315,6 @@ function ViajesPorSemana() {
   return (
     <Marco
       titulo="Viajes por semana"
-      icono={<IconoGrafica />}
       acciones={
         <select value={atras} onChange={(e) => setAtras(Number(e.target.value))} className="selector-pequeno" aria-label="Semana">
           <option value={0}>Esta semana</option>
@@ -409,7 +398,7 @@ function Mapa() {
   return (
     <Marco
       titulo="La flota en el mapa"
-      icono={<IconoMapa />}
+
       acciones={
         <button className="boton-suave" onClick={() => navegar("/historial")}>
           Mas

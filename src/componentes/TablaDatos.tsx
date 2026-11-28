@@ -312,10 +312,13 @@ export default function TablaDatos<T>({
       else if (!desborda) setDesborda(true);
     } else if (desborda && t.offsetWidth <= c.clientWidth) setDesborda(false);
   });
+  // Se mide el recuadro de afuera (no el que se desplaza): la barra de lado que
+  // sale al desbordar le quita ancho al de adentro y volvia a empezar sin fin.
   useEffect(() => {
-    const c = caja.current;
+    const c = caja.current?.parentElement;
     if (!c) return;
     let ancho = c.clientWidth;
+
     const observador = new ResizeObserver(() => {
       if (Math.abs(c.clientWidth - ancho) < 2) return;
       ancho = c.clientWidth;

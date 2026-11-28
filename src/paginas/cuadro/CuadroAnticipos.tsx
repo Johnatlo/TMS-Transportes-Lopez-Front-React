@@ -944,7 +944,7 @@ function VentanaCupo({ resumen, alCerrar, alGuardar }: { resumen: ResumenBomba; 
                   {d.bomba}
                   {d.ciudad && <span className="dato-sec">{d.ciudad}</span>}
                 </td>
-                <td className="num">{d.descuentoGalon ? moneda(d.descuentoGalon) : "-"}</td>
+                <td className="num">{d.descuentoGalon ? d.descuentoGalon.toLocaleString("es-CO") : "-"}</td>
                 <td>
                   <input
                     type="number"

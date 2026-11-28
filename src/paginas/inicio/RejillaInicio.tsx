@@ -116,6 +116,9 @@ const RejillaInicio = forwardRef<ManejoRejilla, { tarjetas: TarjetaInicio[]; edi
               gs-h={t.h}
               gs-min-w={d?.minW}
               gs-min-h={d?.minH}
+              gs-max-w={d?.maxW}
+              gs-max-h={d?.maxH}
+
               gs-auto-position={nueva ? "true" : undefined}
             >
               <div className="grid-stack-item-content">{pintar(t, i)}</div>
