@@ -158,6 +158,14 @@ export default function CuentasViaje({ mes, empresa }: { mes: string; empresa: F
         ) : (
           <>
             {moneda(v.producido)}
+            {v.consolidado && (
+              <span
+                className="dato-sec"
+                title="Manifiesto con varios clientes: para el conductor es un solo viaje y se le cuenta en la fila con el mayor producido"
+              >
+                consolidado: cuenta en otra fila
+              </span>
+            )}
             {v.integro && (
               <span className="dato-sec" title="Se le paga completo al conductor (no se le saca el %)">
                 integro

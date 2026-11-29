@@ -455,10 +455,14 @@ export default function DetalleCuadro({
 
 type Aplicar = (accion: () => Promise<Detalle>, mensaje?: string) => Promise<void>;
 
-/** Formulario vacio de un anticipo nuevo (con la fecha de hoy al momento de pedirlo). */
-const anticipoVacio = () => ({
+/**
+ * Formulario vacio de un anticipo nuevo, con la fecha del viaje (el anticipo
+ * se da al cargar). Antes era la de hoy: al registrar tarde el anticipo de un
+ * viaje viejo quedaba con la fecha de hoy y parecia de otro mes.
+ */
+const anticipoVacio = (fechaViaje?: string) => ({
   bombaId: "",
-  fecha: hoyColombia(),
+  fecha: (fechaViaje ?? "").slice(0, 10) || hoyColombia(),
   efectivo: "",
   combustible: "",
   galones: "",
@@ -485,7 +489,7 @@ const pesos = (v: string) => (v.trim() === "" ? 0 : Number(v) || 0);
  */
 function Anticipos({ d, aplicar, enfocar }: { d: Detalle; aplicar: Aplicar; enfocar?: boolean }) {
   const bombas = useDatos(() => apiCuadro.bombas(), []);
-  const [nuevo, setNuevo] = useState(anticipoVacio);
+  const [nuevo, setNuevo] = useState(() => anticipoVacio(d.fecha));
   // Precio por galon de la bomba y descuento por galon de cada bomba en la fecha del anticipo.
   const precios = useDatos(() => apiCuadro.resumenBomba(), []);
   const descuentos = useDatos(() => apiCuadro.descuentosGalon(nuevo.fecha || undefined), [nuevo.fecha]);
@@ -706,7 +710,7 @@ function Anticipos({ d, aplicar, enfocar }: { d: Detalle; aplicar: Aplicar; enfo
             const { avisos } = await apiCuadro.revisarAnticipo(d.id, datos).catch(() => ({ avisos: [] as string[] }));
             if (avisos.length && !window.confirm(`Revisa antes de guardar:\n\n- ${avisos.join("\n- ")}\n\n¿Guardar el anticipo de todas formas?`)) return;
             await aplicar(() => apiCuadro.agregarAnticipo(d.id, datos), "Anticipo agregado.");
-            setNuevo(anticipoVacio());
+            setNuevo(anticipoVacio(d.fecha));
           }}
         >
           Agregar anticipo{totalIda ? ` (${moneda(totalIda + (nuevo.idaYVuelta ? totalVuelta : 0))})` : ""}

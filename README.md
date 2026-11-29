@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_920 funciones, componentes, métodos y rutas en 138 archivos._
+_921 funciones, componentes, métodos y rutas en 138 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (279)
@@ -228,7 +228,7 @@ _920 funciones, componentes, métodos y rutas en 138 archivos._
 - [`src/paginas/Plantillas.tsx`](#srcpaginasplantillastsx) (2)
 - [`src/paginas/Usuarios.tsx`](#srcpaginasusuariostsx) (4)
 - [`src/paginas/conductores/CuentasViaje.tsx`](#srcpaginasconductorescuentasviajetsx) (4)
-- [`src/paginas/conductores/FletesConductor.tsx`](#srcpaginasconductoresfletesconductortsx) (4)
+- [`src/paginas/conductores/FletesConductor.tsx`](#srcpaginasconductoresfletesconductortsx) (5)
 - [`src/paginas/conductores/Liquidacion.tsx`](#srcpaginasconductoresliquidaciontsx) (8)
 - [`src/paginas/conductores/LiquidacionConductores.tsx`](#srcpaginasconductoresliquidacionconductorestsx) (1)
 - [`src/paginas/conductores/Prestamos.tsx`](#srcpaginasconductoresprestamostsx) (2)
@@ -2470,6 +2470,10 @@ _920 funciones, componentes, métodos y rutas en 138 archivos._
 - **`FletesConductor()`** · _componente React_
   La matriz de fletes conductor.
 
+- **`VentanaAgregar({...})`** · _componente React_
+  Agregar un flete conductor a mano: se busca la tarifa (cliente y ruta) entre
+  las de la matriz de la empresa y se abre su ventana para ponerle el valor.
+
 - **`VentanaFlete({...})`** · _componente React_
   El flete conductor de una tarifa: historial y nuevo valor desde una fecha.
 
@@ -2727,8 +2731,10 @@ _920 funciones, componentes, métodos y rutas en 138 archivos._
   revisiones, anticipos y notas. Papeles, revisiones, anticipos y
   notas se guardan al instante; los demas datos con "Guardar cambios".
 
-- **`anticipoVacio()`** · _función_
-  Formulario vacio de un anticipo nuevo (con la fecha de hoy al momento de pedirlo).
+- **`anticipoVacio(fechaViaje)`** · _función_
+  Formulario vacio de un anticipo nuevo, con la fecha del viaje (el anticipo
+  se da al cargar). Antes era la de hoy: al registrar tarde el anticipo de un
+  viaje viejo quedaba con la fecha de hoy y parecia de otro mes.
 
 - **`pesos(v)`** · _función_
   Numero de un campo de pesos ("" -> 0).

@@ -101,7 +101,12 @@ export function leerMatrizConductor(filas: unknown[][]): FilaMatriz[] {
     const t = texto(cTipo >= 0 ? f[cTipo] : "")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
-    resultado.push({ nombre, valor, tipo: t === "FIJO" || t === "INTEGRO" ? t : "TON", desde: cDesde >= 0 ? fecha(f[cDesde]) : null });
+    resultado.push({
+      nombre,
+      valor,
+      tipo: t === "FIJO" || t === "INTEGRO" ? t : t ? "TON" : valor > 1_000_000 ? "FIJO" : "TON",
+      desde: cDesde >= 0 ? fecha(f[cDesde]) : null,
+    });
   }
   return resultado;
 }

@@ -11,6 +11,7 @@ import { apiConductores, moneda } from "../../api/cliente";
 import type { TarifaConductor, TipoFleteConductor } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
+import ComboBuscable from "../../componentes/ComboBuscable";
 import MiniTabla from "../../componentes/MiniTabla";
 import Modal from "../../componentes/Modal";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
@@ -28,6 +29,7 @@ export default function FletesConductor() {
   const sinTarifa = useDatos(() => apiConductores.viajesSinTarifa(), []);
   const [editando, setEditando] = useState<TarifaConductor | null>(null);
   const [importando, setImportando] = useState(false);
+  const [agregando, setAgregando] = useState(false);
   if (carga.cargando && !carga.datos) return <Cargando que="la matriz de fletes conductor" />;
   if (carga.error || !carga.datos) return <ErrorCarga mensaje={carga.error ?? "Sin datos"} alReintentar={carga.recargar} />;
   const tarifas = carga.datos;
@@ -113,9 +115,14 @@ export default function FletesConductor() {
           vacio="No hay tarifas con estos criterios."
           alClicFila={(t) => setEditando(t)}
           acciones={
-            <button className="boton-barra" onClick={() => setImportando(true)}>
-              Importar Excel
-            </button>
+            <>
+              <button className="btn-primary" onClick={() => setAgregando(true)}>
+                Agregar flete conductor
+              </button>
+              <button className="boton-barra" onClick={() => setImportando(true)}>
+                Importar Excel
+              </button>
+            </>
           }
         />
       </div>
@@ -129,6 +136,16 @@ export default function FletesConductor() {
           }}
         />
       )}
+      {agregando && (
+        <VentanaAgregar
+          tarifas={tarifas}
+          alCerrar={() => setAgregando(false)}
+          alElegir={(t) => {
+            setAgregando(false);
+            setEditando(t);
+          }}
+        />
+      )}
       {importando && (
         <VentanaImportar
           alCerrar={() => setImportando(false)}
@@ -139,6 +156,46 @@ export default function FletesConductor() {
         />
       )}
     </>
+  );
+}
+
+/**
+ * Agregar un flete conductor a mano: se busca la tarifa (cliente y ruta) entre
+ * las de la matriz de la empresa y se abre su ventana para ponerle el valor.
+ */
+function VentanaAgregar({ tarifas, alCerrar, alElegir }: { tarifas: TarifaConductor[]; alCerrar: () => void; alElegir: (t: TarifaConductor) => void }) {
+  const [id, setId] = useState<number | null>(null);
+  const elegida = tarifas.find((t) => t.tarifaFleteId === id) ?? null;
+  return (
+    <Modal
+      titulo="Agregar flete conductor"
+      alCerrar={alCerrar}
+      pie={
+        <>
+          <button className="btn-secondary" onClick={alCerrar}>
+            Cancelar
+          </button>
+          <button className="btn-primary" disabled={!elegida} onClick={() => elegida && alElegir(elegida)}>
+            Seguir
+          </button>
+        </>
+      }
+    >
+      <div className="dato-sec" style={{ marginBottom: "0.6rem" }}>
+        Busca la tarifa (cliente y ruta) de la matriz de fletes de la empresa y en el siguiente paso le pones el flete del conductor, como se paga y desde
+        cuando. Si la ruta no esta, creala primero en Cuadro pagos &gt; Envio a facturacion (matriz de fletes).
+      </div>
+      <label>Tarifa</label>
+      <ComboBuscable
+        opciones={tarifas}
+        valor={id}
+        alCambiar={setId}
+        obtenerId={(t) => t.tarifaFleteId}
+        obtenerEtiqueta={(t) => `${t.nombre}${t.vigente ? ` · ya tiene ${valorTexto(t.vigente.valor, t.vigente.tipo)}` : " · sin flete conductor"}`}
+        obtenerBusqueda={(t) => t.razonSocial}
+        placeholder="Escribe el cliente o la ruta..."
+      />
+    </Modal>
   );
 }
 
@@ -203,6 +260,12 @@ function VentanaFlete({ tarifa, alCerrar, alCambiar }: { tarifa: TarifaConductor
           <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
         </div>
       </div>
+      {!tarifa.historial.length && desde > "2020-01-01" && (
+        <div className="alert warning" style={{ marginTop: "0.6rem" }}>
+          Es el primer valor de esta tarifa: los viajes de antes del {fechaCorta(desde)} quedan sin flete conductor. Si aplica para todos, deja una fecha
+          antigua.
+        </div>
+      )}
       <h5 style={{ margin: "1rem 0 0.3rem" }}>Historial</h5>
       {tarifa.historial.length ? (
         <MiniTabla

@@ -35,7 +35,7 @@ describe("matriz de fletes conductor del Excel (hoja TABLAS de SWK-973)", () => 
         ["EMPRESA", "VALOR"],
         ["ECOPLAST", 3900000],
       ]),
-    ).toEqual([{ nombre: "ECOPLAST", valor: 3_900_000, tipo: "TON", desde: null }]);
+    ).toEqual([{ nombre: "ECOPLAST", valor: 3_900_000, tipo: "FIJO", desde: null }]); // sin TIPO, un valor de viaje es fijo (no 3,9 millones por tonelada)
     expect(leerMatrizConductor([["Otra cosa"]])).toEqual([]);
     expect(mesAnterior("2026-01")).toBe("2025-12");
   });

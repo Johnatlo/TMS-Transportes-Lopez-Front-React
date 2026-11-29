@@ -2830,6 +2830,8 @@ export interface ViajeConductor {
   producido: number | null;
   producidoMatriz: number | null;
   producidoManual: boolean;
+  /** Fila de un manifiesto consolidado que no cuenta para el conductor: el viaje se le cuenta una vez, en la fila con el mayor producido. */
+  consolidado?: boolean;
   /** Flete conductor INTEGRO: se le paga completo (no va al %). */
   integro: boolean;
   efectivo: number;
