@@ -578,12 +578,16 @@ function TraerDelCierre({
  * sus viajes con el flete conductor, lo que recibio (anticipos y
  * transferencias), lo que gasto y el rojo; y el resumen de su liquidacion: el
  * %, el rojo, el sueldo, el seguro (salud y pension), los prestamos y el total.
+ * Abajo, "DEBE": cada prestamo que le queda pendiente (concepto y valor),
+ * se le haya descontado algo este mes o no.
  * "Imprimir" la imprime o la guarda en PDF (solo la hoja, en blanco y negro).
  */
 function HojaConductor({ c, mes, viajes, alCerrar }: { c: LiquidacionConductor; mes: string; viajes: ViajeConductor[]; alCerrar: () => void }) {
   const n = c.nomina;
   const suma = (f: (v: ViajeConductor) => number) => viajes.reduce((s, v) => s + f(v), 0);
   const rojo = (v: ViajeConductor) => v.cuenta?.saldo ?? 0;
+  // Lo que sigue debiendo de sus prestamos despues de esta liquidacion (con o sin descuento este mes).
+  const debe = c.prestamosDetalle.filter((p) => (p.debe ?? p.saldo) > 0);
   const hoja = (
     <div className="hoja-conductor">
       <header className="hoja-conductor-cabeza">
@@ -675,6 +679,34 @@ function HojaConductor({ c, mes, viajes, alCerrar }: { c: LiquidacionConductor; 
           </tr>
         </tbody>
       </table>
+      {debe.length > 0 && (
+        <table className="tabla tabla-compacta hoja-conductor-resumen">
+          <thead>
+            <tr>
+              <th>DEBE (prestamos pendientes)</th>
+              <th className="num">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {debe.map((p) => (
+              <tr key={p.prestamoId}>
+                <td>
+                  {p.nota?.trim() || "Prestamo"}
+                  <span className="dato-sec">
+                    Prestado el {fechaCorta(p.fecha)} por {moneda(p.monto)}
+                    {p.descuento ? ` · este mes se descontaron ${moneda(p.descuento)}` : " · este mes no se desconto"}
+                  </span>
+                </td>
+                <td className="num">{moneda(p.debe ?? p.saldo)}</td>
+              </tr>
+            ))}
+            <tr className="hoja-conductor-total">
+              <td>Total que debe</td>
+              <td className="num">{moneda(debe.reduce((s, p) => s + (p.debe ?? p.saldo), 0))}</td>
+            </tr>
+          </tbody>
+        </table>
+      )}
       {c.viajesSinCuenta > 0 && <p className="texto-aviso">{c.viajesSinCuenta} viaje(s) sin cuenta de viaje: su rojo aun no cuenta.</p>}
     </div>
   );

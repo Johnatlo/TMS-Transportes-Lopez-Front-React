@@ -45,7 +45,7 @@ export default function CuentasPagar() {
   const carga = useDatos(() => Promise.all([apiCuentasPagar.opciones(), apiCuentasPagar.facturas(), apiCuentasPagar.pagos(), apiGastos.opciones()]), []);
   const [vista, setVista] = useState<Vista>("facturas");
   const [formFactura, setFormFactura] = useState<{ factura: FacturaProveedor | null } | null>(null);
-  const [formPago, setFormPago] = useState<{ inicial: FacturaProveedor | null } | null>(null);
+  const [formPago, setFormPago] = useState<{ inicial: FacturaProveedor | null; pago?: PagoProveedor } | null>(null);
   const [formProveedor, setFormProveedor] = useState<{ proveedor: Proveedor | null } | null>(null);
   const [formConcepto, setFormConcepto] = useState<{ concepto: ConceptoRetencion | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -196,6 +196,10 @@ export default function CuentasPagar() {
                 soloLectura={!puedeCambiar(f.empresa)}
                 alEditar={() => setFormFactura({ factura: f })}
                 alPagar={() => setFormPago({ inicial: f })}
+                alCorregirPago={(pagoId) => {
+                  const pago = pagos.find((p) => p.id === pagoId);
+                  if (pago) setFormPago({ inicial: null, pago });
+                }}
                 alAnular={() =>
                   window.confirm(`¿Anular la factura ${f.numero} de ${f.proveedor}? Su gasto tambien se anula.`) &&
                   accion(() => apiCuentasPagar.anularFactura(f.id))
@@ -206,7 +210,14 @@ export default function CuentasPagar() {
         </div>
       )}
       {vista === "edades" && <PorEdades facturas={conSaldo} />}
-      {vista === "pagos" && <TablaPagos pagos={pagos} puedeCambiar={puedeCambiar} alAnular={(p) => accion(() => apiCuentasPagar.anularPago(p.id))} />}
+      {vista === "pagos" && (
+        <TablaPagos
+          pagos={pagos}
+          puedeCambiar={puedeCambiar}
+          alEditar={(p) => setFormPago({ inicial: null, pago: p })}
+          alAnular={(p) => accion(() => apiCuentasPagar.anularPago(p.id))}
+        />
+      )}
       {vista === "proveedores" && (
         <TablaProveedores
           proveedores={proveedores}
@@ -243,6 +254,7 @@ export default function CuentasPagar() {
           facturas={facturas}
           proveedores={proveedores}
           inicial={formPago.inicial}
+          pago={formPago.pago ?? null}
           soloMyc={soloMyc}
           alCerrar={() => setFormPago(null)}
           alGuardar={() => {
@@ -282,12 +294,14 @@ function DetalleFactura({
   soloLectura,
   alEditar,
   alPagar,
+  alCorregirPago,
   alAnular,
 }: {
   f: FacturaProveedor;
   soloLectura: boolean;
   alEditar: () => void;
   alPagar: () => void;
+  alCorregirPago: (pagoId: number) => void;
   alAnular: () => void;
 }) {
   return (
@@ -330,6 +344,14 @@ function DetalleFactura({
             <li key={p.pagoId}>
               Pago {fechaCorta(p.fecha)} · {NOMBRE_FORMA_PAGO[p.forma]}
               {p.referencia ? ` ${p.referencia}` : ""}: {moneda(p.valor)}
+              {!f.anulada && !soloLectura && (
+                <>
+                  {" "}
+                  <button type="button" className="btn-link" onClick={() => alCorregirPago(p.pagoId)}>
+                    Corregir fecha o factura
+                  </button>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -413,10 +435,12 @@ function PorEdades({ facturas }: { facturas: FacturaProveedor[] }) {
 function TablaPagos({
   pagos,
   puedeCambiar,
+  alEditar,
   alAnular,
 }: {
   pagos: PagoProveedor[];
   puedeCambiar: (empresa: string) => boolean;
+  alEditar: (p: PagoProveedor) => void;
   alAnular: (p: PagoProveedor) => void;
 }) {
   const columnas: Columna<PagoProveedor>[] = [
@@ -460,6 +484,9 @@ function TablaPagos({
             {p.nota && <p className="dato-sec">{p.nota}</p>}
             {!p.anulado && puedeCambiar(p.empresa) && (
               <div className="detalle-tanqueo-pie">
+                <button className="btn-primary" onClick={() => alEditar(p)}>
+                  Editar pago
+                </button>
                 <button
                   className="btn-secondary"
                   onClick={() =>

@@ -470,7 +470,7 @@ function DetalleFactura({
     try {
       await apiSeguimiento.agregarAnticipoCliente(factura.facturaNumero, factura.empresa, Number(anticipo) || 0, fechaAnticipo);
       setAnticipo("");
-      setAviso("Anticipo del cliente registrado.");
+      setAviso("Anticipo registrado. Si correspondia a anticipos de viajes de esta factura, ya quedaron pagados tambien en el Cuadro pagos y en Anticipos.");
       anticipos.recargar();
       alCambiar();
     } catch (exc) {
@@ -481,7 +481,11 @@ function DetalleFactura({
   }
 
   async function borrarAnticipo(a: RegistroAnticipoCliente) {
-    if (!window.confirm(`¿Borrar el anticipo de ${moneda(a.valor)}${a.fecha ? ` del ${fechaCorta(a.fecha)}` : ""}?`)) return;
+    const pregunta =
+      a.origen === "VIAJE"
+        ? `¿Quitar el anticipo de ${moneda(a.valor)} del viaje ${a.viaje?.placa ?? ""}? El anticipo vuelve a quedar POR COBRAR en el viaje (Cuadro pagos y Anticipos).`
+        : `¿Borrar el anticipo de ${moneda(a.valor)}${a.fecha ? ` del ${fechaCorta(a.fecha)}` : ""}?`;
+    if (!window.confirm(pregunta)) return;
     setEnviando(true);
     setError(null);
     setAviso(null);
@@ -608,7 +612,8 @@ function DetalleFactura({
           <h4>Anticipos del cliente</h4>
           <div className="dato-sec" style={{ marginBottom: "0.4rem" }}>
             Lo que el cliente ya pago de esta factura (anticipos o abonos), cada uno con la fecha en que transfirio. Se restan: debe{" "}
-            {moneda(totalFactura(factura))} de {moneda(factura.valorBruto)}.
+            {moneda(totalFactura(factura))} de {moneda(factura.valorBruto)}. Los anticipos de la empresa pagados en los viajes (Cuadro pagos o Anticipos)
+            aparecen solos; lo que registres aqui paga primero los anticipos por cobrar de los viajes de esta factura.
           </div>
           {(anticipos.datos ?? []).length > 0 && (
             <table className="tabla tabla-compacta" style={{ marginBottom: "0.5rem" }}>
@@ -628,11 +633,17 @@ function DetalleFactura({
                       <strong>{moneda(a.valor)}</strong>
                     </td>
                     <td className="dato-sec">
-                      {a.origen === "EXCEL" ? "Del Excel de cartera" : a.origen === "ANTERIOR" ? "Registrado antes" : (a.registradoPor ?? "-")}
+                      {a.origen === "VIAJE"
+                        ? `Anticipo del viaje ${a.viaje?.placa ?? ""}${a.viaje?.manifiesto ? ` · manifiesto ${a.viaje.manifiesto}` : ""}`
+                        : a.origen === "EXCEL"
+                          ? "Del Excel de cartera"
+                          : a.origen === "ANTERIOR"
+                            ? "Registrado antes"
+                            : (a.registradoPor ?? "-")}
                     </td>
                     <td className="num">
                       <button className="btn-link" disabled={enviando} onClick={() => borrarAnticipo(a)}>
-                        Borrar
+                        {a.origen === "VIAJE" ? "Quitar" : "Borrar"}
                       </button>
                     </td>
                   </tr>

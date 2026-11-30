@@ -1003,8 +1003,11 @@ export interface RegistroAnticipoCliente {
   valor: number;
   /** Fecha en que el cliente transfirio (null en los que venian de antes). */
   fecha: string | null;
-  origen: "MANUAL" | "EXCEL" | "ANTERIOR";
+  /** VIAJE: el anticipo pagado de un viaje de la factura (se escribe en el Cuadro pagos o en Anticipos). */
+  origen: "MANUAL" | "EXCEL" | "ANTERIOR" | "VIAJE";
   registradoPor: string | null;
+  /** El viaje del anticipo (origen VIAJE). */
+  viaje?: { id: number; placa: string | null; manifiesto: string | null; remision: string | null; fecha: string | null } | null;
 }
 
 /** Relacion (factura) de la bomba ya cruzada. */
@@ -2379,6 +2382,10 @@ export interface PrestamoLinea {
   saldo: number;
   cuota: number | null;
   descuento: number | null;
+  /** Concepto del prestamo (la nota con que se registro). */
+  nota?: string | null;
+  /** Lo que queda debiendo al cerrar el mes de la liquidacion (va en la hoja como "DEBE"). */
+  debe?: number;
 }
 
 /** Una nomina (periodo) con sus lineas. */
@@ -3226,6 +3233,8 @@ export const apiCuentasPagar = {
   pagos: () => get<PagoProveedor[]>("/cuentas-pagar/pagos"),
   /** Registra un pago (abona a las facturas que se digan). */
   registrarPago: (d: DatosPagoProveedor) => post<PagoProveedor>("/cuentas-pagar/pagos", d),
+  /** Corrige un pago: fecha, forma, referencia, nota y a que facturas abona (empresa y proveedor no cambian). */
+  actualizarPago: (id: number, d: DatosPagoProveedor) => put<PagoProveedor>(`/cuentas-pagar/pagos/${id}`, d),
   /** Anula un pago: sus facturas vuelven a quedar con saldo. */
   anularPago: (id: number) => del<{ ok: true }>(`/cuentas-pagar/pagos/${id}`),
   /** Crea o cambia un proveedor. */

@@ -83,7 +83,7 @@ export default function FormularioFactura({
     periodicidad: (g?.periodicidad ?? "MENSUAL") as Periodicidad,
     soporteUrl: factura?.soporteUrl ?? "",
     contado: false,
-    fechaPago: hoy,
+    fechaPago: "",
     formaPago: "TRANSFERENCIA" as FormaPago,
     referencia: "",
   });
@@ -105,7 +105,14 @@ export default function FormularioFactura({
   const vencimiento = f.vencimientoManual ? f.vencimiento : vencimientoDe(f.fecha, proveedor?.diasCredito ?? 30);
   const previa = vistaPrevia(total, destinos);
   const listo =
-    !!proveedor && !!f.numero.trim() && !!f.fecha && subtotal > 0 && neto >= 0 && !previa.problema && (f.forma === "UNICO" || Number(f.causaCuotas) >= 1);
+    !!proveedor &&
+    !!f.numero.trim() &&
+    !!f.fecha &&
+    subtotal > 0 &&
+    neto >= 0 &&
+    !previa.problema &&
+    (f.forma === "UNICO" || Number(f.causaCuotas) >= 1) &&
+    (factura || !f.contado || !!f.fechaPago);
 
   /** Al elegir proveedor se toma su concepto de retencion. */
   function elegirProveedor(id: number | null) {
@@ -356,14 +363,22 @@ export default function FormularioFactura({
       {!factura && (
         <>
           <label className="casilla-linea" style={{ marginTop: "1rem" }}>
-            <input type="checkbox" checked={f.contado} onChange={(e) => setF({ ...f, contado: e.target.checked, fechaPago: f.fecha })} />
+            <input type="checkbox" checked={f.contado} onChange={(e) => setF({ ...f, contado: e.target.checked, fechaPago: "" })} />
             De contado: ya se pago ({moneda(neto)})
           </label>
           {f.contado && (
             <div className="campos-cuadro">
               <div>
-                <label>Fecha del pago</label>
-                <input type="date" min={f.fecha} value={f.fechaPago} onChange={(e) => setF({ ...f, fechaPago: e.target.value })} />
+                <label>¿Cuándo se hizo el pago? *</label>
+                <input
+                  type="date"
+                  min={f.fecha}
+                  max={hoy}
+                  value={f.fechaPago}
+                  onChange={(e) => setF({ ...f, fechaPago: e.target.value })}
+                  aria-label="Fecha en que se hizo el pago"
+                />
+                {!f.fechaPago && <span className="dato-sec">Escribe la fecha real del pago.</span>}
               </div>
               <div>
                 <label>Forma de pago</label>

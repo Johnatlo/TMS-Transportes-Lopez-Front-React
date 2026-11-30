@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_946 funciones, componentes, métodos y rutas en 144 archivos._
+_947 funciones, componentes, métodos y rutas en 144 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (290)
+- [`src/api/cliente.ts`](#srcapiclientets) (291)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -1250,6 +1250,9 @@ _946 funciones, componentes, métodos y rutas en 144 archivos._
 
   - **`apiCuentasPagar.registrarPago(d)`** · _método_
     Registra un pago (abona a las facturas que se digan).
+
+  - **`apiCuentasPagar.actualizarPago(id, d)`** · _método_
+    Corrige un pago: fecha, forma, referencia, nota y a que facturas abona (empresa y proveedor no cambian).
 
   - **`apiCuentasPagar.anularPago(id)`** · _método_
     Anula un pago: sus facturas vuelven a quedar con saldo.
@@ -2567,6 +2570,8 @@ _946 funciones, componentes, métodos y rutas en 144 archivos._
   sus viajes con el flete conductor, lo que recibio (anticipos y
   transferencias), lo que gasto y el rojo; y el resumen de su liquidacion: el
   %, el rojo, el sueldo, el seguro (salud y pension), los prestamos y el total.
+  Abajo, "DEBE": cada prestamo que le queda pendiente (concepto y valor),
+  se le haya descontado algo este mes o no.
   "Imprimir" la imprime o la guarda en PDF (solo la hoja, en blanco y negro).
 
 - **`FilaPrestamo({...})`** · _componente React_
@@ -3309,13 +3314,18 @@ _946 funciones, componentes, métodos y rutas en 144 archivos._
 
 ### `src/paginas/cuentasPagar/FormularioPago.tsx`
 
-> Registrar un pago a un proveedor (comprobante de egreso): empresa,
-> proveedor, fecha, forma de pago y referencia (sin datos bancarios), y cuanto
-> se abona a cada factura con saldo. "Pagar todo" llena el saldo de cada una;
-> un abono no puede pasar del saldo de su factura.
+> Registrar o corregir un pago a un proveedor (comprobante de egreso):
+> empresa, proveedor, CUANDO se hizo el pago (se pregunta siempre, no se
+> asume hoy), forma de pago y referencia (sin datos bancarios), y cuanto se
+> abona a cada factura con saldo. "Pagar todo" llena el saldo de cada una; un
+> abono no puede pasar del saldo de su factura.
+>
+> Al corregir (pago): empresa y proveedor quedan fijos; se cambian la fecha,
+> la forma, la referencia, la nota y a que facturas abona. El saldo de cada
+> factura cuenta de nuevo lo que este pago le habia abonado.
 
 - **`FormularioPago({...})`** · _componente React_
-  Formulario de un pago. inicial: la factura desde la que se abrio (se preselecciona).
+  Formulario de un pago. inicial: la factura desde la que se abrio (se preselecciona). pago: el que se corrige.
 
 ### `src/paginas/cuentasPagar/FormularioProveedor.tsx`
 
