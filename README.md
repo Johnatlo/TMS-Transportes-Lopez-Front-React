@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_921 funciones, componentes, métodos y rutas en 138 archivos._
+_946 funciones, componentes, métodos y rutas en 144 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (279)
+- [`src/api/cliente.ts`](#srcapiclientets) (290)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -252,6 +252,12 @@ _921 funciones, componentes, métodos y rutas en 138 archivos._
 - [`src/paginas/cuadro/facturacion.ts`](#srcpaginascuadrofacturacionts) (20)
 - [`src/paginas/cuadro/relacionBomba.ts`](#srcpaginascuadrorelacionbombats) (8)
 - [`src/paginas/cuadro/tanqueos.ts`](#srcpaginascuadrotanqueosts) (10)
+- [`src/paginas/cuentasPagar/CuentasPagar.tsx`](#srcpaginascuentaspagarcuentaspagartsx) (6)
+- [`src/paginas/cuentasPagar/FormularioConcepto.tsx`](#srcpaginascuentaspagarformularioconceptotsx) (1)
+- [`src/paginas/cuentasPagar/FormularioFactura.tsx`](#srcpaginascuentaspagarformulariofacturatsx) (2)
+- [`src/paginas/cuentasPagar/FormularioPago.tsx`](#srcpaginascuentaspagarformulariopagotsx) (1)
+- [`src/paginas/cuentasPagar/FormularioProveedor.tsx`](#srcpaginascuentaspagarformularioproveedortsx) (1)
+- [`src/paginas/cuentasPagar/retenciones.ts`](#srcpaginascuentaspagarretencionests) (3)
 - [`src/paginas/estadosViaje.ts`](#srcpaginasestadosviajets) (1)
 - [`src/paginas/gastos/Creditos.tsx`](#srcpaginasgastoscreditostsx) (5)
 - [`src/paginas/gastos/FormularioGasto.tsx`](#srcpaginasgastosformulariogastotsx) (1)
@@ -1220,6 +1226,39 @@ _921 funciones, componentes, métodos y rutas en 138 archivos._
 
   - **`apiControl.restaurar(id)`** · _método_
     Vuelve a crear un registro borrado (solo los simples).
+
+- **`apiCuentasPagar`** · _módulo_
+  Cuentas por pagar: proveedores, conceptos de retencion, facturas y pagos.
+
+  - **`apiCuentasPagar.opciones()`** · _método_
+    Conceptos de retencion y proveedores.
+
+  - **`apiCuentasPagar.facturas()`** · _método_
+    Facturas de proveedor con saldo y pagos.
+
+  - **`apiCuentasPagar.crearFactura(d)`** · _método_
+    Registra una factura y su gasto.
+
+  - **`apiCuentasPagar.actualizarFactura(id, d)`** · _método_
+    Cambia la factura y su gasto.
+
+  - **`apiCuentasPagar.anularFactura(id)`** · _método_
+    Anula una factura sin pagos y su gasto.
+
+  - **`apiCuentasPagar.pagos()`** · _método_
+    Pagos a proveedores.
+
+  - **`apiCuentasPagar.registrarPago(d)`** · _método_
+    Registra un pago (abona a las facturas que se digan).
+
+  - **`apiCuentasPagar.anularPago(id)`** · _método_
+    Anula un pago: sus facturas vuelven a quedar con saldo.
+
+  - **`apiCuentasPagar.guardarProveedor(d, id)`** · _método_
+    Crea o cambia un proveedor.
+
+  - **`apiCuentasPagar.guardarConcepto(d, id)`** · _método_
+    Crea o cambia un concepto de retencion.
 
 ### `src/componentes/AccesoGps.tsx`
 
@@ -3201,6 +3240,113 @@ _921 funciones, componentes, métodos y rutas en 138 archivos._
   no, con los galones y la formula de la bomba (galones x precio - descuento,
   redondeado). Precio vacio = el de la bomba; descuento vacio = galones x el
   descuento por galon de la bomba elegida en esa fecha.
+
+### `src/paginas/cuentasPagar/CuentasPagar.tsx`
+
+> Pantalla Cuentas por pagar (fase 1): facturas de proveedor, pagos y cartera
+> de proveedores de Transportes Lopez y Transportes M&C.
+>
+> - Facturas: cada una con su total (el gasto), retenciones, neto a pagar,
+>   lo pagado, el saldo y su estado. Clic muestra el detalle, sus pagos y las
+>   acciones (editar, pagar, anular). Toda factura pasa por aqui, de credito o
+>   de contado, y crea su gasto en el libro de Gastos.
+> - Por proveedor: lo que se le debe a cada uno por edades (por vencer, 1-30,
+>   31-60, 61-90 y mas de 90 dias de vencida).
+> - Pagos: los comprobantes de egreso y a que facturas abonaron.
+> - Proveedores y conceptos de retencion (las tarifas y bases minimas).
+> - Transportes M&C ve todo y registra, cambia y paga solo lo de su empresa;
+>   los conceptos no los cambia.
+
+- **`CuentasPagar()`** · _componente React_
+  Pantalla de cuentas por pagar.
+
+- **`DetalleFactura({...})`** · _componente React_
+  Detalle de una factura: retenciones, gasto, pagos y acciones.
+
+- **`PorEdades({...})`** · _componente React_
+  Lo que se le debe a cada proveedor por edades de la deuda.
+
+- **`TablaPagos({...})`** · _componente React_
+  Pagos a proveedores con las facturas que abonaron.
+
+- **`TablaProveedores({...})`** · _componente React_
+  Proveedores con lo que se les debe.
+
+- **`TablaConceptos({...})`** · _componente React_
+  Conceptos de retencion: tarifas y bases minimas.
+
+### `src/paginas/cuentasPagar/FormularioConcepto.tsx`
+
+> Formulario de un concepto de retencion: tarifa de retefuente y su base
+> minima (sobre el subtotal sin IVA), si lleva ReteIVA y con que tarifa, y la
+> tarifa de ReteICA por mil con su base. Cambiarlo no toca las facturas ya
+> registradas.
+
+- **`FormularioConcepto({...})`** · _componente React_
+  Formulario para crear o cambiar un concepto de retencion.
+
+### `src/paginas/cuentasPagar/FormularioFactura.tsx`
+
+> Formulario de una factura de proveedor (Cuentas por pagar).
+>
+> - Proveedor (o uno nuevo ahi mismo), numero, fecha y vencimiento (la fecha
+>   mas los dias de credito del proveedor, se puede cambiar).
+> - Subtotal sin IVA e IVA (boton "19 %"). Con el concepto de retencion (el
+>   del proveedor por defecto) se calculan retefuente, ReteIVA y ReteICA
+>   mientras se escribe, con el porque de cada una; "Cambiar a mano" deja
+>   escribirlas.
+> - Abajo, las dos lecturas: el gasto (el total, que va a los carros o a la
+>   empresa) y lo que se le paga al proveedor (el total menos retenciones).
+> - El gasto: categoria, descripcion, si se causa de una vez o diferido, y a
+>   quien se reparte (como en Gastos).
+> - De contado: queda pagada en el mismo paso (fecha, forma y referencia).
+
+- **`num(v)`** · _función_
+  Numero escrito a pesos (vacio = 0).
+
+- **`FormularioFactura({...})`** · _componente React_
+  Formulario para registrar o cambiar una factura de proveedor.
+
+### `src/paginas/cuentasPagar/FormularioPago.tsx`
+
+> Registrar un pago a un proveedor (comprobante de egreso): empresa,
+> proveedor, fecha, forma de pago y referencia (sin datos bancarios), y cuanto
+> se abona a cada factura con saldo. "Pagar todo" llena el saldo de cada una;
+> un abono no puede pasar del saldo de su factura.
+
+- **`FormularioPago({...})`** · _componente React_
+  Formulario de un pago. inicial: la factura desde la que se abrio (se preselecciona).
+
+### `src/paginas/cuentasPagar/FormularioProveedor.tsx`
+
+> Formulario de un proveedor: NIT, nombre, lo que cambia sus retenciones
+> (responsable de IVA, autorretenedor, si se le retiene ICA y su concepto por
+> defecto), los dias de credito y un contacto. Sin datos bancarios.
+
+- **`FormularioProveedor({...})`** · _componente React_
+  Formulario para crear o cambiar un proveedor.
+
+### `src/paginas/cuentasPagar/retenciones.ts`
+
+> Retenciones de una factura de proveedor, para verlas mientras se escribe.
+> Es la misma regla del servidor (backend/src/retenciones.ts), que es el que
+> las guarda: si cambia alla, cambia aqui.
+>
+> - Retefuente: tarifa del concepto sobre el subtotal SIN IVA, si llega a la
+>   base minima. Al autorretenedor no se le practica.
+> - ReteIVA: tarifa sobre el IVA, si el concepto la lleva, el proveedor es
+>   responsable de IVA y el subtotal llega a la base minima.
+> - ReteICA: por mil sobre el subtotal, si el proveedor la lleva y llega a la
+>   base minima de ICA.
+
+- **`pesos(n)`** · _función_
+  Pesos con puntos de miles.
+
+- **`calcularRetenciones(subtotal, iva, concepto, proveedor)`** · _función_
+  Retenciones de una factura segun el concepto y el proveedor.
+
+- **`vencimientoDe(fecha, diasCredito)`** · _función_
+  Vencimiento: la fecha de la factura mas los dias de credito.
 
 ### `src/paginas/estadosViaje.ts`
 

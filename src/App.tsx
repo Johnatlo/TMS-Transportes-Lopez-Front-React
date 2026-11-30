@@ -26,6 +26,7 @@ const Cartera = lazy(() => import("./paginas/seguimiento/Cartera"));
 const PagoTerceros = lazy(() => import("./paginas/seguimiento/PagoTerceros"));
 const LiquidacionViajes = lazy(() => import("./paginas/seguimiento/Rentabilidad"));
 const Gastos = lazy(() => import("./paginas/gastos/Gastos"));
+const CuentasPagar = lazy(() => import("./paginas/cuentasPagar/CuentasPagar"));
 const Nomina = lazy(() => import("./paginas/nomina/Nomina"));
 const Rentabilidad = lazy(() => import("./paginas/utilidades/Rentabilidad"));
 const RepartoSocios = lazy(() => import("./paginas/utilidades/RepartoSocios"));
@@ -140,6 +141,14 @@ export default function App() {
           element={
             <ConPermiso ruta="/gastos">
               <Gastos />
+            </ConPermiso>
+          }
+        />
+        <Route
+          path="/cuentas-pagar"
+          element={
+            <ConPermiso ruta="/cuentas-pagar">
+              <CuentasPagar />
             </ConPermiso>
           }
         />

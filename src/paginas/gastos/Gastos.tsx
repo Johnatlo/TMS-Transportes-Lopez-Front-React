@@ -16,6 +16,7 @@
  */
 import HistorialCambios from "../../componentes/HistorialCambios";
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiGastos, hoyColombia, moneda } from "../../api/cliente";
 import type { DestinoGasto, Gasto, OpcionesGastos } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
@@ -328,10 +329,16 @@ function DetalleGasto({
       </div>
       {!g.anulado && !soloLectura && (
         <div className="detalle-tanqueo-pie">
-          <label>
-            <span className="dato-sec">Fecha de pago</span>
-            <CampoFecha valor={g.fechaPago} alGuardar={alPagar} />
-          </label>
+          {g.origen === "PROVEEDOR" ? (
+            <span className="dato-sec">
+              Factura de proveedor: se cambia y se paga en <Link to={`/cuentas-pagar?factura=${g.facturaProveedorId}`}>Cuentas por pagar</Link>.
+            </span>
+          ) : (
+            <label>
+              <span className="dato-sec">Fecha de pago</span>
+              <CampoFecha valor={g.fechaPago} alGuardar={alPagar} />
+            </label>
+          )}
           {cerrado && <Pastilla tono="neutro">Mes cerrado</Pastilla>}
           {g.origen === "MANUAL" && !cerrado && (
             <button className="btn-secondary" onClick={alEditar}>

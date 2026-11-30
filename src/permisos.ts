@@ -50,6 +50,7 @@ const AREA_RUTA: Array<[string, Area]> = [
   ["/terceros", "OPERACION"],
   ["/liquidacion-viajes", "CUENTAS"],
   ["/gastos", "GASTOS"],
+  ["/cuentas-pagar", "GASTOS"],
   ["/nomina", "GASTOS"],
   ["/rentabilidad", "RENTABILIDAD"],
   ["/reparto", "LIQUIDACION"],

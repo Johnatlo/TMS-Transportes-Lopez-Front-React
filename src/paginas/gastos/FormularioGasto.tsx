@@ -16,6 +16,7 @@
  * parecido se pregunta si es el mismo, y si lo es no se guarda otra vez.
  */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { apiGastos, hoyColombia, moneda } from "../../api/cliente";
 import type {
   DatosGasto,
@@ -204,6 +205,12 @@ export default function FormularioGasto({
       )}
       {!repetidos && (
         <>
+          {!gasto && !recurrente && (
+            <div className="alert info">
+              ¿Es una factura de un proveedor? Registrala en <Link to="/cuentas-pagar">Cuentas por pagar</Link>: crea este gasto, calcula las retenciones y
+              lleva lo que se le debe.
+            </div>
+          )}
           {!gasto && !recurrente && (
             <div className="formas-gasto" role="radiogroup" aria-label="Como es el gasto">
               {FORMAS.map(([id, nombre, ayuda]) => (

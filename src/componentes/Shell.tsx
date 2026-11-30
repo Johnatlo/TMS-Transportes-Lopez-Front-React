@@ -97,6 +97,7 @@ const GRUPOS: Array<{ id: string; titulo: string | null; secciones: Seccion[] }>
     secciones: [
       { ruta: "/liquidacion-viajes", etiqueta: "Liquidacion de viajes", icono: <IconoDocumento /> },
       { ruta: "/gastos", etiqueta: "Gastos", icono: <IconoRecibo /> },
+      { ruta: "/cuentas-pagar", etiqueta: "Cuentas por pagar", icono: <IconoTransferencia /> },
       { ruta: "/nomina", etiqueta: "Nomina", icono: <IconoNomina /> },
       { ruta: "/cuentas-conductores", etiqueta: "Cuentas conductores", icono: <IconoCuentaViaje /> },
       { ruta: "/rentabilidad", etiqueta: "Rentabilidad", icono: <IconoGrafica /> },
