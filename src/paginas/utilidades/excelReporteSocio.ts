@@ -1,11 +1,13 @@
 /**
  * Excel del reporte de un socio en el mes (Reparto a socios > Reporte por
- * socio): una hoja con el resumen (sus carros y su reparto), otra con los
- * viajes de sus carros (como el cuadro SWK-973), otra con los gastos de cada
- * carro y otra con su cuenta mes a mes.
+ * socio): una hoja con el resumen de sus carros, una hoja por carro con la
+ * forma del cuadro de antes (SWK-973: viajes, arreglos, "producido - anticipos
+ * - sueldo - ... = queda" y el bloque del conductor), ahora con los aportes,
+ * las prestaciones y los gastos generales; su reparto y su cuenta mes a mes.
  */
-import type { CuentaSocio, CuentaVehiculo, RepartoSocioUtilidad, UtilidadesMes } from "../../api/cliente";
-import type { ColumnaTabla } from "../../componentes/excelTabla";
+import type { CuentaSocio, CuentaVehiculo, LiquidacionConductor, RepartoSocioUtilidad, UtilidadesMes } from "../../api/cliente";
+import type { ColumnaTabla, HojaLibro } from "../../componentes/excelTabla";
+import { armarCuadroCarro } from "./excelCuadroCarro";
 import { nombreMes } from "./pasos";
 
 type FilaVehiculo = UtilidadesMes["vehiculos"][number];
@@ -24,6 +26,8 @@ export async function exportarReporteSocio(d: {
   reparto: RepartoSocioUtilidad | null;
   cuenta: CuentaSocio | null;
   viajes: CuentaVehiculo[];
+  /** Las liquidaciones de conductores del mes (para el bloque del conductor de cada carro). */
+  liquidaciones?: LiquidacionConductor[];
 }): Promise<void> {
   const { u, socio, carros, parte, reparto, cuenta, viajes } = d;
   const { descargarLibro } = await import("../../componentes/excelTabla");
@@ -115,116 +119,6 @@ export async function exportarReporteSocio(d: {
     col("Valor", [...conceptos.map(([, v]) => v), reparto ? pesos(reparto.neto) : null], true),
   ];
 
-  const filasViajes = viajes.flatMap((v) => v.viajes.map((t) => ({ placa: v.placa, t })));
-  const hojaViajes: ColumnaTabla[] = [
-    col(
-      "Vehiculo",
-      filasViajes.map((x) => x.placa),
-    ),
-    col(
-      "Fecha",
-      filasViajes.map((x) => x.t.fecha),
-    ),
-    col(
-      "Remision",
-      filasViajes.map((x) => x.t.remision ?? x.t.manifiesto),
-    ),
-    col(
-      "Empresa",
-      filasViajes.map((x) => x.t.cliente),
-    ),
-    col(
-      "Peso (kg)",
-      filasViajes.map((x) => x.t.pesoKg),
-    ),
-    col(
-      "Flete empresa",
-      filasViajes.map((x) => pesos(x.t.flete)),
-      true,
-    ),
-    col(
-      "Descuentos",
-      filasViajes.map((x) => pesos(x.t.descuentos)),
-      true,
-    ),
-    col(
-      "Producido",
-      filasViajes.map((x) => pesos(x.t.producido)),
-      true,
-    ),
-    col(
-      "Anticipo",
-      filasViajes.map((x) => pesos(x.t.anticipo)),
-      true,
-    ),
-    col(
-      "Saldo",
-      filasViajes.map((x) => pesos(x.t.saldo)),
-      true,
-    ),
-    col(
-      "Pago saldo",
-      filasViajes.map((x) => x.t.fechaPagoSaldo),
-    ),
-    col(
-      "Conductor",
-      filasViajes.map((x) => x.t.conductor),
-    ),
-    col(
-      "Flete conductor",
-      filasViajes.map((x) => (x.t.fleteConductor === null ? null : pesos(x.t.fleteConductor))),
-      true,
-    ),
-    col(
-      "% / integro",
-      filasViajes.map((x) => (x.t.pagoConductor === null ? null : pesos(x.t.pagoConductor))),
-      true,
-    ),
-    col(
-      "Gastos del viaje",
-      filasViajes.map((x) => (x.t.gastosViaje === null ? null : pesos(x.t.gastosViaje))),
-      true,
-    ),
-    col(
-      "Rojo",
-      filasViajes.map((x) => (x.t.rojo === null ? null : pesos(x.t.rojo))),
-      true,
-    ),
-  ];
-
-  const partidas = carros.flatMap((v) =>
-    (
-      [
-        ["Directo", v.cascada.directos],
-        ["Conductor", v.cascada.conductor],
-        ["General", v.cascada.generales],
-      ] as const
-    ).flatMap(([paso, lista]) => lista.map((p) => ({ placa: v.placa, paso, p }))),
-  );
-  const hojaGastos: ColumnaTabla[] = [
-    col(
-      "Vehiculo",
-      partidas.map((x) => x.placa),
-    ),
-    col(
-      "Tipo",
-      partidas.map((x) => x.paso),
-    ),
-    col(
-      "Categoria",
-      partidas.map((x) => x.p.categoria),
-    ),
-    col(
-      "Descripcion",
-      partidas.map((x) => x.p.descripcion),
-    ),
-    col(
-      "Valor",
-      partidas.map((x) => pesos(x.p.monto)),
-      true,
-    ),
-  ];
-
   const meses = cuenta?.meses ?? [];
   const hojaCuenta: ColumnaTabla[] = [
     col(
@@ -253,14 +147,16 @@ export async function exportarReporteSocio(d: {
     ),
   ];
 
+  // Una hoja por carro, como el cuadro de antes (en el orden de sus carros).
+  const hojasCarros: HojaLibro[] = carros.flatMap((c) => {
+    const carro = viajes.find((v) => v.vehiculoId === c.vehiculoId);
+    return carro
+      ? [{ nombre: c.placa, armar: (hoja) => armarCuadroCarro(hoja, { carro, mes: u.mes, parte: parte(c), liquidaciones: d.liquidaciones ?? [] }) }]
+      : [];
+  });
+
   await descargarLibro(
-    [
-      { nombre: "Sus carros", columnas: resumen },
-      { nombre: "Reparto", columnas: hojaReparto },
-      { nombre: "Viajes", columnas: hojaViajes },
-      { nombre: "Gastos de los carros", columnas: hojaGastos },
-      { nombre: "Cuenta", columnas: hojaCuenta },
-    ],
+    [{ nombre: "Sus carros", columnas: resumen }, ...hojasCarros, { nombre: "Reparto", columnas: hojaReparto }, { nombre: "Cuenta", columnas: hojaCuenta }],
     `reporte-${socio.nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${u.mes}`,
   );
 }

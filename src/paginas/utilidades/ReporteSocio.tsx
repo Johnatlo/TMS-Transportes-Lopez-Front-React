@@ -9,12 +9,14 @@
  * - El reparto del mes: su parte de lo repartido - 4 x 1000 + su parte de lo
  *   liquidado - lo que el recibio - sus gastos propios = neto.
  * - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
- * - El Excel trae ademas los viajes de sus carros (como el cuadro SWK-973) y
- *   los gastos de cada carro.
+ * - El Excel trae una hoja por carro con la forma del cuadro de antes
+ *   (SWK-973): viajes, arreglos, "producido - anticipos - sueldo (% + rojo +
+ *   sueldo) - aportes y prestaciones - arreglos - gastos generales = queda" y
+ *   el bloque de cada conductor (ver excelCuadroCarro.ts).
  * Todo sale de Rentabilidad y del reparto (si el mes esta aprobado, la foto).
  */
 import { useState } from "react";
-import { apiUtilidades, moneda } from "../../api/cliente";
+import { apiConductores, apiUtilidades, moneda } from "../../api/cliente";
 import type { UtilidadesMes } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
@@ -65,7 +67,11 @@ export default function ReporteSocio({ u }: { u: UtilidadesMes }) {
     setError(null);
     try {
       const { exportarReporteSocio } = await import("./excelReporteSocio");
-      const viajes = await apiUtilidades.cuentasVehiculos(u.mes);
+      const [viajes, liquidaciones] = await Promise.all([
+        apiUtilidades.cuentasVehiculos(u.mes),
+        // Para el bloque del conductor de cada carro; si el rol no la ve, el bloque sale con lo de los viajes.
+        apiConductores.liquidacion(u.mes).catch(() => null),
+      ]);
       await exportarReporteSocio({
         u,
         socio,
@@ -74,6 +80,7 @@ export default function ReporteSocio({ u }: { u: UtilidadesMes }) {
         reparto,
         cuenta,
         viajes: viajes.vehiculos.filter((v) => carros.some((c) => c.vehiculoId === v.vehiculoId)),
+        liquidaciones: liquidaciones?.conductores ?? [],
       });
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "No se pudo armar el Excel.");

@@ -456,8 +456,20 @@ function FilaLinea({
           {!borrador && l.notaAjuste && <span className="dato-sec">{l.notaAjuste}</span>}
         </td>
         <td className="num">
-          <strong>{moneda(l.gasto.total)}</strong>
-          {l.gasto.total !== c.costoTotal && <span className="dato-sec">costo {moneda(c.costoTotal)}</span>}
+          {l.liquidada?.costo != null && l.liquidada.rojoViajes ? (
+            <>
+              {/* Liquidado: lo que se cargo a los vehiculos (costo + el rojo de sus viajes, como el "sueldo" del cuadro del carro). */}
+              <strong>{moneda(l.liquidada.costo)}</strong>
+              <span className="dato-sec">
+                costo {moneda(l.gasto.total)} {l.liquidada.rojoViajes < 0 ? "-" : "+"} rojo {moneda(Math.abs(l.liquidada.rojoViajes))}
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>{moneda(l.gasto.total)}</strong>
+              {l.gasto.total !== c.costoTotal && <span className="dato-sec">costo {moneda(c.costoTotal)}</span>}
+            </>
+          )}
           {conductor && l.reparto.length > 1 && (
             <span className="dato-sec">{l.reparto.map((r) => `${placaConGuion(r.placa)} ${r.porcentaje} %`).join(" · ")}</span>
           )}

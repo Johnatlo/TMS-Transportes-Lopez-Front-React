@@ -60,11 +60,25 @@ export async function descargarTabla(columnas: ColumnaTabla[], nombreHoja: strin
   await descargarLibro([{ nombre: nombreHoja, columnas }], nombreArchivo);
 }
 
-/** Arma y descarga un Excel de varias hojas (cada una con el estilo de descargarTabla). */
-export async function descargarLibro(hojas: Array<{ nombre: string; columnas: ColumnaTabla[] }>, nombreArchivo: string): Promise<void> {
+/**
+ * Una hoja del libro: una tabla (columnas, con el estilo de descargarTabla) o
+ * una hoja armada a mano (`armar` recibe la hoja vacia, por ejemplo el cuadro
+ * de un carro como el SWK-973).
+ */
+export type HojaLibro = { nombre: string; columnas: ColumnaTabla[] } | { nombre: string; armar: (hoja: import("exceljs").Worksheet) => void };
+
+/** Nombre valido de hoja de Excel (sin caracteres prohibidos, 31 letras). */
+export const nombreHoja = (n: string) => (n || "Datos").replace(/[\\/*?:[\]]/g, " ").slice(0, 31);
+
+/** Arma y descarga un Excel de varias hojas (tablas con el estilo de descargarTabla u hojas armadas a mano). */
+export async function descargarLibro(hojas: HojaLibro[], nombreArchivo: string): Promise<void> {
   const { default: ExcelJS } = await import("exceljs");
   const libro = new ExcelJS.Workbook();
-  for (const h of hojas) agregarHoja(libro, h.columnas, h.nombre);
+  for (const h of hojas) {
+    if ("armar" in h)
+      h.armar(libro.addWorksheet(nombreHoja(h.nombre), { pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } }));
+    else agregarHoja(libro, h.columnas, h.nombre);
+  }
   const buffer = await libro.xlsx.writeBuffer();
   const url = URL.createObjectURL(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
   const a = document.createElement("a");
@@ -75,8 +89,8 @@ export async function descargarLibro(hojas: Array<{ nombre: string; columnas: Co
 }
 
 /** Agrega al libro una hoja con las columnas (encabezado, filas y totales). */
-function agregarHoja(libro: import("exceljs").Workbook, columnas: ColumnaTabla[], nombreHoja: string): void {
-  const hoja = libro.addWorksheet((nombreHoja || "Datos").replace(/[\\/*?:[\]]/g, " ").slice(0, 31), {
+function agregarHoja(libro: import("exceljs").Workbook, columnas: ColumnaTabla[], titulo: string): void {
+  const hoja = libro.addWorksheet(nombreHoja(titulo), {
     pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
   const tipos = columnas.map(tipoDe);

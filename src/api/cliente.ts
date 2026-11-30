@@ -2371,6 +2371,8 @@ export interface LineaNomina {
     integro: number;
     viajes: number;
     costo: number | null;
+    /** El rojo de sus viajes que paso a su nomina al liquidarlo (negativo: adelanto del sueldo que ya recibio). */
+    rojoViajes?: number;
   } | null;
 }
 
@@ -2492,6 +2494,8 @@ export interface PartidaUtilidad {
   socioId: number | null;
   paso: "DIRECTO" | "CONDUCTOR" | "GENERAL" | "EMPRESA";
   empresa: string;
+  /** De donde salio el gasto (MANUAL, CUENTA_VIAJE, LIQUIDACION, NOMINA...); null en las fotos viejas. */
+  origen?: string | null;
 }
 
 /** Un viaje en la cascada (de Rentabilidad). */
@@ -2961,6 +2965,8 @@ export interface CuentaVehiculo {
   viajes: ViajeCuentaVehiculo[];
   cascada: CascadaVehiculo;
   conductores: Array<{ nombre: string; viajes: number; pagoConductor: number; rojo: number; alConductor: number }>;
+  /** La nomina cargada al vehiculo en el mes, concepto por concepto (suma el paso 4 de la cascada). */
+  nomina?: Array<{ gastoId: number; descripcion: string; monto: number; conceptos: Array<{ clave: string; nombre: string; monto: number }> }>;
 }
 
 /** Modulo Cuentas conductores. */
