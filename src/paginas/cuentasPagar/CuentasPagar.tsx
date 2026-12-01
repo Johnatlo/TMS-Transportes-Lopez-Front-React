@@ -96,6 +96,13 @@ export default function CuentasPagar() {
         </>
       ),
     },
+    {
+      id: "tipo",
+      titulo: "Tipo",
+      filtrable: true,
+      valor: (f) => (f.contado ? "Contado" : "Credito"),
+      celda: (f) => <Pastilla tono={f.contado ? "verde" : "neutro"}>{f.contado ? "Contado" : "Credito"}</Pastilla>,
+    },
     { id: "total", titulo: "Total (gasto)", alinear: "derecha", valor: (f) => f.total, celda: (f) => moneda(f.total) },
     {
       id: "retenciones",
@@ -204,6 +211,11 @@ export default function CuentasPagar() {
                   window.confirm(`¿Anular la factura ${f.numero} de ${f.proveedor}? Su gasto tambien se anula.`) &&
                   accion(() => apiCuentasPagar.anularFactura(f.id))
                 }
+                alEliminar={() =>
+                  window.confirm(
+                    `¿Eliminar la factura ${f.numero} de ${f.proveedor}? Se borra del todo, con su gasto${f.pagos.length ? " y sus pagos" : ""}. No queda como anulada.`,
+                  ) && accion(() => apiCuentasPagar.eliminarFactura(f.id))
+                }
               />
             )}
           />
@@ -296,6 +308,7 @@ function DetalleFactura({
   alPagar,
   alCorregirPago,
   alAnular,
+  alEliminar,
 }: {
   f: FacturaProveedor;
   soloLectura: boolean;
@@ -303,6 +316,8 @@ function DetalleFactura({
   alPagar: () => void;
   alCorregirPago: (pagoId: number) => void;
   alAnular: () => void;
+  /** Borra la factura del todo, con su gasto y sus pagos. */
+  alEliminar: () => void;
 }) {
   return (
     <div className="detalle-tanqueo" onClick={(e) => e.stopPropagation()}>
@@ -327,7 +342,7 @@ function DetalleFactura({
         ))}
       </div>
       <p className="dato-sec" style={{ marginTop: "0.4rem" }}>
-        NIT {f.nit} · {f.concepto ? `Concepto: ${f.concepto}` : "Sin concepto de retencion"}
+        {f.contado ? "De contado" : "A credito"} · NIT {f.nit} · {f.concepto ? `Concepto: ${f.concepto}` : "Sin concepto de retencion"}
         {f.retencionesManual ? " · retenciones escritas a mano" : ""} · Registro: {f.creadoPor ?? "-"}
         {f.soporteUrl && (
           <>
@@ -374,6 +389,16 @@ function DetalleFactura({
               Anular
             </button>
           )}
+          <button className="btn-link" onClick={alEliminar}>
+            Eliminar
+          </button>
+        </div>
+      )}
+      {f.anulada && !soloLectura && (
+        <div className="detalle-tanqueo-pie">
+          <button className="btn-link" onClick={alEliminar}>
+            Eliminar
+          </button>
         </div>
       )}
       {soloLectura && <p className="dato-sec">Factura de Transportes Lopez: solo se consulta.</p>}

@@ -11,7 +11,9 @@
  *   empresa) y lo que se le paga al proveedor (el total menos retenciones).
  * - El gasto: categoria, descripcion, si se causa de una vez o diferido, y a
  *   quien se reparte (como en Gastos).
- * - De contado: queda pagada en el mismo paso (fecha, forma y referencia).
+ * - Tipo de factura: a credito (queda por pagar) o de contado (queda pagada
+ *   sola en el mismo paso, en la fecha de la factura salvo que se diga otra,
+ *   con su forma y referencia).
  */
 import { useMemo, useState } from "react";
 import { apiCuentasPagar, hoyColombia, moneda } from "../../api/cliente";
@@ -105,14 +107,7 @@ export default function FormularioFactura({
   const vencimiento = f.vencimientoManual ? f.vencimiento : vencimientoDe(f.fecha, proveedor?.diasCredito ?? 30);
   const previa = vistaPrevia(total, destinos);
   const listo =
-    !!proveedor &&
-    !!f.numero.trim() &&
-    !!f.fecha &&
-    subtotal > 0 &&
-    neto >= 0 &&
-    !previa.problema &&
-    (f.forma === "UNICO" || Number(f.causaCuotas) >= 1) &&
-    (factura || !f.contado || !!f.fechaPago);
+    !!proveedor && !!f.numero.trim() && !!f.fecha && subtotal > 0 && neto >= 0 && !previa.problema && (f.forma === "UNICO" || Number(f.causaCuotas) >= 1);
 
   /** Al elegir proveedor se toma su concepto de retencion. */
   function elegirProveedor(id: number | null) {
@@ -141,7 +136,7 @@ export default function FormularioFactura({
       forma: f.forma,
       ...(f.forma === "DIFERIDO" ? { causaDesde: f.causaDesde, causaCuotas: Number(f.causaCuotas) || 1, periodicidad: f.periodicidad } : {}),
       soporteUrl: f.soporteUrl.trim() || null,
-      pagoContado: !factura && f.contado ? { fecha: f.fechaPago, forma: f.formaPago, referencia: f.referencia.trim() || null } : null,
+      pagoContado: !factura && f.contado ? { fecha: f.fechaPago || f.fecha, forma: f.formaPago, referencia: f.referencia.trim() || null } : null,
     };
     try {
       if (factura) await apiCuentasPagar.actualizarFactura(factura.id, datos);
@@ -362,23 +357,28 @@ export default function FormularioFactura({
 
       {!factura && (
         <>
-          <label className="casilla-linea" style={{ marginTop: "1rem" }}>
-            <input type="checkbox" checked={f.contado} onChange={(e) => setF({ ...f, contado: e.target.checked, fechaPago: "" })} />
-            De contado: ya se pago ({moneda(neto)})
-          </label>
+          <h4 style={{ margin: "1rem 0 0.4rem" }}>Tipo de factura</h4>
+          <div className="selector-vista" role="group" aria-label="Tipo de factura">
+            <button type="button" className={!f.contado ? "activo" : ""} onClick={() => setF({ ...f, contado: false, fechaPago: "" })}>
+              A credito (queda por pagar)
+            </button>
+            <button type="button" className={f.contado ? "activo" : ""} onClick={() => setF({ ...f, contado: true })}>
+              De contado (queda pagada)
+            </button>
+          </div>
           {f.contado && (
             <div className="campos-cuadro">
               <div>
-                <label>¿Cuándo se hizo el pago? *</label>
+                <label>Fecha del pago</label>
                 <input
                   type="date"
                   min={f.fecha}
                   max={hoy}
-                  value={f.fechaPago}
+                  value={f.fechaPago || f.fecha}
                   onChange={(e) => setF({ ...f, fechaPago: e.target.value })}
                   aria-label="Fecha en que se hizo el pago"
                 />
-                {!f.fechaPago && <span className="dato-sec">Escribe la fecha real del pago.</span>}
+                <span className="dato-sec">Se paga sola por {moneda(neto)}; la fecha es la de la factura si no la cambias.</span>
               </div>
               <div>
                 <label>Forma de pago</label>

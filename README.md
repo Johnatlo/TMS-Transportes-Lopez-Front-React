@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_974 funciones, componentes, métodos y rutas en 147 archivos._
+_975 funciones, componentes, métodos y rutas en 147 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (299)
+- [`src/api/cliente.ts`](#srcapiclientets) (300)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -1271,6 +1271,9 @@ _974 funciones, componentes, métodos y rutas en 147 archivos._
 
   - **`apiCuentasPagar.anularFactura(id)`** · _método_
     Anula una factura sin pagos y su gasto.
+
+  - **`apiCuentasPagar.eliminarFactura(id)`** · _método_
+    Elimina la factura del todo, con su gasto y sus pagos (su mes debe estar abierto).
 
   - **`apiCuentasPagar.pagos()`** · _método_
     Pagos a proveedores.
@@ -3334,7 +3337,9 @@ _974 funciones, componentes, métodos y rutas en 147 archivos._
 >   empresa) y lo que se le paga al proveedor (el total menos retenciones).
 > - El gasto: categoria, descripcion, si se causa de una vez o diferido, y a
 >   quien se reparte (como en Gastos).
-> - De contado: queda pagada en el mismo paso (fecha, forma y referencia).
+> - Tipo de factura: a credito (queda por pagar) o de contado (queda pagada
+>   sola en el mismo paso, en la fecha de la factura salvo que se diga otra,
+>   con su forma y referencia).
 
 - **`num(v)`** · _función_
   Numero escrito a pesos (vacio = 0).

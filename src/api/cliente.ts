@@ -3274,6 +3274,8 @@ export interface FacturaProveedor {
   gastoId: number | null;
   soporteUrl: string | null;
   anulada: boolean;
+  /** De contado (se pago al registrarla) o a credito. */
+  contado: boolean;
   creadoPor: string | null;
   creadoEn: string;
   pagos: Array<{ pagoId: number; fecha: string; forma: FormaPago; referencia: string | null; valor: number }>;
@@ -3353,6 +3355,8 @@ export const apiCuentasPagar = {
   actualizarFactura: (id: number, d: DatosFacturaProveedor) => put<FacturaProveedor>(`/cuentas-pagar/facturas/${id}`, d),
   /** Anula una factura sin pagos y su gasto. */
   anularFactura: (id: number) => del<{ ok: true }>(`/cuentas-pagar/facturas/${id}`),
+  /** Elimina la factura del todo, con su gasto y sus pagos (su mes debe estar abierto). */
+  eliminarFactura: (id: number) => del<{ ok: true }>(`/cuentas-pagar/facturas/${id}/eliminar`),
   /** Pagos a proveedores. */
   pagos: () => get<PagoProveedor[]>("/cuentas-pagar/pagos"),
   /** Registra un pago (abona a las facturas que se digan). */
