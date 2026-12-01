@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_963 funciones, componentes, métodos y rutas en 146 archivos._
+_974 funciones, componentes, métodos y rutas en 147 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (293)
+- [`src/api/cliente.ts`](#srcapiclientets) (299)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -260,6 +260,7 @@ _963 funciones, componentes, métodos y rutas en 146 archivos._
 - [`src/paginas/cuentasPagar/retenciones.ts`](#srcpaginascuentaspagarretencionests) (3)
 - [`src/paginas/estadosViaje.ts`](#srcpaginasestadosviajets) (1)
 - [`src/paginas/gastos/Creditos.tsx`](#srcpaginasgastoscreditostsx) (5)
+- [`src/paginas/gastos/Descontar.tsx`](#srcpaginasgastosdescontartsx) (5)
 - [`src/paginas/gastos/FormularioGasto.tsx`](#srcpaginasgastosformulariogastotsx) (1)
 - [`src/paginas/gastos/Gastos.tsx`](#srcpaginasgastosgastostsx) (6)
 - [`src/paginas/gastos/Recurrentes.tsx`](#srcpaginasgastosrecurrentestsx) (2)
@@ -1012,6 +1013,24 @@ _963 funciones, componentes, métodos y rutas en 146 archivos._
 
   - **`apiGastos.quitarPagoCuota(id, numero)`** · _método_
     Quita el pago de una cuota y borra su gasto.
+
+  - **`apiGastos.pagarHastaHoy(id)`** · _método_
+    Registra el pago de las cuotas sin pagar hasta hoy, cada una en su fecha.
+
+  - **`apiGastos.deudas()`** · _método_
+    Deudas de vehiculos y socios con la empresa por cuotas que no pagaron.
+
+  - **`apiGastos.descontar(id, d)`** · _método_
+    Saca un vehiculo o socio de cuotas pagadas (los demas carros cubren su parte) y le deja la deuda.
+
+  - **`apiGastos.quitarDescuento(id)`** · _método_
+    Quita un descuento: vuelve a pagar su parte de la cuota.
+
+  - **`apiGastos.abonarDeuda(d)`** · _método_
+    Abono a la deuda de un vehiculo o socio (ingreso de la empresa).
+
+  - **`apiGastos.quitarAbono(id)`** · _método_
+    Quita un abono y su ingreso del libro.
 
   - **`apiGastos.duplicados(d)`** · _método_
     Gastos ya guardados que pueden ser el mismo (misma factura, o mismo valor y fecha con descripcion parecida).
@@ -3387,6 +3406,11 @@ _963 funciones, componentes, métodos y rutas en 146 archivos._
 > su gasto en el libro con el reparto del credito. Las cuotas anteriores a la
 > fecha de inicio de los gastos solo se marcan pagadas (para que el saldo
 > cuadre). La tabla se exporta a Excel.
+>
+> Si la primera cuota es del pasado, al crear el credito se registran pagadas
+> todas las cuotas hasta hoy, cada una en su fecha y por el valor de la tabla
+> (lo mismo con el boton "Registrar pagos hasta hoy" de cada credito). Si un
+> dueno no pago alguna, se saca en la pestana Descontar.
 
 - **`tasaSegunCuota(monto, plazo, cuota)`** · _función_
   Tasa mensual (en fraccion) que da la cuota del banco, como la calcula el
@@ -3404,6 +3428,31 @@ _963 funciones, componentes, métodos y rutas en 146 archivos._
 
 - **`FormularioCredito({...})`** · _componente React_
   Formulario para crear o cambiar un credito.
+
+### `src/paginas/gastos/Descontar.tsx`
+
+> Descontar: cuando un dueno o socio no tiene con que pagar su parte de una
+> cuota de un credito, la pagan los demas carros. Aqui se saca ese vehiculo
+> (o socio) de las cuotas que no pago: su parte se le carga al resto de los
+> carros de la cuota (se rehace el reparto de su gasto, si el mes esta
+> abierto) y queda como deuda con la empresa, a nombre del mismo vehiculo o
+> de un socio (el dueno). Abajo, la deuda de cada uno con lo que ha abonado;
+> cada abono entra como ingreso de la empresa en el libro.
+
+- **`clave(tipo, id)`** · _función_
+  Clave de un vehiculo o socio.
+
+- **`deClave(c)`** · _función_
+  Tipo e id de una clave.
+
+- **`Descontar({...})`** · _componente React_
+  Pestana Descontar del modulo de gastos.
+
+- **`FormularioDescontar({...})`** · _componente React_
+  Saca un vehiculo o socio de un rango de cuotas pagadas de un credito.
+
+- **`DetalleDeuda({...})`** · _componente React_
+  Las cuotas que no pago, sus abonos y el formulario para abonar.
 
 ### `src/paginas/gastos/FormularioGasto.tsx`
 
@@ -3439,6 +3488,9 @@ _963 funciones, componentes, métodos y rutas en 146 archivos._
 >   historial de su valor (ver Recurrentes.tsx).
 > - Facturas credito: el reporte de la contadora por mes o quincena.
 > - Creditos: tabla de amortizacion y pago de cuotas (ver Creditos.tsx).
+> - Descontar: sacar de cuotas pagadas al vehiculo o socio que no pago; su
+>   parte la cubren los demas carros y queda como deuda con la empresa, con
+>   sus abonos (ver Descontar.tsx).
 > - El formulario cambia segun como es el gasto (ver FormularioGasto.tsx).
 > - El rol total cierra meses (sus gastos ya no cambian) y fija la fecha
 >   desde la que se registran. Transportes M&C solo ve lo de su empresa.
