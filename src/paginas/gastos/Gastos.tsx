@@ -10,6 +10,9 @@
  *   historial de su valor (ver Recurrentes.tsx).
  * - Facturas credito: el reporte de la contadora por mes o quincena.
  * - Creditos: tabla de amortizacion y pago de cuotas (ver Creditos.tsx).
+ * - Descontar: sacar de cuotas pagadas al vehiculo o socio que no pago; su
+ *   parte la cubren los demas carros y queda como deuda con la empresa, con
+ *   sus abonos (ver Descontar.tsx).
  * - El formulario cambia segun como es el gasto (ver FormularioGasto.tsx).
  * - El rol total cierra meses (sus gastos ya no cambian) y fija la fecha
  *   desde la que se registran. Transportes M&C solo ve lo de su empresa.
@@ -31,6 +34,7 @@ import type { Columna, PestanaTabla } from "../../componentes/TablaDatos";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { placaConGuion } from "../cuadro/facturacion";
 import Creditos from "./Creditos";
+import Descontar from "./Descontar";
 import FormularioGasto from "./FormularioGasto";
 import Recurrentes from "./Recurrentes";
 import ReporteFacturas from "./ReporteFacturas";
@@ -46,7 +50,7 @@ function resumenDestino(g: Gasto): string {
   return [...socios, unico ? placaConGuion(unico) : vehiculos ? `${vehiculos} vehiculos` : "", empresa].filter(Boolean).join(" + ") || "-";
 }
 
-type Vista = "libro" | "vehiculos" | "recurrentes" | "facturas" | "creditos";
+type Vista = "libro" | "vehiculos" | "recurrentes" | "facturas" | "creditos" | "descontar";
 
 /** El gasto va solo a vehiculos visibles para todos (XGJ-197): M&C lo puede cambiar aunque sea de T. Lopez. */
 const deVehiculosDeTodos = (destinos: DestinoGasto[], opciones: OpcionesGastos) =>
@@ -206,6 +210,7 @@ export default function Gastos() {
               ["recurrentes", "Recurrentes"],
               ["facturas", "Facturas credito"],
               ["creditos", "Creditos"],
+              ["descontar", "Descontar"],
             ] as Array<[Vista, string]>
           ).map(([id, etiqueta]) => (
             <button key={id} type="button" className={vista === id ? "activo" : ""} onClick={() => setVista(id)}>
@@ -246,6 +251,7 @@ export default function Gastos() {
       {vista === "recurrentes" && <Recurrentes opciones={opciones} soloMyc={usuario?.rol === "MYC"} alCambiar={carga.recargar} />}
       {vista === "facturas" && <ReporteFacturas gastos={lista} soloMyc={usuario?.rol === "MYC"} />}
       {vista === "creditos" && <Creditos opciones={opciones} alCambiar={carga.recargar} />}
+      {vista === "descontar" && <Descontar opciones={opciones} alCambiar={carga.recargar} />}
 
       {formulario && (
         <FormularioGasto
@@ -356,6 +362,7 @@ function DetalleGasto({
             </button>
           )}
           {g.origen === "CREDITO" && <span className="dato-sec">Cuota de un credito: se cambia en Creditos.</span>}
+          {g.origen === "DEUDA" && <span className="dato-sec">Abono a una deuda de creditos: se cambia en Descontar.</span>}
           {g.origen === "NOMINA" && <span className="dato-sec">Sale de la nomina: para cambiarlo, reabre la nomina en Nomina.</span>}
           {g.origen === "RECURRENTE" && <span className="dato-sec">Sale de un gasto recurrente: su valor se cambia en Recurrentes, desde una fecha.</span>}
         </div>

@@ -2212,6 +2212,56 @@ export type DatosCredito = Omit<Credito, "id" | "cuotas" | "saldoPendiente" | "c
   tasaMensual: number | null;
 };
 
+/** Quien debe: un vehiculo o un socio. */
+export type TipoDeudor = "VEHICULO" | "SOCIO";
+
+/** La parte de un vehiculo o socio en una cuota pagada que cubrieron los demas carros (Descontar). */
+export interface DescuentoCuota {
+  id: number;
+  creditoId: number;
+  credito: string;
+  empresa: EmpresaGasto;
+  numero: number;
+  /** Fecha de la cuota. */
+  fecha: string;
+  /** A quien se saco del reparto de la cuota. */
+  tipo: TipoDeudor;
+  destinoId: number;
+  destino: string;
+  /** A quien queda la deuda (el mismo, o un socio). */
+  deudorTipo: TipoDeudor;
+  deudorId: number;
+  monto: number;
+  /** Si la cuota tiene gasto en el libro (las de antes del inicio solo dejan la deuda). */
+  conGasto: boolean;
+  nota: string | null;
+  creadoEn: string;
+}
+
+/** Un abono a la deuda (ingreso de la empresa en el libro). */
+export interface AbonoDeuda {
+  id: number;
+  deudorTipo: TipoDeudor;
+  deudorId: number;
+  empresa: EmpresaGasto;
+  fecha: string;
+  monto: number;
+  gastoId: number | null;
+  nota: string | null;
+}
+
+/** Lo que un vehiculo o socio le debe a la empresa por cuotas que no pago. */
+export interface Deuda {
+  deudorTipo: TipoDeudor;
+  deudorId: number;
+  deudor: string;
+  deuda: number;
+  abonado: number;
+  saldo: number;
+  descuentos: DescuentoCuota[];
+  abonos: AbonoDeuda[];
+}
+
 /** Libro de gastos, cierres de mes y creditos. */
 export const apiGastos = {
   /** Vehiculos, socios, categorias, fecha de inicio y meses cerrados. */
@@ -2243,6 +2293,20 @@ export const apiGastos = {
     post<Credito>(`/gastos/creditos/${id}/cuotas/${numero}/pago`, d),
   /** Quita el pago de una cuota y borra su gasto. */
   quitarPagoCuota: (id: number, numero: number) => del<Credito>(`/gastos/creditos/${id}/cuotas/${numero}/pago`),
+  /** Registra el pago de las cuotas sin pagar hasta hoy, cada una en su fecha. */
+  pagarHastaHoy: (id: number) => post<{ registradas: number; credito: Credito }>(`/gastos/creditos/${id}/pagar-hasta-hoy`, {}),
+  /** Deudas de vehiculos y socios con la empresa por cuotas que no pagaron. */
+  deudas: () => get<Deuda[]>("/gastos/deudas"),
+  /** Saca un vehiculo o socio de cuotas pagadas (los demas carros cubren su parte) y le deja la deuda. */
+  descontar: (id: number, d: { numeros: number[]; tipo: TipoDeudor; destinoId: number; deudorTipo?: TipoDeudor; deudorId?: number; nota?: string | null }) =>
+    post<Deuda[]>(`/gastos/creditos/${id}/descontar`, d),
+  /** Quita un descuento: vuelve a pagar su parte de la cuota. */
+  quitarDescuento: (id: number) => del<Deuda[]>(`/gastos/descuentos/${id}`),
+  /** Abono a la deuda de un vehiculo o socio (ingreso de la empresa). */
+  abonarDeuda: (d: { deudorTipo: TipoDeudor; deudorId: number; empresa: EmpresaGasto; fecha: string; monto: number; nota?: string | null }) =>
+    post<Deuda[]>("/gastos/deudas/abonos", d),
+  /** Quita un abono y su ingreso del libro. */
+  quitarAbono: (id: number) => del<Deuda[]>(`/gastos/deudas/abonos/${id}`),
   /** Gastos ya guardados que pueden ser el mismo (misma factura, o mismo valor y fecha con descripcion parecida). */
   duplicados: (d: DatosGasto & { id?: number }) => post<PosibleDuplicado[]>("/gastos/duplicados", d),
   /** Gastos recurrentes. */

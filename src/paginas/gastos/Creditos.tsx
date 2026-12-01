@@ -7,6 +7,11 @@
  * su gasto en el libro con el reparto del credito. Las cuotas anteriores a la
  * fecha de inicio de los gastos solo se marcan pagadas (para que el saldo
  * cuadre). La tabla se exporta a Excel.
+ *
+ * Si la primera cuota es del pasado, al crear el credito se registran pagadas
+ * todas las cuotas hasta hoy, cada una en su fecha y por el valor de la tabla
+ * (lo mismo con el boton "Registrar pagos hasta hoy" de cada credito). Si un
+ * dueno no pago alguna, se saca en la pestana Descontar.
  */
 import { useState } from "react";
 import { apiGastos, hoyColombia, moneda } from "../../api/cliente";
@@ -158,6 +163,10 @@ export default function Creditos({ opciones, alCambiar }: { opciones: OpcionesGa
               alEditar={() => setFormulario({ credito: c })}
               alBorrar={() => window.confirm(`¿Borrar el credito "${c.nombre}"?`) && accion(() => apiGastos.borrarCredito(c.id))}
               alPagar={(numero, fecha, valor) => accion(() => apiGastos.pagarCuota(c.id, numero, { fechaPago: fecha, valor }))}
+              alPagarHastaHoy={(n) =>
+                window.confirm(`¿Registrar el pago de ${n} cuota${n === 1 ? "" : "s"} hasta hoy, cada una en su fecha y por el valor de la tabla?`) &&
+                accion(() => apiGastos.pagarHastaHoy(c.id))
+              }
               alQuitarPago={(numero) =>
                 window.confirm(`¿Quitar el pago de la cuota ${numero}? Se borra su gasto del libro.`) && accion(() => apiGastos.quitarPagoCuota(c.id, numero))
               }
@@ -188,6 +197,7 @@ function TablaAmortizacion({
   alEditar,
   alBorrar,
   alPagar,
+  alPagarHastaHoy,
   alQuitarPago,
 }: {
   c: Credito;
@@ -195,11 +205,15 @@ function TablaAmortizacion({
   alEditar: () => void;
   alBorrar: () => void;
   alPagar: (numero: number, fecha: string, valor: number | null) => void;
+  /** Registra las cuotas sin pagar hasta hoy (recibe cuantas son). */
+  alPagarHastaHoy: (cuantas: number) => void;
   alQuitarPago: (numero: number) => void;
 }) {
   const [fechas, setFechas] = useState<Record<number, string>>({});
   const [valores, setValores] = useState<Record<number, string>>({});
   const siguiente = c.cuotas.find((q) => !q.fechaPago)?.numero;
+  const hoy = hoyColombia();
+  const atrasadas = c.cuotas.filter((q) => !q.fechaPago && q.fecha <= hoy).length;
   return (
     <div className="detalle-tanqueo" onClick={(e) => e.stopPropagation()}>
       <div className="detalle-tanqueo-pie" style={{ marginTop: 0, marginBottom: "0.5rem" }}>
@@ -215,6 +229,11 @@ function TablaAmortizacion({
         <button className="boton-barra" onClick={() => exportarTabla(c)}>
           Exportar tabla
         </button>
+        {atrasadas > 0 && (
+          <button className="btn-secondary" onClick={() => alPagarHastaHoy(atrasadas)}>
+            Registrar pagos hasta hoy ({atrasadas})
+          </button>
+        )}
         {c.cuotasPagadas === 0 && (
           <button className="btn-link" onClick={alBorrar}>
             Borrar
@@ -460,6 +479,12 @@ function FormularioCredito({
           <input value={f.nota} maxLength={300} onChange={(e) => setF({ ...f, nota: e.target.value })} />
         </div>
       </div>
+      {!conPagos && f.primeraCuota && f.primeraCuota <= hoyColombia() && (
+        <div className="alert info" style={{ marginTop: "0.5rem" }}>
+          La primera cuota es del pasado: al guardar se registran pagadas las cuotas hasta hoy, cada una en su fecha y por el valor de la tabla. Si un dueno no
+          pago alguna, sacalo en la pestana Descontar.
+        </div>
+      )}
       {cuota > 0 && (
         <div className="dato-sec" style={{ marginTop: "0.3rem" }}>
           Cada cuota: <strong>{moneda(cuota)}</strong> + {f.gmfPorMil || 0} x 1000 (<strong>{moneda(gmf)}</strong>) = <strong>{moneda(cuota + gmf)}</strong>.{" "}
