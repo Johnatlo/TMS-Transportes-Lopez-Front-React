@@ -183,7 +183,7 @@ export default function CuentaVehiculo({ mes, empresa }: { mes: string; empresa:
       <div className="cuenta-vehiculo-pie">
         <div className="panel">
           <h4 style={{ marginTop: 0 }}>Resumen del mes</h4>
-          <DesgloseVehiculo v={{ cascada: c, detalleViajes: [] }} />
+          <DesgloseVehiculo v={{ cascada: c, detalleViajes: [], nomina: v.nomina }} />
         </div>
         <div className="panel">
           <h4 style={{ marginTop: 0 }}>Conductores de {placaConGuion(v.placa)}</h4>

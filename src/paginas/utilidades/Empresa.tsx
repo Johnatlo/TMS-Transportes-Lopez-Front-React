@@ -145,6 +145,7 @@ export default function Empresa({ u, verTerceros }: { u: UtilidadesMes; verTerce
               {verTerceros && <Renglon t={`Rentabilidad de ${e.viajesTerceros} viajes de terceros`} v={e.gananciaTerceros} signo="+" />}
               <Renglon t={`Reconocidos (${e.detalleReconocidos.length})`} v={e.reconocidos} signo="+" />
               <Renglon t="T. Lopez cobrado en los viajes" v={e.tLopez} signo="+" />
+              {!!e.pctEmpresa && <Renglon t="% empresa cobrado a los viajes de los carros de Transportes Lopez" v={e.pctEmpresa} signo="+" />}
               <Renglon t="Total ingresos" v={e.ingresos} signo="=" />
             </tbody>
             <tbody className="desglose-generales">
@@ -208,6 +209,23 @@ export default function Empresa({ u, verTerceros }: { u: UtilidadesMes; verTerce
             </table>
           ) : (
             <span className="dato-sec">No se cobro T. Lopez en los viajes del mes.</span>
+          )}
+          {(e.detallePctEmpresa ?? []).length > 0 && (
+            <>
+              <h4 style={{ margin: "1rem 0 0.4rem" }}>% empresa por vehiculo</h4>
+              <table className="tabla tabla-compacta">
+                <tbody>
+                  {(e.detallePctEmpresa ?? []).map((t) => (
+                    <tr key={t.placa}>
+                      <td>
+                        <strong>{placaConGuion(t.placa)}</strong> <span className="dato-sec">{t.viajes} viaje(s)</span>
+                      </td>
+                      <td className="num">{moneda(t.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
         </div>
       </div>

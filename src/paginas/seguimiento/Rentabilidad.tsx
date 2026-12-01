@@ -197,6 +197,7 @@ const columnasFin = (terceros: boolean): Columna<FilaRentabilidad>[] => [
 
 const COLUMNAS_TERCEROS: Columna<FilaRentabilidad>[] = [
   ...columnasInicio(true),
+  { id: "despachos", titulo: "Despachos", alinear: "derecha", valor: (f) => f.despachos ?? 0, celda: (f) => (f.despachos ? moneda(f.despachos) : "-") },
   { id: "saldoEmpresa", titulo: "Saldo empresa", alinear: "derecha", valor: (f) => f.saldoEmpresa, celda: (f) => moneda(f.saldoEmpresa) },
   {
     id: "flete",
@@ -238,6 +239,8 @@ const COLUMNAS_SOCIOS: Columna<FilaRentabilidad>[] = [
   // Gastos del dueno, cada uno en su columna (no son ganancia de la empresa).
   { id: "comision", titulo: "Comision (gasto)", alinear: "derecha", valor: (f) => f.comision, celda: (f) => moneda(f.comision) },
   { id: "tLopez", titulo: "T. Lopez (gasto)", alinear: "derecha", valor: (f) => f.tLopez, celda: (f) => moneda(f.tLopez) },
+  { id: "pctEmpresa", titulo: "% empresa", alinear: "derecha", valor: (f) => f.pctEmpresa ?? 0, celda: (f) => (f.pctEmpresa ? moneda(f.pctEmpresa) : "-") },
+  { id: "despachos", titulo: "Despachos", alinear: "derecha", valor: (f) => f.despachos ?? 0, celda: (f) => (f.despachos ? moneda(f.despachos) : "-") },
   {
     id: "descargue",
     titulo: "Descargue + poliza",
@@ -312,6 +315,7 @@ export default function Rentabilidad() {
   const [grupo, setGrupo] = useState(TODOS);
   const [editando, setEditando] = useState<FilaRentabilidad | null>(null);
   const [matrices, setMatrices] = useState(false);
+  const [parametros, setParametros] = useState(false);
   const [liquidando, setLiquidando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -414,7 +418,14 @@ export default function Rentabilidad() {
           alExportar={exportar}
           acciones={
             <>
-              {usuario?.rol === "TOTAL" && <MenuMas opciones={[{ etiqueta: "Matrices de comisiones y retenciones", alElegir: () => setMatrices(true) }]} />}
+              {usuario?.rol === "TOTAL" && (
+                <MenuMas
+                  opciones={[
+                    { etiqueta: "Matrices de comisiones y retenciones", alElegir: () => setMatrices(true) },
+                    { etiqueta: "% empresa y despachos", alElegir: () => setParametros(true) },
+                  ]}
+                />
+              )}
               {duenos.length > 0 && puede(usuario?.rol, "LIQUIDACION") && (
                 <button className="btn-primary boton-con-texto" onClick={() => setLiquidando(true)}>
                   Liquidar dueno
@@ -442,6 +453,15 @@ export default function Rentabilidad() {
           alCerrar={() => setLiquidando(false)}
           alGuardar={() => {
             setLiquidando(false);
+            datos.recargar();
+          }}
+        />
+      )}
+      {parametros && (
+        <VentanaParametros
+          alCerrar={() => setParametros(false)}
+          alGuardar={() => {
+            setParametros(false);
             datos.recargar();
           }}
         />
@@ -477,6 +497,7 @@ const RETENCIONES_TERCERO: Array<[ClaveRetencion, string]> = [
 const EMPRESA_TERCEROS: Array<[ClaveRetencion, string]> = [
   ["comision", "Comision"],
   ["tLopez", "T. Lopez"],
+  ["despachos", "Despachos Cartones America (por tonelada)"],
   ["anticipoRenta", "Anticipo de renta 3,5 % (de la rentabilidad)"],
 ];
 /** Todo lo que sale del flete del dueno. */
@@ -487,6 +508,8 @@ const RETENCIONES_DUENO: Array<[ClaveRetencion, string]> = [
   ["tLopez", "T. Lopez"],
   ["descargue", "Descargue CAME"],
   ["poliza", "Planilla - poliza RCE"],
+  ["pctEmpresa", "% empresa (Transportes Lopez)"],
+  ["despachos", "Despachos Cartones America (por tonelada)"],
 ];
 /** Las que solo se desmarcan: su valor se escribe arriba, en su campo. */
 const SOLO_CASILLA = new Set<ClaveRetencion>(["comision", "tLopez", "descargue", "poliza"]);
@@ -706,6 +729,7 @@ function EditarRentabilidad({ fila, alCerrar, alGuardar }: { fila: FilaRentabili
           {renglon("Supertransporte 0,1201 %", fila.supertransporte)}
           {terceros && renglon("T. Lopez", fila.tLopez)}
           {terceros && renglon("Comision", fila.comision)}
+          {terceros && !!fila.despachos && renglon("Despachos Cartones America", fila.despachos)}
           {terceros && renglon("Saldo empresa", fila.saldoEmpresa, "=")}
         </tbody>
         <tbody className={terceros ? "desglose-tercero" : "desglose-dueno"}>
@@ -728,6 +752,8 @@ function EditarRentabilidad({ fila, alCerrar, alGuardar }: { fila: FilaRentabili
               {renglon("Comision", fila.comision)}
               {renglon("Descargue CAME", fila.descargue)}
               {renglon("Planilla - poliza RCE", fila.poliza)}
+              {!!fila.pctEmpresa && renglon("% empresa (Transportes Lopez)", fila.pctEmpresa)}
+              {!!fila.despachos && renglon("Despachos Cartones America", fila.despachos)}
               {renglon("Anticipo (bomba y transferencia)", fila.anticipo)}
               {otros()}
               {renglon("Saldo al dueno", fila.saldoBeneficiario, "=")}
@@ -961,6 +987,87 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
       <div className="dato-sec" style={{ marginTop: "0.5rem" }}>
         Si un cliente sale varias veces (por ciudad), se usa el primero. Sin cliente en la matriz, el ReteICA es el sugerido del sistema.
       </div>
+    </Modal>
+  );
+}
+
+/**
+ * El "% empresa" (lo que Transportes Lopez le descuenta a cada viaje de sus
+ * carros, 5 % del flete) y los "despachos" de Cartones America (pesos por
+ * tonelada del viaje, 3.000): valen para todos los viajes; en cada viaje se
+ * pueden corregir o quitar.
+ */
+function VentanaParametros({ alCerrar, alGuardar }: { alCerrar: () => void; alGuardar: () => void }) {
+  const actuales = useDatos(() => apiSeguimiento.parametrosRentabilidad(), []);
+  const [pct, setPct] = useState<string | null>(null);
+  const [despachos, setDespachos] = useState<string | null>(null);
+  const [pctDesde, setPctDesde] = useState<string | null>(null);
+  const [despachosDesde, setDespachosDesde] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const valorPct = pct ?? String(actuales.datos?.pctEmpresa ?? "");
+  const valorDespachos = despachos ?? String(actuales.datos?.despachosPorTon ?? "");
+  const valorPctDesde = pctDesde ?? actuales.datos?.pctEmpresaDesde ?? "";
+  const valorDespachosDesde = despachosDesde ?? actuales.datos?.despachosDesde ?? "";
+
+  async function guardar() {
+    setGuardando(true);
+    setError(null);
+    try {
+      await apiSeguimiento.guardarParametrosRentabilidad({
+        pctEmpresa: Number(valorPct),
+        pctEmpresaDesde: valorPctDesde,
+        despachosPorTon: Number(valorDespachos),
+        despachosDesde: valorDespachosDesde,
+      });
+      alGuardar();
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : "No se pudo guardar.");
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <Modal
+      titulo="% empresa y despachos"
+      alCerrar={alCerrar}
+      pie={
+        <>
+          <button className="btn-secondary" onClick={alCerrar}>
+            Cancelar
+          </button>
+          <button className="btn-primary" onClick={guardar} disabled={guardando || !actuales.datos || valorPct === "" || valorDespachos === ""}>
+            {guardando ? "Guardando..." : "Guardar"}
+          </button>
+        </>
+      }
+    >
+      {actuales.cargando && <Cargando que="los valores" />}
+      {error && <div className="alert danger">{error}</div>}
+      <div className="campos-cuadro">
+        <div>
+          <label>% empresa (carros de Transportes Lopez)</label>
+          <input type="number" min={0} max={100} step="any" value={valorPct} onChange={(e) => setPct(e.target.value)} />
+          <span className="dato-sec">% del flete de cada viaje de los carros de Transportes Lopez. Es ingreso de la empresa.</span>
+        </div>
+        <div>
+          <label>Desde (fecha del viaje)</label>
+          <input type="date" value={valorPctDesde} onChange={(e) => setPctDesde(e.target.value)} />
+        </div>
+        <div>
+          <label>Despachos Cartones America (por tonelada)</label>
+          <input type="number" min={0} step="any" value={valorDespachos} onChange={(e) => setDespachos(e.target.value)} />
+          <span className="dato-sec">Pesos por tonelada de cada viaje de Cartones America (el flete se toma a 168.000 y queda en 165.000).</span>
+        </div>
+        <div>
+          <label>Desde (fecha del viaje)</label>
+          <input type="date" value={valorDespachosDesde} onChange={(e) => setDespachosDesde(e.target.value)} />
+        </div>
+      </div>
+      <p className="dato-sec">
+        Cuenta para los viajes desde su fecha. Las liquidaciones a los duenos ya hechas y los meses ya aprobados en el reparto quedan como se hicieron. En cada
+        viaje se puede corregir o quitar (Editar el viaje).
+      </p>
     </Modal>
   );
 }

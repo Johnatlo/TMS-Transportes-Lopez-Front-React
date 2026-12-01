@@ -1432,7 +1432,21 @@ export type ClaveRetencion =
   | "comision"
   | "tLopez"
   | "descargue"
-  | "poliza";
+  | "poliza"
+  | "pctEmpresa"
+  | "despachos";
+
+/** Valores de la rentabilidad que se cambian en pantalla. */
+export interface ParametrosRentabilidad {
+  /** % del flete que Transportes Lopez le descuenta a los viajes de sus carros. */
+  pctEmpresa: number;
+  /** Desde que fecha de viaje cuenta el % empresa. */
+  pctEmpresaDesde: string;
+  /** Pesos por tonelada que se descuentan a los viajes de Cartones America. */
+  despachosPorTon: number;
+  /** Desde que fecha de viaje cuentan los despachos. */
+  despachosDesde: string;
+}
 
 /** Comision y T. Lopez de un cliente (Matriz Comisiones de la rentabilidad). */
 export interface ComisionCliente {
@@ -1560,6 +1574,10 @@ export interface FilaRentabilidad {
   tLopez: number;
   descargue: number;
   poliza: number;
+  /** "% empresa": lo que Transportes Lopez le descuenta al viaje de su carro (5 % del flete). */
+  pctEmpresa: number;
+  /** "Despachos" de Cartones America: pesos por tonelada del viaje. */
+  despachos: number;
   anticipo: number;
   anticipoRenta: number;
   saldoEmpresa: number;
@@ -1807,6 +1825,10 @@ export const apiSeguimiento = {
   /** Guarda las matrices de la rentabilidad desde una fecha (los viajes anteriores conservan sus valores). */
   guardarMatricesRentabilidad: (d: { vigenteDesde?: string; comisiones?: ComisionCliente[]; retenciones?: RetencionCliente[] }) =>
     put<{ comisiones: ComisionCliente[]; retenciones: RetencionCliente[] }>("/seguimiento/rentabilidad/matrices", d),
+  /** El "% empresa" (carros de Transportes Lopez) y los despachos por tonelada (Cartones America). */
+  parametrosRentabilidad: () => get<ParametrosRentabilidad>("/seguimiento/rentabilidad/parametros"),
+  /** Cambia el "% empresa" y/o los despachos por tonelada (solo el rol total). */
+  guardarParametrosRentabilidad: (d: Partial<ParametrosRentabilidad>) => put<ParametrosRentabilidad>("/seguimiento/rentabilidad/parametros", d),
   /** Propone a que vehiculos se le pone cada nombre de la Matriz Terceros (no guarda). */
   previaNombresTerceros: (terceros: NombreTerceroImportado[]) => post<NombreTerceroPropuesto[]>("/seguimiento/terceros/nombres/previa", { terceros }),
   /** Pone los nombres de la matriz como titular de los vehiculos. */
@@ -2359,6 +2381,12 @@ export interface LineaNomina {
   /** Lo que va al gasto: al reparto del empleado (general) y al vehiculo de la UPC. */
   gasto: { general: number; upc: number; total: number };
   /**
+   * Conductor: el rojo de sus viajes que va al gasto de su nomina (negativo:
+   * adelanto del sueldo que ya recibio en los anticipos). Lo cargado a los
+   * vehiculos = gasto.total + rojoGasto.
+   */
+  rojoGasto?: number;
+  /**
    * Conductor ya liquidado en Cuentas conductores > Liquidacion: la linea queda
    * con esos valores (no se edita). `costo`: lo que se cargo a los vehiculos al
    * liquidarlo (null: se carga al cerrar la nomina).
@@ -2519,6 +2547,8 @@ export interface ViajeUtilidad {
   tLopez: number;
   descargue: number;
   poliza: number;
+  pctEmpresa: number;
+  despachos: number;
   otrosDescuentos: number;
   anticipo: number;
   /** El anticipo por partes. */
@@ -2530,7 +2560,18 @@ export interface ViajeUtilidad {
 
 /** Claves de los descuentos del viaje. */
 export type ClaveDescuentoUtilidad =
-  "retencion" | "reteIca" | "anticipoRenta" | "bancaria" | "supertransporte" | "comision" | "tLopez" | "descargue" | "poliza" | "otrosDescuentos";
+  | "retencion"
+  | "reteIca"
+  | "anticipoRenta"
+  | "bancaria"
+  | "supertransporte"
+  | "comision"
+  | "tLopez"
+  | "descargue"
+  | "poliza"
+  | "pctEmpresa"
+  | "despachos"
+  | "otrosDescuentos";
 
 /** La cascada de un vehiculo en el mes. */
 export interface CascadaVehiculo {
@@ -2626,6 +2667,8 @@ export interface UtilidadesMes {
     detalleViajes: ViajeUtilidad[];
     /** null: antes del inicio, o el rol no ve el reparto. */
     fondo: FondoVehiculo | null;
+    /** La nomina cargada al carro (paso 4) concepto por concepto: sueldo, %, rojo, aportes y prestaciones. */
+    nomina?: NominaVehiculo[];
   }>;
   socios: RepartoSocioUtilidad[];
   sinParticipacion: string[];
@@ -2636,6 +2679,8 @@ export interface UtilidadesMes {
     gananciaTerceros: number;
     reconocidos: number;
     tLopez: number;
+    /** "% empresa" cobrado a los viajes de los carros de Transportes Lopez. */
+    pctEmpresa?: number;
     ingresos: number;
     totalGastos: number;
     utilidad: number;
@@ -2658,6 +2703,7 @@ export interface UtilidadesMes {
       anticipoRenta: number;
     }>;
     detalleTLopez: Array<{ placa: string; propio: boolean; viajes: number; total: number }>;
+    detallePctEmpresa?: Array<{ placa: string; propio: boolean; viajes: number; total: number }>;
     gastos: PartidaUtilidad[];
   };
 }
@@ -2966,7 +3012,15 @@ export interface CuentaVehiculo {
   cascada: CascadaVehiculo;
   conductores: Array<{ nombre: string; viajes: number; pagoConductor: number; rojo: number; alConductor: number }>;
   /** La nomina cargada al vehiculo en el mes, concepto por concepto (suma el paso 4 de la cascada). */
-  nomina?: Array<{ gastoId: number; descripcion: string; monto: number; conceptos: Array<{ clave: string; nombre: string; monto: number }> }>;
+  nomina?: NominaVehiculo[];
+}
+
+/** Un gasto de nomina cargado a un carro en el mes, concepto por concepto (incluye el rojo de los viajes, que asume el conductor). */
+export interface NominaVehiculo {
+  gastoId: number;
+  descripcion: string;
+  monto: number;
+  conceptos: Array<{ clave: string; nombre: string; monto: number }>;
 }
 
 /** Modulo Cuentas conductores. */

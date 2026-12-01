@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_959 funciones, componentes, métodos y rutas en 146 archivos._
+_963 funciones, componentes, métodos y rutas en 146 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (291)
+- [`src/api/cliente.ts`](#srcapiclientets) (293)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -295,7 +295,7 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
 - [`src/paginas/seguimiento/NotasCredito.tsx`](#srcpaginasseguimientonotascreditotsx) (4)
 - [`src/paginas/seguimiento/PagoTerceros.tsx`](#srcpaginasseguimientopagotercerostsx) (5)
 - [`src/paginas/seguimiento/Papeles.tsx`](#srcpaginasseguimientopapelestsx) (7)
-- [`src/paginas/seguimiento/Rentabilidad.tsx`](#srcpaginasseguimientorentabilidadtsx) (12)
+- [`src/paginas/seguimiento/Rentabilidad.tsx`](#srcpaginasseguimientorentabilidadtsx) (13)
 - [`src/paginas/seguimiento/cargaExcel.ts`](#srcpaginasseguimientocargaexcelts) (11)
 - [`src/paginas/seguimiento/excelLiquidacion.ts`](#srcpaginasseguimientoexcelliquidacionts) (5)
 - [`src/paginas/seguimiento/excelLiquidacionDueno.ts`](#srcpaginasseguimientoexcelliquidacionduenots) (5)
@@ -312,7 +312,7 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
-- [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (6)
+- [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
 - [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (5)
 - [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
@@ -880,6 +880,12 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
 
   - **`apiSeguimiento.guardarMatricesRentabilidad(d)`** · _método_
     Guarda las matrices de la rentabilidad desde una fecha (los viajes anteriores conservan sus valores).
+
+  - **`apiSeguimiento.parametrosRentabilidad()`** · _método_
+    El "% empresa" (carros de Transportes Lopez) y los despachos por tonelada (Cartones America).
+
+  - **`apiSeguimiento.guardarParametrosRentabilidad(d)`** · _método_
+    Cambia el "% empresa" y/o los despachos por tonelada (solo el rol total).
 
   - **`apiSeguimiento.previaNombresTerceros(terceros)`** · _método_
     Propone a que vehiculos se le pone cada nombre de la Matriz Terceros (no guarda).
@@ -4342,6 +4348,12 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
   Retenciones") y corregir aqui. El nombre del cliente se busca dentro del de
   la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA).
 
+- **`VentanaParametros({...})`** · _componente React_
+  El "% empresa" (lo que Transportes Lopez le descuenta a cada viaje de sus
+  carros, 5 % del flete) y los "despachos" de Cartones America (pesos por
+  tonelada del viaje, 3.000): valen para todos los viajes; en cada viaje se
+  pueden corregir o quitar.
+
 ### `src/paginas/seguimiento/cargaExcel.ts`
 
 > Lectura de los Excel de la carga inicial: "Cartera Total" (facturas
@@ -4576,11 +4588,18 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
 
 ### `src/paginas/utilidades/DesgloseVehiculo.tsx`
 
-> Desglose de la cascada de un vehiculo en el mes, con los colores del
-> desglose de Rentabilidad: un bloque por paso (fletes, descuentos del viaje,
-> costos directos, nomina del conductor, gastos generales y utilidad) y, en
-> los gastos, uno por tipo de gasto (vehiculo, seguros, impuestos...) con su
-> subtotal, para no perderse al hacer las cuentas.
+> Desglose de un carro en el mes con la forma del cuadro de antes (SWK-973),
+> el mismo en Rentabilidad, en Reparto a socios y en la cuenta del vehiculo:
+> 1. Producido: lo que pagan los clientes menos los descuentos del viaje.
+> 2. Lo del conductor: los anticipos (lo que se le dio en los viajes), el
+>    sueldo (% + rojo + sueldo: el rojo lo asume el conductor, se le descuenta
+>    al liquidarlo) y lo que la empresa paga por el (pension, ARL, caja, prima,
+>    cesantias, intereses, vacaciones...), uno por uno.
+> 3. Arreglos y gastos del carro, y 4. gastos generales, por tipo de gasto.
+> 5. Queda: producido - todo lo anterior (la utilidad del carro).
+> 6. El fondo: + mes anterior - lo liquidado al dueno = antes de repartir;
+>    la base que se deja en el carro; - repartimos = lo que queda.
+> Los colores son los del desglose de Rentabilidad.
 
 - **`Renglon({...})`** · _componente React_
   Un renglon: los que restan con "-", los ingresos repartidos (negativos) con "+"; "=" es un total.
@@ -4595,7 +4614,7 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
   Una categoria: su pastilla de color y subtotal; sus gastos debajo (si son varios).
 
 - **`DesgloseVehiculo({...})`** · _componente React_
-  Cada paso de la cascada de un vehiculo con su detalle, por colores.
+  El desglose de un carro en el mes, como el cuadro SWK-973 (ver arriba).
 
 ### `src/paginas/utilidades/Empresa.tsx`
 
@@ -4790,6 +4809,12 @@ _959 funciones, componentes, métodos y rutas en 146 archivos._
 
 - **`resumenCarro(carro)`** · _función_
   El resumen del carro como en el Excel, de producido a queda (la utilidad del carro del reparto).
+
+- **`lineasFondo(f)`** · _función_
+  Lo del fondo del carro despues de "queda", como en el Excel: + mes anterior
+  - lo liquidado al dueno por los viajes = antes de repartir; - repartimos =
+  lo que queda en el fondo. La base (lo que se deja en el carro) no se resta:
+  dice cuanto se puede repartir (disponible = antes de repartir - base).
 
 ### `src/paginas/utilidades/excelCuadroCarro.ts`
 

@@ -30,6 +30,8 @@ function swk(): CuentaVehiculo {
     tLopez: 0,
     descargue: 198_000,
     poliza: 30_000,
+    pctEmpresa: 0,
+    despachos: 0,
     otrosDescuentos: 0,
   };
   const totalDescuentos = Object.values(descuentos).reduce((s, x) => s + x, 0);

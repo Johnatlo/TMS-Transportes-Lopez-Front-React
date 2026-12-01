@@ -8,8 +8,8 @@
  * conductor (%, rojo, sueldo, seguro, prestamo y total), como el de LUIS.
  */
 import type { Cell, Worksheet } from "exceljs";
-import type { CuentaVehiculo, LiquidacionConductor } from "../../api/cliente";
-import { arreglosDe, resumenCarro } from "./cuadroCarro";
+import type { CuentaVehiculo, FondoVehiculo, LiquidacionConductor } from "../../api/cliente";
+import { arreglosDe, lineasFondo, resumenCarro } from "./cuadroCarro";
 import { nombreMes } from "./pasos";
 
 const AZUL = "FFB4C6E7";
@@ -50,6 +50,8 @@ const COLUMNAS: Array<[string, number, boolean]> = [
   ["Comision", 10, true],
   ["Descargue", 10, true],
   ["Poliza RCE", 10, true],
+  ["% empresa", 10, true],
+  ["Despachos", 10, true],
   ["Supertransp.", 10, true],
   ["T. Lopez", 10, true],
   ["Otros desc.", 10, true],
@@ -62,10 +64,13 @@ const COLUMNAS: Array<[string, number, boolean]> = [
   ["Sale A Deber Cond.", 13, true],
 ];
 
+/** Columna (1 = A) de la fecha de pago del saldo, para darle formato de fecha. */
+const COL_FECHA_PAGO = COLUMNAS.findIndex(([t]) => t === "Fecha Pago Saldo") + 1;
+
 /** Arma en la hoja el cuadro del carro. parte: % del socio en el carro (para su utilidad); liquidaciones: las del mes de los conductores. */
 export function armarCuadroCarro(
   hoja: Worksheet,
-  d: { carro: CuentaVehiculo; mes: string; parte: number | null; liquidaciones: LiquidacionConductor[] },
+  d: { carro: CuentaVehiculo; mes: string; parte: number | null; fondo?: FondoVehiculo | null; liquidaciones: LiquidacionConductor[] },
 ): void {
   const { carro, mes, parte, liquidaciones } = d;
   hoja.columns = COLUMNAS.map(([, width]) => ({ width }));
@@ -115,6 +120,8 @@ export function armarCuadroCarro(
       p(dd.comision),
       p(dd.descargue),
       p(dd.poliza),
+      p(dd.pctEmpresa ?? 0),
+      p(dd.despachos ?? 0),
       p(dd.supertransporte),
       p(dd.tLopez),
       p(dd.otrosDescuentos),
@@ -131,7 +138,7 @@ export function armarCuadroCarro(
       c.font = { size: 9 };
       borde(c);
       if (COLUMNAS[col - 1][2]) c.numFmt = PESOS;
-      if (col === 2 || col === 22) c.numFmt = "dd/mm/yyyy";
+      if (col === 2 || col === COL_FECHA_PAGO) c.numFmt = "dd/mm/yyyy";
     });
   });
 
@@ -208,6 +215,25 @@ export function armarCuadroCarro(
   renglon(g++, 7, "queda (utilidad del carro)", { formula, result: Math.round(r.queda) }, true);
   if (parte !== null) {
     renglon(g++, 7, `su parte (${parte} %)`, { formula: `ROUND(I${filaQueda}*${parte}/100,0)`, result: Math.round((r.queda * parte) / 100) }, true);
+  }
+
+  // El fondo del carro, como en el Excel: + mes anterior - lo liquidado = antes de repartir; la base; - repartimos = queda.
+  if (d.fondo) {
+    g += 1;
+    const filas: Record<string, number> = {};
+    for (const l of lineasFondo(d.fondo)) {
+      const fila = g++;
+      filas[l.texto] = fila;
+      const formula =
+        l.texto === "queda (utilidad del carro)"
+          ? `I${filaQueda}`
+          : l.texto === "antes de repartir"
+            ? `I${fila - 3}+I${fila - 2}-I${fila - 1}`
+            : l.texto === "queda en el fondo (pasa al mes siguiente)"
+              ? `I${filas["antes de repartir"]}-I${fila - 1}`
+              : null;
+      renglon(fila, 7, l.texto, formula ? { formula, result: Math.round(l.valor) } : l.valor, !!l.total || l.signo === "", l.texto.startsWith(" "));
+    }
   }
 
   // Debajo del resumen: el bloque de cada conductor del carro (como el de LUIS).

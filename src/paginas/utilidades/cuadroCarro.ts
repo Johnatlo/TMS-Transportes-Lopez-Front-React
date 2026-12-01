@@ -17,7 +17,10 @@
  * - arreglos (gastos directos del carro) y gastos generales.
  * Este archivo no depende de exceljs (se prueba aparte).
  */
-import type { CuentaVehiculo, PartidaUtilidad } from "../../api/cliente";
+import type { CascadaVehiculo, FondoVehiculo, NominaVehiculo, PartidaUtilidad } from "../../api/cliente";
+
+/** Lo que se necesita de un carro para su resumen (de Rentabilidad, del reparto o de su cuenta). */
+export type CarroResumen = { cascada: CascadaVehiculo; nomina?: NominaVehiculo[] };
 
 /**
  * Una linea del resumen: lo que se le resta al producido (positivo = gasto).
@@ -62,7 +65,7 @@ const PRESTACIONES: Array<[string, string]> = [
 ];
 
 /** Lo de la nomina del carro sumado por concepto. */
-export function nominaPorConcepto(carro: CuentaVehiculo): Map<string, number> {
+export function nominaPorConcepto(carro: CarroResumen): Map<string, number> {
   const r = new Map<string, number>();
   const lineas =
     carro.nomina ?? carro.cascada.conductor.map((p) => ({ monto: p.monto, conceptos: [{ clave: "otros", nombre: p.descripcion, monto: p.monto }] }));
@@ -71,10 +74,10 @@ export function nominaPorConcepto(carro: CuentaVehiculo): Map<string, number> {
 }
 
 /** Los arreglos (gastos directos del carro que no son cuentas de viaje). */
-export const arreglosDe = (carro: CuentaVehiculo) => carro.cascada.directos.filter((p) => !esCuentaViaje(p));
+export const arreglosDe = (carro: CarroResumen) => carro.cascada.directos.filter((p) => !esCuentaViaje(p));
 
 /** El resumen del carro como en el Excel, de producido a queda (la utilidad del carro del reparto). */
-export function resumenCarro(carro: CuentaVehiculo): ResumenCarro {
+export function resumenCarro(carro: CarroResumen): ResumenCarro {
   const c = carro.cascada;
   const producido = c2(c.ingresos - c.totalDescuentos);
   const anticipos = c2(c.anticipos + suma(c.directos.filter(esCuentaViaje).map((p) => p.monto)));
@@ -96,4 +99,22 @@ export function resumenCarro(carro: CuentaVehiculo): ResumenCarro {
   const diferencia = c2(producido - restado - c.utilidad);
   if (Math.abs(diferencia) >= 1) lineas.push({ texto: "otros", valor: diferencia });
   return { producido, lineas, queda: c.utilidad };
+}
+
+/**
+ * Lo del fondo del carro despues de "queda", como en el Excel: + mes anterior
+ * - lo liquidado al dueno por los viajes = antes de repartir; - repartimos =
+ * lo que queda en el fondo. La base (lo que se deja en el carro) no se resta:
+ * dice cuanto se puede repartir (disponible = antes de repartir - base).
+ */
+export function lineasFondo(f: FondoVehiculo): Array<{ texto: string; valor: number; total?: boolean; signo: "+" | "-" | "=" | "" }> {
+  return [
+    { texto: "queda (utilidad del carro)", valor: f.utilidad, signo: "" },
+    { texto: "mes anterior (saldo del fondo)", valor: f.saldoAnterior, signo: "+" },
+    { texto: "liquidado al dueno por los viajes", valor: f.liquidado, signo: "-" },
+    { texto: "antes de repartir", valor: f.antesDeRepartir, signo: "=", total: true },
+    { texto: `   base que se deja en el carro: ${Math.round(f.base).toLocaleString("es-CO")} -> disponible`, valor: f.disponible, signo: "" },
+    { texto: "repartimos", valor: f.repartimos, signo: "-" },
+    { texto: "queda en el fondo (pasa al mes siguiente)", valor: f.saldoFinal, signo: "=", total: true },
+  ];
 }

@@ -17,6 +17,7 @@ import type { Columna } from "../../componentes/TablaDatos";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { placaConGuion } from "../cuadro/facturacion";
 import { exportarFondos, exportarReparto } from "./excelUtilidades";
+import DesgloseVehiculo from "./DesgloseVehiculo";
 import { nombreMes } from "./pasos";
 
 type FilaVehiculo = UtilidadesMes["vehiculos"][number];
@@ -256,6 +257,7 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
           nombreArchivo={`fondos-${u.mes}`}
           alExportar={() => exportarFondos(u)}
           placeholderBusqueda="Buscar placa o socio..."
+          detalle={(v) => <DesgloseVehiculo v={v} />}
         />
       </div>
       <h4 style={{ margin: "1rem 0 0.4rem" }}>Lo que le toca a cada socio</h4>

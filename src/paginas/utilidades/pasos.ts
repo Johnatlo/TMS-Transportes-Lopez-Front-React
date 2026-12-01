@@ -15,6 +15,8 @@ export const DESCUENTOS: Array<[ClaveDescuentoUtilidad, string]> = [
   ["tLopez", "T. Lopez"],
   ["descargue", "Descargue"],
   ["poliza", "Poliza RCE"],
+  ["pctEmpresa", "% empresa"],
+  ["despachos", "Despachos (Cartones America)"],
   ["otrosDescuentos", "Otros descuentos"],
 ];
 

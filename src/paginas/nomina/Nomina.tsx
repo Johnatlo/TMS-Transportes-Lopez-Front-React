@@ -123,7 +123,7 @@ function Liquidaciones({
   const problemas = n?.lineas.filter((l) => l.problema) ?? [];
   /** Conductores ya liquidados en Cuentas conductores con su costo cargado (al cerrar no se cargan otra vez). */
   const liquidados = n?.lineas.filter((l) => l.liquidada) ?? [];
-  const aGastos = n?.lineas.filter((l) => !(l.liquidada && l.liquidada.costo !== null)).reduce((s, l) => s + l.gasto.total, 0) ?? 0;
+  const aGastos = n?.lineas.filter((l) => !(l.liquidada && l.liquidada.costo !== null)).reduce((s, l) => s + l.gasto.total + (l.rojoGasto ?? 0), 0) ?? 0;
   const faltan = n
     ? empleados.filter((e) => !n.lineas.some((l) => l.empleadoId === e.id) && e.fechaIngreso <= n.hasta && (!e.fechaRetiro || e.fechaRetiro >= n.desde))
     : [];
@@ -420,14 +420,21 @@ function FilaLinea({
         </td>
         <td className="num">{moneda(c.salarial)}</td>
         <td className="num">{c.viaticos ? moneda(c.viaticos) : "-"}</td>
-        <td className="num">{moneda(c.neto)}</td>
+        <td className="num">
+          {moneda(c.neto)}
+          {(l.liquidada || (l.cuentasViaje && l.cuentasViaje.saldo !== 0) || (l.prestamos ?? []).some((p) => p.descuento)) && (
+            <span className="dato-sec">
+              {l.liquidada ? "liquidado" : "al liquidar"}: - rojo y prestamos = {moneda(l.totalAPagar ?? c.neto)}
+            </span>
+          )}
+        </td>
         <td className="num">
           <strong className={(l.totalAPagar ?? c.neto) < 0 ? "texto-vencido" : undefined}>{moneda(l.totalAPagar ?? c.neto)}</strong>
           {((l.cuentasViaje && l.cuentasViaje.saldo !== 0) || (l.prestamos ?? []).some((p) => p.descuento)) && (
             <span className="partes-valor">
               {l.cuentasViaje && l.cuentasViaje.saldo !== 0 && (
                 <>
-                  <span>Cuentas de viaje</span>
+                  <span>Rojo (cuentas de viaje)</span>
                   <span>{l.cuentasViaje.saldo > 0 ? `+ ${moneda(l.cuentasViaje.saldo)}` : `- ${moneda(-l.cuentasViaje.saldo)}`}</span>
                 </>
               )}
@@ -456,19 +463,14 @@ function FilaLinea({
           {!borrador && l.notaAjuste && <span className="dato-sec">{l.notaAjuste}</span>}
         </td>
         <td className="num">
-          {l.liquidada?.costo != null && l.liquidada.rojoViajes ? (
-            <>
-              {/* Liquidado: lo que se cargo a los vehiculos (costo + el rojo de sus viajes, como el "sueldo" del cuadro del carro). */}
-              <strong>{moneda(l.liquidada.costo)}</strong>
-              <span className="dato-sec">
-                costo {moneda(l.gasto.total)} {l.liquidada.rojoViajes < 0 ? "-" : "+"} rojo {moneda(Math.abs(l.liquidada.rojoViajes))}
-              </span>
-            </>
+          {/* Lo que se carga a los vehiculos: el costo + el rojo de sus viajes (lo asume el conductor), como el "sueldo" del cuadro del carro. */}
+          <strong>{moneda(l.gasto.total + (l.rojoGasto ?? 0))}</strong>
+          {l.rojoGasto ? (
+            <span className="dato-sec">
+              costo {moneda(l.gasto.total)} {l.rojoGasto < 0 ? "-" : "+"} rojo {moneda(Math.abs(l.rojoGasto))}
+            </span>
           ) : (
-            <>
-              <strong>{moneda(l.gasto.total)}</strong>
-              {l.gasto.total !== c.costoTotal && <span className="dato-sec">costo {moneda(c.costoTotal)}</span>}
-            </>
+            l.gasto.total !== c.costoTotal && <span className="dato-sec">costo {moneda(c.costoTotal)}</span>
           )}
           {conductor && l.reparto.length > 1 && (
             <span className="dato-sec">{l.reparto.map((r) => `${placaConGuion(r.placa)} ${r.porcentaje} %`).join(" · ")}</span>
@@ -559,7 +561,7 @@ function FilaLinea({
                             key={`${p.prestamoId}-${p.descuento}`}
                             type="number"
                             min={0}
-                            disabled={!editable}
+                            disabled={!editable || !!l.liquidada}
                             style={{ width: "7.5rem", textAlign: "right" }}
                             defaultValue={p.descuento ?? ""}
                             placeholder={p.cuota ? `Cuota ${p.cuota}` : "No se descuenta"}
@@ -575,6 +577,18 @@ function FilaLinea({
                     ))}
                     <Renglon t="Total a pagar" v={l.totalAPagar ?? c.neto} total />
                   </tbody>
+                  {conductor && (
+                    <tbody className="desglose-anticipo">
+                      <Titulo t="Lo que se carga a los vehiculos" />
+                      <Renglon t="Costo total (lo que va al gasto)" v={l.gasto.total} />
+                      <Renglon
+                        t={(l.rojoGasto ?? 0) <= 0 ? "Rojo de los viajes (lo asume el conductor)" : "Rojo de los viajes (se le devuelve)"}
+                        v={Math.abs(l.rojoGasto ?? 0)}
+                        signo={(l.rojoGasto ?? 0) <= 0 ? "- " : "+ "}
+                      />
+                      <Renglon t="Gasto de la nomina" v={l.gasto.total + (l.rojoGasto ?? 0)} total />
+                    </tbody>
+                  )}
                 </table>
               )}
             </div>

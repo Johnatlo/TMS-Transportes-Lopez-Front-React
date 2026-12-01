@@ -8,6 +8,7 @@
 import type { CuentaSocio, CuentaVehiculo, LiquidacionConductor, RepartoSocioUtilidad, UtilidadesMes } from "../../api/cliente";
 import type { ColumnaTabla, HojaLibro } from "../../componentes/excelTabla";
 import { armarCuadroCarro } from "./excelCuadroCarro";
+import { resumenCarro } from "./cuadroCarro";
 import { nombreMes } from "./pasos";
 
 type FilaVehiculo = UtilidadesMes["vehiculos"][number];
@@ -33,6 +34,15 @@ export async function exportarReporteSocio(d: {
   const { descargarLibro } = await import("../../componentes/excelTabla");
   const suParte = (v: FilaVehiculo) => pesos((v.cascada.utilidad * parte(v)) / 100);
 
+  // Lo mismo que la hoja de cada carro y el desglose de la pantalla (cuadroCarro.ts).
+  const linea = (v: FilaVehiculo, texto: string) => resumenCarro(v).lineas.find((l) => l.texto === texto)?.valor ?? 0;
+  const prestaciones = (v: FilaVehiculo) =>
+    resumenCarro(v)
+      .lineas.filter(
+        (l) => !l.informativa && !["anticipos (y cuentas de viaje)", "sueldo (% + rojo + sueldo)", "arreglos", "gastos generales"].includes(l.texto),
+      )
+      .reduce((t, l) => t + l.valor, 0);
+  const fondo = (v: FilaVehiculo, k: keyof NonNullable<FilaVehiculo["fondo"]>) => (v.fondo ? pesos(v.fondo[k]) : null);
   const resumen: ColumnaTabla[] = [
     col(
       "Vehiculo",
@@ -61,13 +71,28 @@ export async function exportarReporteSocio(d: {
       true,
     ),
     col(
-      "Anticipos y gastos directos",
-      carros.map((v) => pesos(v.cascada.totalDirectos)),
+      "Producido",
+      carros.map((v) => pesos(resumenCarro(v).producido)),
       true,
     ),
     col(
-      "Nomina del conductor",
-      carros.map((v) => pesos(v.cascada.totalConductor)),
+      "Anticipos",
+      carros.map((v) => pesos(linea(v, "anticipos (y cuentas de viaje)"))),
+      true,
+    ),
+    col(
+      "Sueldo (% + rojo + sueldo)",
+      carros.map((v) => pesos(linea(v, "sueldo (% + rojo + sueldo)"))),
+      true,
+    ),
+    col(
+      "Aportes y prestaciones",
+      carros.map((v) => pesos(prestaciones(v))),
+      true,
+    ),
+    col(
+      "Arreglos",
+      carros.map((v) => pesos(linea(v, "arreglos"))),
       true,
     ),
     col(
@@ -76,7 +101,7 @@ export async function exportarReporteSocio(d: {
       true,
     ),
     col(
-      "Utilidad del carro",
+      "Queda (utilidad del carro)",
       carros.map((v) => pesos(v.cascada.utilidad)),
       true,
     ),
@@ -86,18 +111,33 @@ export async function exportarReporteSocio(d: {
       true,
     ),
     col(
-      "Fondo: saldo anterior",
-      carros.map((v) => (v.fondo ? pesos(v.fondo.saldoAnterior) : null)),
+      "Fondo: mes anterior",
+      carros.map((v) => fondo(v, "saldoAnterior")),
       true,
     ),
     col(
-      "Fondo: se reparte",
-      carros.map((v) => (v.fondo ? pesos(v.fondo.repartimos) : null)),
+      "Fondo: liquidado al dueno",
+      carros.map((v) => fondo(v, "liquidado")),
       true,
     ),
     col(
-      "Fondo: saldo al cierre",
-      carros.map((v) => (v.fondo ? pesos(v.fondo.saldoFinal) : null)),
+      "Fondo: antes de repartir",
+      carros.map((v) => fondo(v, "antesDeRepartir")),
+      true,
+    ),
+    col(
+      "Fondo: base",
+      carros.map((v) => fondo(v, "base")),
+      true,
+    ),
+    col(
+      "Fondo: repartimos",
+      carros.map((v) => fondo(v, "repartimos")),
+      true,
+    ),
+    col(
+      "Fondo: queda (pasa al mes siguiente)",
+      carros.map((v) => fondo(v, "saldoFinal")),
       true,
     ),
   ];
@@ -151,7 +191,12 @@ export async function exportarReporteSocio(d: {
   const hojasCarros: HojaLibro[] = carros.flatMap((c) => {
     const carro = viajes.find((v) => v.vehiculoId === c.vehiculoId);
     return carro
-      ? [{ nombre: c.placa, armar: (hoja) => armarCuadroCarro(hoja, { carro, mes: u.mes, parte: parte(c), liquidaciones: d.liquidaciones ?? [] }) }]
+      ? [
+          {
+            nombre: c.placa,
+            armar: (hoja) => armarCuadroCarro(hoja, { carro, mes: u.mes, parte: parte(c), fondo: c.fondo, liquidaciones: d.liquidaciones ?? [] }),
+          },
+        ]
       : [];
   });
 
