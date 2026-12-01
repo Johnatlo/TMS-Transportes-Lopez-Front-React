@@ -15,6 +15,8 @@ import MenuMas from "../../componentes/MenuMas";
 import DetalleCuadro from "./DetalleCuadro";
 import { FacturarVarios, NuevoViajeCuadro, VentanaBombas } from "./VentanasCuadro";
 import EnvioFacturacion from "./EnvioFacturacion";
+import ImportarPagos from "./ImportarPagos";
+import { useSesion } from "../../ganchos/useSesion";
 import Modal from "../../componentes/Modal";
 import Papeles from "../seguimiento/Papeles";
 import { ETIQUETA_FLOTA, ETIQUETA_PAPELES, fechaCorta, hoyColombia, saldoVencido, textoEstados } from "./estadosCuadro";
@@ -289,6 +291,9 @@ export default function CuadroCentral() {
   const [enAnticipos, setEnAnticipos] = useState(false);
   const [nuevo, setNuevo] = useState(false);
   const [facturando, setFacturando] = useState(false);
+  /** Carga del Excel de pagos de meses anteriores (solo acceso total). */
+  const [cargandoPagos, setCargandoPagos] = useState(false);
+  const { usuario } = useSesion();
   const [verBombas, setVerBombas] = useState(false);
   const [enviandoFacturar, setEnviandoFacturar] = useState(false);
   /** Ventana de seguimiento de papeles: null cerrada; 0 abierta; id = abierta en ese viaje. */
@@ -337,6 +342,7 @@ export default function CuadroCentral() {
               <MenuMas
                 opciones={[
                   { etiqueta: "Facturar varios", alElegir: () => setFacturando(true) },
+                  ...(usuario?.rol === "TOTAL" ? [{ etiqueta: "Cargar Excel de pagos (meses anteriores)", alElegir: () => setCargandoPagos(true) }] : []),
                   { etiqueta: "Seguimiento de papeles", alElegir: () => setPapeles(0) },
                   { etiqueta: "Bombas", alElegir: () => setVerBombas(true) },
                 ]}
@@ -364,6 +370,7 @@ export default function CuadroCentral() {
           }}
         />
       )}
+      {cargandoPagos && <ImportarPagos alCerrar={() => setCargandoPagos(false)} alCambiar={recargar} />}
       {facturando && <FacturarVarios filas={filas} alCerrar={() => setFacturando(false)} alTerminar={recargar} />}
       {verBombas && <VentanaBombas alCerrar={() => setVerBombas(false)} />}
       {papeles !== null && (

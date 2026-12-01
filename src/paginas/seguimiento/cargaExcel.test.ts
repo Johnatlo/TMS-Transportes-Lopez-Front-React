@@ -1,5 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { anticiposDesdeFilas, carteraDesdeFilas, fechaCelda, limpiarNombreTercero, numeroCelda, tercerosDesdeHojas } from "./cargaExcel";
+import {
+  anticiposDesdeFilas,
+  carteraDesdeFilas,
+  fechaCelda,
+  limpiarNombreTercero,
+  numeroCelda,
+  tercerosDesdeHojas,
+  clientePagos,
+  fechaUltima,
+  pagosDesdeHojas,
+  pesosCelda,
+} from "./cargaExcel";
 
 const fecha = (t: string) => new Date(`${t}T00:00:00Z`);
 
@@ -60,8 +71,38 @@ describe("hoja Cartera Total", () => {
 describe("hoja de anticipos de las EDS", () => {
   test("cada fila con fecha y placa es un anticipo", () => {
     const filas: unknown[][] = [
-      ["FECHA ANTICIPO", "PLACA", "EMPRESA PROV", "EFECTIVO", "COMBUST.", "GALONES", "DESC.", "VALOR TOTAL", "EDS ", "N° FACTURA", "FECHA FACTURA", "FECHA VENCIMIENTO", "EMPRESA DEL VEHICULO", "FECHA DE PAGO "],
-      [fecha("2026-09-01"), "SWO-594", "CORONA", 1100000, 1099999.7, 98.39, 0, 2199999.7, "CHUSACA", "AE5043413", fecha("2026-09-16"), fecha("2026-10-08"), "LOPEZ", fecha("2026-10-08")],
+      [
+        "FECHA ANTICIPO",
+        "PLACA",
+        "EMPRESA PROV",
+        "EFECTIVO",
+        "COMBUST.",
+        "GALONES",
+        "DESC.",
+        "VALOR TOTAL",
+        "EDS ",
+        "N° FACTURA",
+        "FECHA FACTURA",
+        "FECHA VENCIMIENTO",
+        "EMPRESA DEL VEHICULO",
+        "FECHA DE PAGO ",
+      ],
+      [
+        fecha("2026-09-01"),
+        "SWO-594",
+        "CORONA",
+        1100000,
+        1099999.7,
+        98.39,
+        0,
+        2199999.7,
+        "CHUSACA",
+        "AE5043413",
+        fecha("2026-09-16"),
+        fecha("2026-10-08"),
+        "LOPEZ",
+        fecha("2026-10-08"),
+      ],
       [null, null, null, null],
     ];
     expect(anticiposDesdeFilas(filas)).toEqual([
@@ -112,5 +153,99 @@ describe("Matriz Terceros", () => {
 
   test("se salta la hoja que empieza con los titulos (Empaques-Celso)", () => {
     expect(tercerosDesdeHojas([{ nombre: "Empaques-Celso", filas: [[null, "FECHA VIAJE", "PLACA", "EMPRESA"]] }])).toEqual([]);
+  });
+});
+
+describe("Excel de pagos de meses anteriores", () => {
+  test("montos con puntos de miles, varias fechas (la ultima) y el cliente sin pesos", () => {
+    expect([pesosCelda("$5.396.000 "), pesosCelda(4155802.5), pesosCelda("")]).toEqual([5_396_000, 4_155_802.5, null]);
+    expect(fechaUltima("11/03/2026 25/03/2026 06/05/2026")).toBe("2026-05-06");
+    expect(clientePagos("CORAME 33,725")).toBe("CARTONES AMERICA");
+    expect(clientePagos("PLECARTON 14,890 / CARTON CAJAS 15,107")).toBe("PLECARTON / CARTON CAJAS");
+  });
+
+  test("lee los dos formatos de hoja (enero-abril y desde mayo) e ignora las demas hojas", () => {
+    const ene = [
+      [
+        "FECHA",
+        "PLACA",
+        "EMPRESA",
+        "REMISIÓN",
+        "MANIFIESTO",
+        "VALOR ANTICIPO EMPRESA",
+        "FECHA PAGO ANTICIPO",
+        "VALOR SALDO EMPRESA",
+        "FECHA PAGO SALDO",
+        "# FACTURA",
+        "FECHA  FACTURA",
+        "FECHA PAGO FACTURA",
+      ],
+      [
+        new Date("2026-01-05T00:00:00Z"),
+        "TLM-776",
+        "RECICLAJES",
+        3523,
+        null,
+        2200000,
+        null,
+        " $3.899.500 ",
+        null,
+        5760,
+        new Date("2026-01-09T00:00:00Z"),
+        new Date("2026-04-06T00:00:00Z"),
+      ],
+    ];
+    const may = [
+      [
+        "FECHA",
+        "PLACA",
+        "EMPRESA",
+        "MANIFIESTO",
+        "REMISIÓN",
+        "PESO REMISION",
+        "VALOR ANTICIPO BOMBA",
+        "VALOR  SALDO EMPRESA",
+        "# FACTURA",
+        "FECHA  FACTURA",
+        "FECHA PAGO FACTURA",
+        "FECHA PAGO ANTICIPO",
+        "FECHA PAGO SALDO",
+        "FACTURAS TERCEROS",
+      ],
+      [
+        new Date("2026-05-01T00:00:00Z"),
+        "SZX-880",
+        "RECICLAJES ARCHIVO",
+        "00005764",
+        3731,
+        33.79,
+        2200000,
+        3910476,
+        6546,
+        new Date("2026-05-05T00:00:00Z"),
+        null,
+        null,
+        null,
+        new Date("2026-05-28T00:00:00Z"),
+      ],
+      ["TOTAL"],
+    ];
+    const filas = pagosDesdeHojas([
+      { nombre: "CORAME", filas: [["FECHA VIAJE", "PLACA"]] },
+      { nombre: "ENE 26", filas: ene },
+      { nombre: "MAY 26", filas: may },
+    ]);
+    expect(filas).toHaveLength(2);
+    expect(filas[0]).toMatchObject({
+      hoja: "ENE 26",
+      fila: 2,
+      placa: "TLM-776",
+      remision: "3523",
+      flete: 3_899_500,
+      anticipoEmpresa: 2_200_000,
+      facturaNumero: "5760",
+      facturaFechaPago: "2026-04-06",
+    });
+    expect(filas[1]).toMatchObject({ manifiesto: "00005764", pesoKg: 33_790, anticipoBomba: 2_200_000, flete: 3_910_476, fechaPagoSaldo: "2026-05-28" });
   });
 });

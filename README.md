@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_975 funciones, componentes, métodos y rutas en 147 archivos._
+_984 funciones, componentes, métodos y rutas en 148 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (300)
+- [`src/api/cliente.ts`](#srcapiclientets) (302)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -240,6 +240,7 @@ _975 funciones, componentes, métodos y rutas en 147 archivos._
 - [`src/paginas/cuadro/DetalleCuadro.tsx`](#srcpaginascuadrodetallecuadrotsx) (6)
 - [`src/paginas/cuadro/EnvioFacturacion.tsx`](#srcpaginascuadroenviofacturaciontsx) (3)
 - [`src/paginas/cuadro/ImportarAnticipos.tsx`](#srcpaginascuadroimportaranticipostsx) (2)
+- [`src/paginas/cuadro/ImportarPagos.tsx`](#srcpaginascuadroimportarpagostsx) (2)
 - [`src/paginas/cuadro/PastillasEstado.tsx`](#srcpaginascuadropastillasestadotsx) (1)
 - [`src/paginas/cuadro/ReporteBomba.tsx`](#srcpaginascuadroreportebombatsx) (2)
 - [`src/paginas/cuadro/VentanaCruceBomba.tsx`](#srcpaginascuadroventanacrucebombatsx) (9)
@@ -297,7 +298,7 @@ _975 funciones, componentes, métodos y rutas en 147 archivos._
 - [`src/paginas/seguimiento/PagoTerceros.tsx`](#srcpaginasseguimientopagotercerostsx) (5)
 - [`src/paginas/seguimiento/Papeles.tsx`](#srcpaginasseguimientopapelestsx) (7)
 - [`src/paginas/seguimiento/Rentabilidad.tsx`](#srcpaginasseguimientorentabilidadtsx) (13)
-- [`src/paginas/seguimiento/cargaExcel.ts`](#srcpaginasseguimientocargaexcelts) (11)
+- [`src/paginas/seguimiento/cargaExcel.ts`](#srcpaginasseguimientocargaexcelts) (16)
 - [`src/paginas/seguimiento/excelLiquidacion.ts`](#srcpaginasseguimientoexcelliquidacionts) (5)
 - [`src/paginas/seguimiento/excelLiquidacionDueno.ts`](#srcpaginasseguimientoexcelliquidacionduenots) (5)
 - [`src/paginas/seguimiento/excelRentabilidad.ts`](#srcpaginasseguimientoexcelrentabilidadts) (10)
@@ -830,6 +831,12 @@ _975 funciones, componentes, métodos y rutas en 147 archivos._
 
   - **`apiCuadro.previaAnticipos(filas)`** · _método_
     Propone el viaje de cada fila del Excel de anticipos (no guarda).
+
+  - **`apiCuadro.previaPagos(filas)`** · _método_
+    Propone que hacer con cada fila del Excel de pagos de meses anteriores (no guarda). Solo acceso total.
+
+  - **`apiCuadro.importarPagos(filas)`** · _método_
+    Crea y completa los viajes confirmados del Excel de pagos.
 
   - **`apiCuadro.importarAnticipos(filas)`** · _método_
     Carga los anticipos confirmados (cada fila con su viaje).
@@ -2860,6 +2867,29 @@ _975 funciones, componentes, métodos y rutas en 147 archivos._
 - **`ImportarAnticipos({...})`** · _componente React_
   Ventana de la carga de anticipos: leer el Excel, revisar el viaje de cada fila y cargar.
 
+### `src/paginas/cuadro/ImportarPagos.tsx`
+
+> Carga del Excel de pagos de meses anteriores ("PAGOS LOPEZ": una hoja por
+> mes) al cuadro pagos, con revision antes de guardar:
+>
+> 1. Se elige el archivo; el navegador lee los viajes de cada hoja.
+> 2. El servidor propone que hacer con cada uno:
+>    - Completar: ya esta en el cuadro; se llena solo lo vacio (factura,
+>      fechas de pago, anticipo...). Lo distinto se muestra y no se toca.
+>    - Crear como historial: de antes de septiembre y no esta. Se ve en el
+>      cuadro, Rentabilidad y Liquidacion de viajes, pero no va a Cartera,
+>      alertas, envio a facturacion ni Cuentas conductores.
+>    - Sin cargar: de septiembre en adelante y no se encontro (puede estar con
+>      otro dato): se crea solo si se marca.
+>    - Sin cambios: ya esta igual (o ya se cargo antes).
+> 3. Se revisa y se confirma. Reimportar no duplica.
+
+- **`valorTexto(v)`** · _función_
+  Valor de un cambio como texto.
+
+- **`ImportarPagos({...})`** · _componente React_
+  Ventana de la carga del Excel de pagos.
+
 ### `src/paginas/cuadro/PastillasEstado.tsx`
 
 - **`PastillasEstado({...})`** · _componente React_
@@ -4415,7 +4445,8 @@ _975 funciones, componentes, métodos y rutas en 147 archivos._
 
 > Lectura de los Excel de la carga inicial: "Cartera Total" (facturas
 > pendientes con su valor por placa), la hoja de anticipos de las EDS y los
-> nombres de los terceros de la "Matriz Terceros".
+> nombres de los terceros de la "Matriz Terceros" y el Excel de pagos de
+> meses anteriores ("PAGOS LOPEZ", una hoja por mes).
 >
 > leerHojas convierte el archivo en tablas de valores (con exceljs, cargado
 > solo cuando se usa); carteraDesdeFilas y anticiposDesdeFilas no dependen de
@@ -4465,6 +4496,26 @@ _975 funciones, componentes, métodos y rutas en 147 archivos._
   columna PLACA de los viajes. Las hojas repetidas ("(2)", "(3)") se juntan
   por nombre. Se saltan las hojas sin nombre arriba (Empaques-Celso empieza
   con los titulos).
+
+- **`pesosCelda(v)`** · _función_
+  Pesos de una celda: numero, o texto con puntos de miles y signo ("$5.396.000 ").
+
+- **`fechaUltima(v)`** · _función_
+  Fecha de una celda; si trae varias ("11/03/2026 25/03/2026"), la ultima. Acepta dd/mm/aaaa.
+
+- **`clientePagos(v)`** · _función_
+  Cliente sin los pesos que trae el Excel ("CORAME 33,725" -> "CARTONES AMERICA";
+  "PLECARTON 14,890 / CARTON CAJAS 15,107" -> "PLECARTON / CARTON CAJAS").
+
+- **`pesoPagos(columna, empresa)`** · _función_
+  Peso en kg: el de la columna (toneladas si es menor a 1.000) o la suma de los pesos escritos junto al cliente ("CORAME 33,725").
+
+- **`pagosDesdeHojas(hojas)`** · _función_
+  Viajes del Excel de pagos: una hoja por mes ("ENE 26", "FEB 26"...; las
+  demas, como "CORAME", se ignoran). De enero a abril trae el anticipo de la
+  empresa en su columna y la bomba aparte; desde mayo, solo el anticipo de la
+  bomba y el peso de la remision. Las columnas se buscan por su titulo (en
+  cualquier orden). Sin fecha o sin placa, la fila no cuenta.
 
 ### `src/paginas/seguimiento/excelLiquidacion.ts`
 

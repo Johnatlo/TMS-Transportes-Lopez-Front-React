@@ -4636,3 +4636,6 @@ table.tabla .col-ver-fila {
     animation: none !important;
   }
 }
+
+/* Detalle de cada fila en la revision de la carga del Excel de pagos. */
+.detalle-importacion { display: flex; flex-direction: column; gap: 0.1rem; white-space: normal; max-width: 28rem; }

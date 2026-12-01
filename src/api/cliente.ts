@@ -981,6 +981,50 @@ export interface ValePropuesto extends ValeBomba {
   agregado?: boolean;
 }
 
+/** Una fila del Excel de pagos de meses anteriores ("PAGOS LOPEZ"), ya leida. */
+export interface PagoImportado {
+  hoja: string;
+  fila: number;
+  fecha: string;
+  placa: string;
+  empresa: string;
+  remision: string | null;
+  manifiesto: string | null;
+  pesoKg: number | null;
+  /** "VALOR SALDO EMPRESA": el flete del viaje. */
+  flete: number | null;
+  anticipoEmpresa: number | null;
+  fechaPagoAnticipo: string | null;
+  anticipoBomba: number | null;
+  facturaNumero: string | null;
+  facturaFecha: string | null;
+  facturaFechaPago: string | null;
+  /** Pago del saldo al dueno ("FECHA PAGO SALDO") o al tercero ("FACTURAS TERCEROS"). */
+  fechaPagoSaldo: string | null;
+}
+
+/** Que se hace con una fila del Excel de pagos. */
+export type AccionPago = "CREAR_HISTORICO" | "CREAR" | "COMPLETAR" | "SIN_CAMBIOS" | "OMITIR";
+
+/** Un dato que se llena (cambio) o que el cuadro tiene distinto (diferencia). */
+export interface CambioPago {
+  campo: string;
+  titulo: string;
+  enCuadro: string | number | null;
+  enExcel: string | number | null;
+}
+
+/** La propuesta de una fila del Excel de pagos. */
+export interface PagoPropuesto extends PagoImportado {
+  accion: AccionPago;
+  cuadroId: number | null;
+  /** Por que hay que mirarla (null = esta clara). */
+  duda: string | null;
+  cambios: CambioPago[];
+  diferencias: CambioPago[];
+  clave: string;
+}
+
 /** Una nota credito: anula una factura y dice cual la reemplaza. */
 export interface NotaCredito {
   id: number;
@@ -1340,6 +1384,10 @@ export const apiCuadro = {
   enviarFacturacion: (filas: EnvioFacturacion[]) => post<{ guardados: number }>("/cuadro/enviar-facturacion", { filas }),
   /** Propone el viaje de cada fila del Excel de anticipos (no guarda). */
   previaAnticipos: (filas: AnticipoImportado[]) => post<AnticipoPropuesto[]>("/cuadro/anticipos/importar/previa", { filas }),
+  /** Propone que hacer con cada fila del Excel de pagos de meses anteriores (no guarda). Solo acceso total. */
+  previaPagos: (filas: PagoImportado[]) => post<PagoPropuesto[]>("/cuadro/pagos/importar/previa", { filas }),
+  /** Crea y completa los viajes confirmados del Excel de pagos. */
+  importarPagos: (filas: PagoPropuesto[]) => post<{ creados: number; historicos: number; completados: number }>("/cuadro/pagos/importar", { filas }),
   /** Carga los anticipos confirmados (cada fila con su viaje). */
   importarAnticipos: (filas: Array<AnticipoImportado & { viajeId: number }>) =>
     post<{ cargados: number; repetidos: number }>("/cuadro/anticipos/importar", { filas }),
