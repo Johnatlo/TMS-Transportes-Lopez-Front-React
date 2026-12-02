@@ -2852,6 +2852,11 @@ export interface ViajeTerceroUtilidad {
 /** Cascada, fondos, reparto y empresa de un mes. */
 export interface UtilidadesMes {
   mes: string;
+  /** Periodo del reparto: del dia siguiente al cierre del mes anterior hasta el cierre de este. */
+  desde?: string;
+  hasta?: string;
+  /** El cierre de este mes se cambio a mano. */
+  cierreManual?: boolean;
   /** Mes en que arrancan los fondos. */
   inicio: string;
   cerrado: boolean;
@@ -2983,6 +2988,8 @@ export interface MesTendencia {
 export const apiUtilidades = {
   /** Cascada, fondos y reparto del mes ("AAAA-MM"). */
   mes: (mes: string) => get<UtilidadesMes>(`/utilidades/${mes}`),
+  /** Cambia el cierre del reparto de un mes (null = el 26, como los conductores). Solo total. */
+  fijarCierre: (mes: string, hasta: string | null) => put<UtilidadesMes>(`/utilidades/${mes}/cierre`, { hasta }),
   /** Lo que dejaron los carros y la empresa en los ultimos meses hasta `hasta`. */
   tendencia: (hasta: string, meses = 6) => get<MesTendencia[]>(`/utilidades/tendencia/${hasta}?meses=${meses}`),
   /** La cuenta de cada vehiculo del mes (viajes, descuentos, conductor y lo que queda). */
@@ -3095,6 +3102,8 @@ export interface ViajeConductor {
   producidoManual: boolean;
   /** Fila de un manifiesto consolidado que no cuenta para el conductor: el viaje se le cuenta una vez, en la fila con el mayor producido. */
   consolidado?: boolean;
+  /** Los otros clientes del mismo viaje (manifiesto consolidado): van en esta fila, con sus anticipos sumados. */
+  otrosClientes?: Array<{ cuadroViajeId: number; cliente: string; remision: string | null }>;
   /** Flete conductor INTEGRO: se le paga completo (no va al %). */
   integro: boolean;
   efectivo: number;

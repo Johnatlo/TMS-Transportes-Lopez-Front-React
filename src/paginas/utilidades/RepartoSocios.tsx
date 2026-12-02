@@ -18,6 +18,7 @@ import { useSesion } from "../../ganchos/useSesion";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
 import { puede } from "../../permisos";
 import FondosReparto from "./FondosReparto";
+import PeriodoReparto from "./PeriodoReparto";
 import Participaciones from "./Participaciones";
 import ReporteSocio from "./ReporteSocio";
 import Socios from "./Socios";
@@ -63,6 +64,7 @@ export default function RepartoSocios() {
           ))}
         </div>
       </div>
+      {conMes && carga.datos && <PeriodoReparto u={carga.datos} editable={total} alCambiar={carga.recargar} />}
       {vista === "socios" ? (
         <Socios editable={total} />
       ) : vista === "participaciones" ? (

@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_996 funciones, componentes, métodos y rutas en 149 archivos._
+_998 funciones, componentes, métodos y rutas en 150 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (309)
+- [`src/api/cliente.ts`](#srcapiclientets) (310)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -311,6 +311,7 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
 - [`src/paginas/utilidades/Empresa.tsx`](#srcpaginasutilidadesempresatsx) (3)
 - [`src/paginas/utilidades/FondosReparto.tsx`](#srcpaginasutilidadesfondosrepartotsx) (2)
 - [`src/paginas/utilidades/Participaciones.tsx`](#srcpaginasutilidadesparticipacionestsx) (2)
+- [`src/paginas/utilidades/PeriodoReparto.tsx`](#srcpaginasutilidadesperiodorepartotsx) (1)
 - [`src/paginas/utilidades/Rentabilidad.tsx`](#srcpaginasutilidadesrentabilidadtsx) (5)
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
@@ -1144,6 +1145,9 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
 
   - **`apiUtilidades.mes(mes)`** · _método_
     Cascada, fondos y reparto del mes ("AAAA-MM").
+
+  - **`apiUtilidades.fijarCierre(mes, hasta)`** · _método_
+    Cambia el cierre del reparto de un mes (null = el 26, como los conductores). Solo total.
 
   - **`apiUtilidades.tendencia(hasta, meses)`** · _método_
     Lo que dejaron los carros y la empresa en los ultimos meses hasta `hasta`.
@@ -4848,6 +4852,17 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
 
 - **`FormularioParticipacion({...})`** · _componente React_
   Nueva participacion de un vehiculo desde una fecha (por defecto, 50/50 si se agrega un segundo socio).
+
+### `src/paginas/utilidades/PeriodoReparto.tsx`
+
+> El periodo de un mes del reparto (Reparto a socios y Rentabilidad): va del
+> dia siguiente al cierre del mes anterior hasta el cierre de este, como las
+> cuentas de los conductores (por defecto el 26: noviembre = del 27 de octubre
+> al 26 de noviembre). El rol total puede mover el cierre de un mes; el mes
+> siguiente arranca al dia siguiente.
+
+- **`PeriodoReparto({...})`** · _componente React_
+  Linea con el periodo del mes y, para el rol total, el cambio del cierre.
 
 ### `src/paginas/utilidades/Rentabilidad.tsx`
 

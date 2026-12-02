@@ -32,6 +32,7 @@ import type { FiltroEmpresa } from "../conductores/LiquidacionConductores";
 import CuentaVehiculo from "./CuentaVehiculo";
 import DesgloseVehiculo from "./DesgloseVehiculo";
 import Empresa from "./Empresa";
+import PeriodoReparto from "./PeriodoReparto";
 import { exportarCascada, exportarDetalle } from "./excelUtilidades";
 import { mesAnterior, nombreMes } from "./pasos";
 
@@ -94,6 +95,7 @@ export default function Rentabilidad() {
           </div>
         )}
       </div>
+      {vista !== "cuenta" && u && <PeriodoReparto u={u} editable={usuario?.rol === "TOTAL"} alCambiar={carga.recargar} />}
       {vista === "cuenta" ? (
         <CuentaVehiculo mes={mes} empresa={empresa} />
       ) : carga.cargando && !u ? (

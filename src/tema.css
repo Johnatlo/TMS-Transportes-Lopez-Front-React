@@ -4652,3 +4652,6 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.num span {
 }
 table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10rem; }
 .detalle-tanqueo .tabla-tramos input { width: 7.5rem; min-width: 6.5rem; }
+
+/* Periodo del reparto (del cierre anterior al de este mes) y el cambio del cierre. */
+.periodo-reparto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: -0.25rem 0 0.75rem; }

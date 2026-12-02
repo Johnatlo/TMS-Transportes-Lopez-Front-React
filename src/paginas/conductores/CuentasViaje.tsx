@@ -134,6 +134,11 @@ export default function CuentasViaje({ mes, empresa }: { mes: string; empresa: F
         <>
           <span className="principal">{v.cliente}</span>
           <span className="dato-sec">{[v.remision && `Rem. ${v.remision}`, v.manifiesto && `Manif. ${v.manifiesto}`].filter(Boolean).join(" · ") || "-"}</span>
+          {!!v.otrosClientes?.length && (
+            <span className="dato-sec" title="Mismo viaje (manifiesto consolidado): una sola cuenta de viaje, con los anticipos de todos los clientes">
+              Tambien lleva: {v.otrosClientes.map((o) => `${o.cliente}${o.remision ? ` (rem. ${o.remision})` : ""}`).join(" · ")}
+            </span>
+          )}
           <LinksViaje remisionUrl={v.remisionUrl} facturaUrl={v.facturaUrl} cuadroViajeId={v.cuadroViajeId} alCambiar={carga.recargar} />
         </>
       ),
