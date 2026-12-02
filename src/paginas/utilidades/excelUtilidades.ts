@@ -164,8 +164,9 @@ export async function exportarFondos(u: UtilidadesMes): Promise<void> {
   const { descargarTabla } = await import("../../componentes/excelTabla");
   const v = u.vehiculos.filter((x) => x.fondo);
   const col = (titulo: string, valores: Array<string | number | null>, derecha = false) => ({ titulo, valores, derecha });
-  const f = (k: "saldoAnterior" | "utilidad" | "liquidado" | "antesDeRepartir" | "base" | "disponible" | "repartimos" | "saldoFinal") =>
-    v.map((x) => x.fondo![k]);
+  const f = (
+    k: "saldoAnterior" | "utilidad" | "liquidado" | "aplazado" | "descontado" | "antesDeRepartir" | "base" | "disponible" | "repartimos" | "saldoFinal",
+  ) => v.map((x) => x.fondo![k] ?? 0);
   await descargarTabla(
     [
       col(
@@ -179,6 +180,8 @@ export async function exportarFondos(u: UtilidadesMes): Promise<void> {
       col("Saldo anterior (mes anterior)", f("saldoAnterior"), true),
       col("Utilidad del mes", f("utilidad"), true),
       col("Pagado al dueno por los viajes", f("liquidado"), true),
+      col("Gastos aplazados (deuda del socio)", f("aplazado"), true),
+      col("Descontado de deudas de socios", f("descontado"), true),
       col("Antes de repartir", f("antesDeRepartir"), true),
       col("Base", f("base"), true),
       col("Disponible", f("disponible"), true),

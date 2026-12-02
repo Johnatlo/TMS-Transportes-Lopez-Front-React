@@ -10,12 +10,18 @@
  *   31-60, 61-90 y mas de 90 dias de vencida).
  * - Pagos: los comprobantes de egreso y a que facturas abonaron.
  * - Proveedores y conceptos de retencion (las tarifas y bases minimas).
+ * - Facturas credito: el reporte de la contadora por mes o quincena (antes
+ *   estaba en Gastos).
+ * - Pasar un gasto a mano del libro (con proveedor) a una factura: se abre
+ *   el formulario lleno con ?reemplazar=<id del gasto>; al guardarla el gasto
+ *   a mano se anula (la factura crea el suyo).
  * - Transportes M&C ve todo y registra, cambia y paga solo lo de su empresa;
  *   los conceptos no los cambia.
  */
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiCuentasPagar, apiGastos, hoyColombia, moneda } from "../../api/cliente";
+import type { Gasto } from "../../api/cliente";
 import type { ConceptoRetencion, FacturaProveedor, PagoProveedor, Proveedor } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { useSesion } from "../../ganchos/useSesion";
@@ -30,9 +36,10 @@ import FormularioConcepto from "./FormularioConcepto";
 import FormularioFactura from "./FormularioFactura";
 import FormularioPago from "./FormularioPago";
 import FormularioProveedor from "./FormularioProveedor";
+import ReporteFacturas from "../gastos/ReporteFacturas";
 import { EDADES, NOMBRE_EDAD, NOMBRE_ESTADO, NOMBRE_FORMA_PAGO } from "./retenciones";
 
-type Vista = "facturas" | "edades" | "pagos" | "proveedores" | "conceptos";
+type Vista = "facturas" | "edades" | "pagos" | "facturasCredito" | "proveedores" | "conceptos";
 
 /** Color de la pastilla de cada estado. */
 const TONO_ESTADO = { PENDIENTE: "neutro", PARCIAL: "amarillo", VENCIDA: "error", PAGADA: "ok", ANULADA: "neutro" } as const;
@@ -41,10 +48,16 @@ const TONO_ESTADO = { PENDIENTE: "neutro", PARCIAL: "amarillo", VENCIDA: "error"
 export default function CuentasPagar() {
   const { usuario } = useSesion();
   const soloMyc = usuario?.rol === "MYC";
-  const [parametros] = useSearchParams();
+  const [parametros, setParametros] = useSearchParams();
   const carga = useDatos(() => Promise.all([apiCuentasPagar.opciones(), apiCuentasPagar.facturas(), apiCuentasPagar.pagos(), apiGastos.opciones()]), []);
   const [vista, setVista] = useState<Vista>("facturas");
-  const [formFactura, setFormFactura] = useState<{ factura: FacturaProveedor | null } | null>(null);
+  const [formFactura, setFormFactura] = useState<{ factura: FacturaProveedor | null; reemplaza?: Gasto } | null>(null);
+  // Un gasto a mano del libro que se pasa a factura (?reemplazar=<id>): se abre el formulario lleno con sus datos.
+  const idReemplazo = Number(parametros.get("reemplazar")) || null;
+  const reemplazo = useDatos(
+    () => (idReemplazo ? apiGastos.listar().then((l) => l.find((g) => g.id === idReemplazo) ?? null) : Promise.resolve(null)),
+    [idReemplazo],
+  );
   const [formPago, setFormPago] = useState<{ inicial: FacturaProveedor | null; pago?: PagoProveedor } | null>(null);
   const [formProveedor, setFormProveedor] = useState<{ proveedor: Proveedor | null } | null>(null);
   const [formConcepto, setFormConcepto] = useState<{ concepto: ConceptoRetencion | null } | null>(null);
@@ -173,6 +186,7 @@ export default function CuentasPagar() {
               ["facturas", "Facturas"],
               ["edades", "Por proveedor"],
               ["pagos", "Pagos"],
+              ["facturasCredito", "Facturas credito"],
               ["proveedores", "Proveedores"],
               ["conceptos", "Conceptos de retencion"],
             ] as Array<[Vista, string]>
@@ -222,6 +236,7 @@ export default function CuentasPagar() {
         </div>
       )}
       {vista === "edades" && <PorEdades facturas={conSaldo} />}
+      {vista === "facturasCredito" && <ReporteCredito soloMyc={soloMyc} />}
       {vista === "pagos" && (
         <TablaPagos
           pagos={pagos}
@@ -247,6 +262,22 @@ export default function CuentasPagar() {
         />
       )}
 
+      {/* El gasto que se pidio pasar a factura (desde Gastos): se abre una vez. */}
+      {!formFactura && reemplazo.datos && (
+        <FormularioFactura
+          factura={null}
+          reemplaza={reemplazo.datos}
+          opciones={opcionesGastos}
+          conceptos={conceptos}
+          proveedores={proveedores}
+          soloMyc={soloMyc}
+          alCerrar={() => setParametros({})}
+          alGuardar={() => {
+            setParametros({});
+            carga.recargar();
+          }}
+        />
+      )}
       {formFactura && (
         <FormularioFactura
           factura={formFactura.factura}
@@ -651,4 +682,12 @@ function TablaConceptos({
       />
     </div>
   );
+}
+
+/** Facturas credito para la contadora (mes o quincena): las del libro de gastos marcadas como credito. */
+function ReporteCredito({ soloMyc }: { soloMyc: boolean }) {
+  const carga = useDatos(() => apiGastos.listar(), []);
+  if (carga.cargando && !carga.datos) return <Cargando que="las facturas credito" />;
+  if (carga.error || !carga.datos) return <ErrorCarga mensaje={carga.error ?? "Sin datos"} alReintentar={carga.recargar} />;
+  return <ReporteFacturas gastos={carga.datos} soloMyc={soloMyc} />;
 }

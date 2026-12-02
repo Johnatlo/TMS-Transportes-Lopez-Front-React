@@ -11,6 +11,8 @@
  *   empresa) y lo que se le paga al proveedor (el total menos retenciones).
  * - El gasto: categoria, descripcion, si se causa de una vez o diferido, y a
  *   quien se reparte (como en Gastos).
+ * - Con `reemplaza` (un gasto a mano del libro con proveedor): arranca lleno
+ *   con sus datos y al guardar ese gasto se anula (la factura crea el suyo).
  * - Tipo de factura: a credito (queda por pagar) o de contado (queda pagada
  *   sola en el mismo paso, en la fecha de la factura salvo que se diga otra,
  *   con su forma y referencia).
@@ -23,6 +25,7 @@ import type {
   EmpresaGasto,
   FacturaProveedor,
   FormaPago,
+  Gasto,
   OpcionesGastos,
   Periodicidad,
   Proveedor,
@@ -42,6 +45,7 @@ const num = (v: string) => Math.max(0, Number(v) || 0);
 /** Formulario para registrar o cambiar una factura de proveedor. */
 export default function FormularioFactura({
   factura,
+  reemplaza,
   opciones,
   conceptos,
   proveedores: proveedoresIniciales,
@@ -51,6 +55,8 @@ export default function FormularioFactura({
 }: {
   /** La que se edita (null = nueva). */
   factura: FacturaProveedor | null;
+  /** Gasto a mano del libro que esta factura reemplaza (se anula al guardarla). */
+  reemplaza?: Gasto | null;
   opciones: OpcionesGastos;
   conceptos: ConceptoRetencion[];
   proveedores: Proveedor[];
@@ -62,28 +68,43 @@ export default function FormularioFactura({
   const hoy = hoyColombia();
   const [proveedores, setProveedores] = useState(proveedoresIniciales);
   const [nuevoProveedor, setNuevoProveedor] = useState(false);
-  const g = factura?.gasto;
+  const g =
+    factura?.gasto ??
+    (reemplaza
+      ? {
+          categoria: reemplaza.categoria,
+          destinos: reemplaza.destinos,
+          forma: reemplaza.causaCuotas > 1 ? "DIFERIDO" : "UNICO",
+          causaDesde: reemplaza.causaDesde,
+          causaCuotas: reemplaza.causaCuotas,
+          periodicidad: reemplaza.periodicidad,
+        }
+      : undefined);
+  // El proveedor del gasto, si ya esta en Cuentas por pagar con ese nombre.
+  const proveedorDelGasto = reemplaza?.proveedor
+    ? proveedoresIniciales.find((p) => p.nombre.trim().toUpperCase() === reemplaza.proveedor!.trim().toUpperCase())
+    : undefined;
   const [f, setF] = useState({
-    empresa: (factura?.empresa ?? (soloMyc ? "MYC" : "LOPEZ")) as EmpresaGasto,
-    proveedorId: factura?.proveedorId ?? (null as number | null),
-    numero: factura?.numero ?? "",
-    fecha: factura?.fecha ?? hoy,
+    empresa: (factura?.empresa ?? reemplaza?.empresa ?? (soloMyc ? "MYC" : "LOPEZ")) as EmpresaGasto,
+    proveedorId: factura?.proveedorId ?? proveedorDelGasto?.id ?? (null as number | null),
+    numero: factura?.numero ?? reemplaza?.numeroFactura ?? "",
+    fecha: factura?.fecha ?? reemplaza?.causaDesde ?? hoy,
     vencimiento: factura?.vencimiento ?? "",
     vencimientoManual: !!factura,
-    conceptoId: factura?.conceptoId ?? (null as number | null),
-    subtotal: factura ? String(factura.subtotal) : "",
+    conceptoId: factura?.conceptoId ?? proveedorDelGasto?.conceptoId ?? (null as number | null),
+    subtotal: factura ? String(factura.subtotal) : reemplaza ? String(reemplaza.monto) : "",
     iva: factura ? String(factura.iva) : "",
     retencionesManual: factura?.retencionesManual ?? false,
     retefuente: factura ? String(factura.retefuente) : "",
     reteiva: factura ? String(factura.reteiva) : "",
     reteica: factura ? String(factura.reteica) : "",
-    descripcion: factura?.descripcion ?? "",
+    descripcion: factura?.descripcion ?? reemplaza?.descripcion ?? "",
     categoria: g?.categoria ?? "VEHICULO",
     forma: (g?.forma ?? "UNICO") as "UNICO" | "DIFERIDO",
     causaDesde: g?.causaDesde ?? hoy,
     causaCuotas: String(g?.causaCuotas ?? 12),
     periodicidad: (g?.periodicidad ?? "MENSUAL") as Periodicidad,
-    soporteUrl: factura?.soporteUrl ?? "",
+    soporteUrl: factura?.soporteUrl ?? reemplaza?.soporteUrl ?? "",
     contado: false,
     fechaPago: "",
     formaPago: "TRANSFERENCIA" as FormaPago,
@@ -137,6 +158,7 @@ export default function FormularioFactura({
       ...(f.forma === "DIFERIDO" ? { causaDesde: f.causaDesde, causaCuotas: Number(f.causaCuotas) || 1, periodicidad: f.periodicidad } : {}),
       soporteUrl: f.soporteUrl.trim() || null,
       pagoContado: !factura && f.contado ? { fecha: f.fechaPago || f.fecha, forma: f.formaPago, referencia: f.referencia.trim() || null } : null,
+      reemplazaGastoId: reemplaza?.id ?? null,
     };
     try {
       if (factura) await apiCuentasPagar.actualizarFactura(factura.id, datos);
@@ -165,7 +187,7 @@ export default function FormularioFactura({
 
   return (
     <Modal
-      titulo={factura ? `Editar factura ${factura.numero}` : "Nueva factura de proveedor"}
+      titulo={factura ? `Editar factura ${factura.numero}` : reemplaza ? "Pasar el gasto a Cuentas por pagar" : "Nueva factura de proveedor"}
       ancho="wide"
       alCerrar={alCerrar}
       pie={
@@ -180,6 +202,13 @@ export default function FormularioFactura({
       }
     >
       {error && <div className="alert danger">{error}</div>}
+      {reemplaza && (
+        <div className="alert info">
+          Viene del gasto &quot;{reemplaza.descripcion}&quot; ({moneda(reemplaza.monto)}). Al guardar, ese gasto se anula y la factura crea el suyo con el mismo
+          reparto. El valor quedo como subtotal: si tenia IVA, separalo.
+          {reemplaza.proveedor && !proveedorDelGasto && ` El proveedor "${reemplaza.proveedor}" no esta en Cuentas por pagar: crealo con su NIT.`}
+        </div>
+      )}
       {factura && factura.pagado > 0 && (
         <div className="alert info">
           Ya se le pagaron {moneda(factura.pagado)}: el neto no puede quedar por debajo, y no se le puede cambiar el proveedor ni la empresa.

@@ -42,7 +42,7 @@ export async function exportarReporteSocio(d: {
         (l) => !l.informativa && !["anticipos (y cuentas de viaje)", "sueldo (% + rojo + sueldo)", "arreglos", "gastos generales"].includes(l.texto),
       )
       .reduce((t, l) => t + l.valor, 0);
-  const fondo = (v: FilaVehiculo, k: keyof NonNullable<FilaVehiculo["fondo"]>) => (v.fondo ? pesos(v.fondo[k]) : null);
+  const fondo = (v: FilaVehiculo, k: keyof NonNullable<FilaVehiculo["fondo"]>) => (v.fondo ? pesos(v.fondo[k] ?? 0) : null);
   const resumen: ColumnaTabla[] = [
     col(
       "Vehiculo",
@@ -118,6 +118,16 @@ export async function exportarReporteSocio(d: {
     col(
       "Fondo: liquidado al dueno",
       carros.map((v) => fondo(v, "liquidado")),
+      true,
+    ),
+    col(
+      "Fondo: gastos aplazados (deuda del socio)",
+      carros.map((v) => fondo(v, "aplazado")),
+      true,
+    ),
+    col(
+      "Fondo: descontado de deudas",
+      carros.map((v) => fondo(v, "descontado")),
       true,
     ),
     col(

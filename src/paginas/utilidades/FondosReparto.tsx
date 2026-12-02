@@ -60,6 +60,7 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
       </div>
     );
 
+  const hayDeudas = u.vehiculos.some((v) => v.fondo?.aplazado || v.fondo?.descontado);
   const placa = (id: number) => placaConGuion(u.vehiculos.find((v) => v.vehiculoId === id)?.placa ?? "?");
   const num = (titulo: string, f: (x: NonNullable<FilaVehiculo["fondo"]>) => number, fuerte = false): Columna<FilaVehiculo> => ({
     id: titulo,
@@ -93,6 +94,8 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
     num("Saldo anterior", (f) => f.saldoAnterior),
     num("+ Utilidad", (f) => f.utilidad),
     num("- Pagado al dueno", (f) => f.liquidado),
+    // Deudas de los socios (Gastos > Deudas de socios): solo si las hay en el mes.
+    ...(hayDeudas ? [num("+ Aplazado (deuda)", (f) => f.aplazado ?? 0), num("- Descontado de deudas", (f) => f.descontado ?? 0)] : []),
     num("= Antes de repartir", (f) => f.antesDeRepartir, true),
     num("Base", (f) => f.base),
     num("Disponible", (f) => f.disponible),
@@ -239,6 +242,12 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
           )}
         </span>
       </div>
+      {!!u.deudasPendientes?.length && (
+        <div className="alert info">
+          Le deben a la empresa: {u.deudasPendientes.map((d) => `${d.socio} ${moneda(d.saldo)}`).join(" · ")}. Si en este reparto se les descuenta algo,
+          registralo en Gastos &gt; Deudas de socios (Abonar &gt; descontar en el reparto de {nombreMes(u.mes)}): sale del fondo de sus vehiculos.
+        </div>
+      )}
       {u.pendientes.length > 0 && (
         <div className="alert warning">
           Faltan por aprobar {u.pendientes.map(nombreMes).join(", ")}: el saldo anterior de los fondos sale del ultimo mes aprobado (o del saldo inicial).

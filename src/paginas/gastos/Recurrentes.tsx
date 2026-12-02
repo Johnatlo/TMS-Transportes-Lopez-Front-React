@@ -52,7 +52,12 @@ export default function Recurrentes({ opciones, soloMyc, alCambiar }: { opciones
       celda: (r) => (
         <>
           <span className="principal">{r.descripcion}</span>
-          {r.proveedor && <span className="dato-sec">{r.proveedor}</span>}
+          {r.proveedor && (
+            <span className="dato-sec">
+              {r.proveedor}
+              {r.proveedorId ? " · factura en Cuentas por pagar" : " · sin enlazar a Cuentas por pagar"}
+            </span>
+          )}
         </>
       ),
     },

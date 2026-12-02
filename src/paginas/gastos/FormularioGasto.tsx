@@ -10,15 +10,19 @@
  * - Diferido (se paga una vez y se causa en cuotas, como un seguro anual):
  *   fecha de pago, desde cuando se causa y en cuantas cuotas (mensuales o
  *   quincenales).
- * Siempre: proveedor, numero y tipo de factura (credito o debito, para el
- * reporte de la contadora) y el link del soporte. Antes de guardar se buscan
+ * Las facturas de proveedor van en Cuentas por pagar (retenciones, vencimiento
+ * y abonos): aqui ya no se escribe proveedor ni factura (solo se ven en los
+ * gastos viejos que los tienen). Un recurrente se puede atar a un proveedor de
+ * Cuentas por pagar: cada periodo crea alla su factura. Siempre: el link del
+ * soporte. Antes de guardar se buscan
  * gastos repetidos (la factura que llega por correo y en fisico): si hay uno
  * parecido se pregunta si es el mismo, y si lo es no se guarda otra vez.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiGastos, hoyColombia, moneda } from "../../api/cliente";
+import { apiCuentasPagar, apiGastos, hoyColombia, moneda } from "../../api/cliente";
 import type {
+  ConceptoRetencion,
   DatosGasto,
   EmpresaGasto,
   FormaGasto,
@@ -27,6 +31,7 @@ import type {
   OpcionesGastos,
   Periodicidad,
   PosibleDuplicado,
+  Proveedor,
   TipoFactura,
 } from "../../api/cliente";
 import Modal from "../../componentes/Modal";
@@ -90,7 +95,21 @@ export default function FormularioGasto({
     // Recurrente.
     desde: recurrente?.desde ?? hoy,
     hasta: recurrente?.hasta ?? "",
+    // Recurrente con proveedor de Cuentas por pagar (cada periodo crea su factura alla).
+    proveedorId: recurrente?.proveedorId ?? (null as number | null),
+    conceptoId: recurrente?.conceptoId ?? (null as number | null),
   });
+  // Gasto viejo con proveedor o factura escritos a mano: se siguen viendo (y se pueden pasar a Cuentas por pagar).
+  const conFacturaVieja = !!gasto && !!(gasto.proveedor || gasto.numeroFactura || gasto.tipoFactura);
+  // Proveedores y conceptos de Cuentas por pagar (para los recurrentes).
+  const [cxp, setCxp] = useState<{ proveedores: Proveedor[]; conceptos: ConceptoRetencion[] } | null>(null);
+  useEffect(() => {
+    if (forma !== "RECURRENTE" || cxp) return;
+    apiCuentasPagar
+      .opciones()
+      .then((o) => setCxp({ proveedores: o.proveedores.filter((p) => p.activo || p.id === recurrente?.proveedorId), conceptos: o.conceptos }))
+      .catch(() => setCxp({ proveedores: [], conceptos: [] }));
+  }, [forma, cxp, recurrente?.proveedorId]);
   const [destinos, setDestinos] = useState<SeleccionDestinos>(origen ? aSeleccion(origen.destinos) : SELECCION_VACIA);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -132,8 +151,10 @@ export default function FormularioGasto({
           tipo: f.tipo,
           categoria: f.categoria,
           descripcion: f.descripcion,
-          proveedor: f.proveedor.trim() || null,
-          tipoFactura: f.tipoFactura || null,
+          proveedor: f.proveedorId ? null : f.proveedor.trim() || null,
+          proveedorId: f.tipo === "GASTO" ? f.proveedorId : null,
+          conceptoId: f.tipo === "GASTO" && f.proveedorId ? f.conceptoId : null,
+          tipoFactura: f.proveedorId ? ("CREDITO" as const) : f.tipoFactura || null,
           destinos: aDestinos(destinos),
           periodicidad: f.periodicidad,
           desde: f.desde,
@@ -207,8 +228,8 @@ export default function FormularioGasto({
         <>
           {!gasto && !recurrente && (
             <div className="alert info">
-              ¿Es una factura de un proveedor? Registrala en <Link to="/cuentas-pagar">Cuentas por pagar</Link>: crea este gasto, calcula las retenciones y
-              lleva lo que se le debe.
+              Las facturas de proveedor se registran en <Link to="/cuentas-pagar">Cuentas por pagar</Link>: crea el gasto aqui con su reparto, calcula las
+              retenciones y lleva lo que se le debe. Aqui van los gastos sin factura de proveedor.
             </div>
           )}
           {!gasto && !recurrente && (
@@ -262,24 +283,73 @@ export default function FormularioGasto({
                 placeholder="Honorarios contadora, luz oficina, llantas SZX-880..."
               />
             </div>
-            <div>
-              <label>Proveedor (opcional)</label>
-              <input value={f.proveedor} maxLength={150} onChange={(e) => setF({ ...f, proveedor: e.target.value })} placeholder="Bridgestone, Satrack..." />
-            </div>
-            {forma !== "RECURRENTE" && (
-              <div>
-                <label>N° de factura (opcional)</label>
-                <input value={f.numeroFactura} maxLength={40} onChange={(e) => setF({ ...f, numeroFactura: e.target.value })} placeholder="FE-12345" />
-              </div>
+            {/* Gasto viejo con factura escrita a mano: se ve y se puede corregir; los nuevos van por Cuentas por pagar. */}
+            {forma !== "RECURRENTE" && conFacturaVieja && (
+              <>
+                <div>
+                  <label>Proveedor (escrito a mano)</label>
+                  <input value={f.proveedor} maxLength={150} onChange={(e) => setF({ ...f, proveedor: e.target.value })} />
+                </div>
+                <div>
+                  <label>N° de factura</label>
+                  <input value={f.numeroFactura} maxLength={40} onChange={(e) => setF({ ...f, numeroFactura: e.target.value })} />
+                </div>
+                <div>
+                  <label>Tipo de factura</label>
+                  <select value={f.tipoFactura} onChange={(e) => setF({ ...f, tipoFactura: e.target.value as TipoFactura | "" })}>
+                    <option value="">Sin factura</option>
+                    <option value="CREDITO">Credito (se paga despues)</option>
+                    <option value="DEBITO">Debito (de contado)</option>
+                  </select>
+                </div>
+                <p className="dato-sec" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                  Este gasto tiene factura de proveedor escrita a mano: pasalo a Cuentas por pagar (boton en el detalle del gasto) para que calcule las
+                  retenciones y quede en la deuda con el proveedor.
+                </p>
+              </>
             )}
-            <div>
-              <label>Tipo de factura</label>
-              <select value={f.tipoFactura} onChange={(e) => setF({ ...f, tipoFactura: e.target.value as TipoFactura | "" })}>
-                <option value="">Sin factura</option>
-                <option value="CREDITO">Credito (se paga despues)</option>
-                <option value="DEBITO">Debito (de contado)</option>
-              </select>
-            </div>
+            {forma === "RECURRENTE" && f.tipo === "GASTO" && (
+              <>
+                <div>
+                  <label>Proveedor en Cuentas por pagar</label>
+                  <select
+                    value={f.proveedorId ?? ""}
+                    onChange={(e) => {
+                      const id = e.target.value ? Number(e.target.value) : null;
+                      const p = cxp?.proveedores.find((x) => x.id === id);
+                      setF({ ...f, proveedorId: id, conceptoId: p?.conceptoId ?? null });
+                    }}
+                  >
+                    <option value="">Sin proveedor (gasto suelto cada periodo)</option>
+                    {(cxp?.proveedores ?? []).map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {f.proveedorId && (
+                  <div>
+                    <label>Concepto de retencion</label>
+                    <select value={f.conceptoId ?? ""} onChange={(e) => setF({ ...f, conceptoId: e.target.value ? Number(e.target.value) : null })}>
+                      <option value="">El del proveedor</option>
+                      {(cxp?.conceptos ?? []).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <p className="dato-sec" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                  {f.proveedorId
+                    ? "Cada periodo crea su factura en Cuentas por pagar (a credito, con retenciones y vencimiento) con un numero provisional: cuando llegue la factura real, cambiale el numero alla."
+                    : recurrente?.proveedor
+                      ? `Antes tenia el proveedor "${recurrente.proveedor}" escrito a mano: eligelo de Cuentas por pagar (o crealo alla con su NIT) para que cada mes cree su factura.`
+                      : "Si es una factura de un proveedor (arriendo, honorarios), elige el proveedor: cada periodo crea su factura en Cuentas por pagar."}
+                </p>
+              </>
+            )}
 
             {forma === "UNICO" && (
               <>

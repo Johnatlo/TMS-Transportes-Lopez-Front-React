@@ -8,7 +8,10 @@
  * - Por vehiculo: lo que le toco a cada vehiculo y socio en un mes.
  * - Recurrentes: los gastos que se repiten cada mes o quincena, con el
  *   historial de su valor (ver Recurrentes.tsx).
- * - Facturas credito: el reporte de la contadora por mes o quincena.
+ * - Deudas de socios: lo que cada socio le debe a la empresa, que pagan sus
+ *   vehiculos; se descuenta en los repartos (ver DeudasSocios.tsx).
+ * - Las facturas de proveedor (y su reporte de facturas credito) van en
+ *   Cuentas por pagar; un gasto a mano con proveedor se puede pasar alla.
  * - Creditos: tabla de amortizacion y pago de cuotas (ver Creditos.tsx).
  * - Descontar: sacar de cuotas pagadas al vehiculo o socio que no pago; su
  *   parte la cubren los demas carros y queda como deuda con la empresa, con
@@ -20,7 +23,7 @@
 import HistorialCambios from "../../componentes/HistorialCambios";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiGastos, hoyColombia, moneda } from "../../api/cliente";
+import { apiCuentasPagar, apiGastos, hoyColombia, moneda } from "../../api/cliente";
 import type { DestinoGasto, Gasto, OpcionesGastos } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { useSesion } from "../../ganchos/useSesion";
@@ -37,7 +40,7 @@ import Creditos from "./Creditos";
 import Descontar from "./Descontar";
 import FormularioGasto from "./FormularioGasto";
 import Recurrentes from "./Recurrentes";
-import ReporteFacturas from "./ReporteFacturas";
+import DeudasSocios from "./DeudasSocios";
 import { NOMBRE_CATEGORIA, NOMBRE_EMPRESA, NOMBRE_TIPO_FACTURA, nombreMes } from "./nombres";
 import MiniTabla from "../../componentes/MiniTabla";
 
@@ -50,7 +53,7 @@ function resumenDestino(g: Gasto): string {
   return [...socios, unico ? placaConGuion(unico) : vehiculos ? `${vehiculos} vehiculos` : "", empresa].filter(Boolean).join(" + ") || "-";
 }
 
-type Vista = "libro" | "vehiculos" | "recurrentes" | "facturas" | "creditos" | "descontar";
+type Vista = "libro" | "vehiculos" | "recurrentes" | "creditos" | "descontar" | "deudas";
 
 /** El gasto va solo a vehiculos visibles para todos (XGJ-197): M&C lo puede cambiar aunque sea de T. Lopez. */
 const deVehiculosDeTodos = (destinos: DestinoGasto[], opciones: OpcionesGastos) =>
@@ -61,6 +64,10 @@ export default function Gastos() {
   const { usuario } = useSesion();
   const total = usuario?.rol === "TOTAL";
   const carga = useDatos(() => Promise.all([apiGastos.opciones(), apiGastos.listar()]), []);
+  // Lo que se le debe a los proveedores (Cuentas por pagar): el saldo real, con retenciones y abonos.
+  const cxp = useDatos(() => apiCuentasPagar.facturas().catch(() => null), []);
+  // Las deudas de los socios las ven el total y M&C (los que ven el reparto).
+  const veDeudas = usuario?.rol === "TOTAL" || usuario?.rol === "MYC";
   const [vista, setVista] = useState<Vista>("libro");
   const [formulario, setFormulario] = useState<{ gasto: Gasto | null; base: Gasto | null } | null>(null);
   const [cierres, setCierres] = useState(false);
@@ -72,7 +79,10 @@ export default function Gastos() {
   const vigentes = lista.filter((g) => !g.anulado);
   const mesActual = hoyColombia().slice(0, 7);
   const delMes = vigentes.flatMap((g) => g.causaciones.filter((c) => c.fecha.startsWith(mesActual)).map((c) => (g.tipo === "INGRESO" ? -c.monto : c.monto)));
-  const porPagar = vigentes.filter((g) => g.tipo === "GASTO" && !g.fechaPago);
+  // Por pagar fuera de Cuentas por pagar (nomina, liquidaciones, recurrentes sin proveedor...).
+  const porPagar = vigentes.filter((g) => g.tipo === "GASTO" && !g.fechaPago && g.origen !== "PROVEEDOR");
+  const facturasConSaldo = (cxp.datos ?? []).filter((x) => !x.anulada && x.saldo > 0);
+  const debeProveedores = facturasConSaldo.reduce((t, x) => t + x.saldo, 0);
 
   /** Ejecuta una accion sobre un gasto y recarga el libro. */
   async function accion(fn: () => Promise<unknown>) {
@@ -174,6 +184,13 @@ export default function Gastos() {
     { id: "lopez", etiqueta: "T. Lopez", incluye: (g) => !g.anulado && g.empresa === "LOPEZ" },
     { id: "myc", etiqueta: "T. M&C", incluye: (g) => !g.anulado && g.empresa === "MYC" },
     { id: "porPagar", etiqueta: "Por pagar", incluye: (g) => !g.anulado && g.tipo === "GASTO" && !g.fechaPago },
+    { id: "proveedores", etiqueta: "Facturas de proveedor", incluye: (g) => !g.anulado && g.origen === "PROVEEDOR" },
+    // Gastos a mano con proveedor o factura: deberian estar en Cuentas por pagar (retenciones, vencimiento, abonos).
+    {
+      id: "pasarCxp",
+      etiqueta: "Con proveedor, fuera de Cuentas por pagar",
+      incluye: (g) => !g.anulado && g.origen === "MANUAL" && g.tipo === "GASTO" && !!(g.proveedor || g.numeroFactura),
+    },
     { id: "ingresos", etiqueta: "Ingresos", incluye: (g) => !g.anulado && g.tipo === "INGRESO" },
     { id: "creditos", etiqueta: "Cuotas de creditos", incluye: (g) => !g.anulado && g.origen === "CREDITO" },
     { id: "recurrentes", etiqueta: "Recurrentes", incluye: (g) => !g.anulado && g.origen === "RECURRENTE" },
@@ -186,9 +203,16 @@ export default function Gastos() {
         <Indicador dinero titulo={`Gastos de ${nombreMes(mesActual)}`} valor={moneda(delMes.reduce((s, x) => s + x, 0))} detalle="por fecha de causacion" />
         <Indicador
           dinero
-          titulo="Por pagar"
+          titulo="Por pagar a proveedores"
+          valor={cxp.datos ? moneda(debeProveedores) : "-"}
+          detalle={`${facturasConSaldo.length} factura(s) con saldo en Cuentas por pagar`}
+          alerta={debeProveedores > 0}
+        />
+        <Indicador
+          dinero
+          titulo="Otros por pagar"
           valor={moneda(porPagar.reduce((s, g) => s + g.monto, 0))}
-          detalle={`${porPagar.length} gasto(s) sin fecha de pago`}
+          detalle={`${porPagar.length} gasto(s) sin fecha de pago (nomina, liquidaciones, recurrentes...)`}
           alerta={porPagar.length > 0}
         />
         <Indicador
@@ -208,9 +232,9 @@ export default function Gastos() {
               ["libro", "Libro de gastos"],
               ["vehiculos", "Por vehiculo"],
               ["recurrentes", "Recurrentes"],
-              ["facturas", "Facturas credito"],
               ["creditos", "Creditos"],
               ["descontar", "Descontar"],
+              ...(veDeudas ? [["deudas", "Deudas de socios"] as [Vista, string]] : []),
             ] as Array<[Vista, string]>
           ).map(([id, etiqueta]) => (
             <button key={id} type="button" className={vista === id ? "activo" : ""} onClick={() => setVista(id)}>
@@ -249,9 +273,9 @@ export default function Gastos() {
       )}
       {vista === "vehiculos" && <PorVehiculo gastos={vigentes} opciones={opciones} />}
       {vista === "recurrentes" && <Recurrentes opciones={opciones} soloMyc={usuario?.rol === "MYC"} alCambiar={carga.recargar} />}
-      {vista === "facturas" && <ReporteFacturas gastos={lista} soloMyc={usuario?.rol === "MYC"} />}
       {vista === "creditos" && <Creditos opciones={opciones} alCambiar={carga.recargar} />}
       {vista === "descontar" && <Descontar opciones={opciones} alCambiar={carga.recargar} />}
+      {vista === "deudas" && veDeudas && <DeudasSocios />}
 
       {formulario && (
         <FormularioGasto
@@ -350,6 +374,15 @@ function DetalleGasto({
             <button className="btn-secondary" onClick={alEditar}>
               Editar
             </button>
+          )}
+          {g.origen === "MANUAL" && g.tipo === "GASTO" && !g.anulado && (g.proveedor || g.numeroFactura) && (
+            <Link
+              className="btn-link"
+              to={`/cuentas-pagar?reemplazar=${g.id}`}
+              title="La factura reemplaza este gasto: calcula retenciones y queda en la deuda con el proveedor"
+            >
+              Pasar a Cuentas por pagar
+            </Link>
           )}
           {g.origen === "MANUAL" && (
             <button className="btn-link" onClick={alDuplicar}>

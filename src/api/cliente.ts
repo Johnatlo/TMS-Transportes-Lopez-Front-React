@@ -2176,6 +2176,10 @@ export interface GastoRecurrente {
   categoria: string;
   descripcion: string;
   proveedor: string | null;
+  /** Proveedor de Cuentas por pagar: cada periodo crea su factura alla (con retenciones y vencimiento). */
+  proveedorId: number | null;
+  /** Concepto de retencion de esas facturas (null = el del proveedor). */
+  conceptoId: number | null;
   tipoFactura: TipoFactura | null;
   destinos: DestinoGasto[];
   periodicidad: Periodicidad;
@@ -2195,6 +2199,9 @@ export interface DatosRecurrente {
   categoria: string;
   descripcion: string;
   proveedor: string | null;
+  /** Proveedor de Cuentas por pagar (sus periodos se vuelven facturas alla). */
+  proveedorId?: number | null;
+  conceptoId?: number | null;
   tipoFactura: TipoFactura | null;
   destinos: DestinoGasto[];
   periodicidad: Periodicidad;
@@ -2310,6 +2317,70 @@ export interface Deuda {
   abonos: AbonoDeuda[];
 }
 
+/** Tipo de una deuda de un socio con la empresa. */
+export type TipoDeudaSocio = "APLAZADO" | "PRESTAMO" | "ANTERIOR";
+/** Como se divide la deuda entre los vehiculos del socio. */
+export type RepartoDeuda = "PARTICIPACION" | "IGUALES";
+
+/** La parte de un vehiculo en una deuda o en un abono. */
+export interface ParteVehiculoDeuda {
+  vehiculoId: number;
+  monto: number;
+  placa?: string;
+}
+
+/** Un abono a la deuda de un socio: descontado en un reparto (sale de los fondos) o pagado directo. */
+export interface AbonoDeudaSocio {
+  id: number;
+  tipo: "REPARTO" | "PAGO";
+  mes: string | null;
+  fecha: string;
+  monto: number;
+  nota: string | null;
+  vehiculos: Array<ParteVehiculoDeuda & { placa: string }>;
+  /** Su mes ya esta aprobado en Reparto a socios. */
+  bloqueado: boolean;
+}
+
+/** Una deuda de un socio con la empresa (la pagan sus vehiculos). */
+export interface DeudaSocio {
+  id: number;
+  socioId: number;
+  socio: string;
+  tipo: TipoDeudaSocio;
+  fecha: string;
+  descripcion: string;
+  monto: number;
+  reparto: RepartoDeuda;
+  gastoId: number | null;
+  vehiculos: Array<ParteVehiculoDeuda & { placa: string; empresa: EmpresaGasto | null }>;
+  abonos: AbonoDeudaSocio[];
+  abonado: number;
+  saldo: number;
+  anulada: boolean;
+  creadoPor: string | null;
+  bloqueada: boolean;
+}
+
+/** Un socio con los vehiculos donde tiene participacion (y su % en la fecha). */
+export interface SocioConVehiculos {
+  id: number;
+  nombre: string;
+  vehiculos: Array<{ id: number; placa: string; empresa: EmpresaGasto | null; porcentaje: number }>;
+}
+
+/** Lo que se manda para crear una deuda. */
+export interface DatosDeudaSocio {
+  socioId: number;
+  tipo: TipoDeudaSocio;
+  fecha: string;
+  descripcion: string;
+  monto: number;
+  vehiculos: number[];
+  reparto: RepartoDeuda;
+  gastoId?: number | null;
+}
+
 /** Libro de gastos, cierres de mes y creditos. */
 export const apiGastos = {
   /** Vehiculos, socios, categorias, fecha de inicio y meses cerrados. */
@@ -2355,6 +2426,21 @@ export const apiGastos = {
     post<Deuda[]>("/gastos/deudas/abonos", d),
   /** Quita un abono y su ingreso del libro. */
   quitarAbono: (id: number) => del<Deuda[]>(`/gastos/deudas/abonos/${id}`),
+  /** Deudas de los socios con la empresa (las que pagan sus vehiculos). */
+  deudasSocios: () => get<DeudaSocio[]>("/gastos/deudas-socios"),
+  /** Socios con sus vehiculos y su participacion en una fecha. */
+  sociosDeudas: (fecha: string) => get<SocioConVehiculos[]>(`/gastos/deudas-socios/socios?fecha=${fecha}`),
+  /** Como quedaria la deuda repartida entre los vehiculos (no guarda). */
+  previaDeuda: (d: DatosDeudaSocio) => post<ParteVehiculoDeuda[]>("/gastos/deudas-socios/previa", d),
+  /** Crea una deuda de un socio. */
+  crearDeudaSocio: (d: DatosDeudaSocio) => post<DeudaSocio[]>("/gastos/deudas-socios", d),
+  /** Anula una deuda sin abonos. */
+  anularDeudaSocio: (id: number) => del<DeudaSocio[]>(`/gastos/deudas-socios/${id}`),
+  /** Abona a una deuda: descontado en el reparto de un mes (sale de los fondos) o pagado directo. */
+  abonarDeudaSocio: (id: number, d: { tipo: "REPARTO" | "PAGO"; mes?: string; fecha?: string; monto: number; nota?: string | null }) =>
+    post<DeudaSocio[]>(`/gastos/deudas-socios/${id}/abonos`, d),
+  /** Quita un abono (uno de un reparto, solo si ese mes no esta aprobado). */
+  quitarAbonoDeudaSocio: (id: number) => del<DeudaSocio[]>(`/gastos/deudas-socios/abonos/${id}`),
   /** Gastos ya guardados que pueden ser el mismo (misma factura, o mismo valor y fecha con descripcion parecida). */
   duplicados: (d: DatosGasto & { id?: number }) => post<PosibleDuplicado[]>("/gastos/duplicados", d),
   /** Gastos recurrentes. */
@@ -2711,6 +2797,10 @@ export interface FondoVehiculo {
   utilidad: number;
   /** Pagado al dueno por los viajes en el mes (sale del fondo). */
   liquidado: number;
+  /** Gastos que el socio aplazo este mes (deuda con la empresa): vuelven al fondo. */
+  aplazado?: number;
+  /** Lo que se desconto en este reparto de las deudas de los socios (sale del fondo). */
+  descontado?: number;
   antesDeRepartir: number;
   disponible: number;
   sugerido: number;
@@ -2784,6 +2874,8 @@ export interface UtilidadesMes {
   }>;
   socios: RepartoSocioUtilidad[];
   sinParticipacion: string[];
+  /** Socios que hoy le deben a la empresa (Gastos > Deudas de socios): solo se avisa, no se descuenta solo. */
+  deudasPendientes?: Array<{ socioId: number; socio: string; saldo: number; deudas: number }>;
   /** Estado de resultados de la empresa: terceros + reconocidos + T. Lopez - gastos; el anticipo de renta aparte. */
   empresa: {
     viajesTerceros: number;
@@ -3378,6 +3470,8 @@ export interface DatosFacturaProveedor {
   soporteUrl: string | null;
   /** De contado: se registra pagada en el mismo paso. */
   pagoContado?: { fecha: string; forma: FormaPago; referencia: string | null } | null;
+  /** El gasto manual del libro que esta factura reemplaza (se anula al guardarla). */
+  reemplazaGastoId?: number | null;
 }
 
 /** Lo que se envia para registrar un pago. */

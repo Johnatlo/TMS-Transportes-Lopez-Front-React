@@ -112,6 +112,9 @@ export function lineasFondo(f: FondoVehiculo): Array<{ texto: string; valor: num
     { texto: "queda (utilidad del carro)", valor: f.utilidad, signo: "" },
     { texto: "mes anterior (saldo del fondo)", valor: f.saldoAnterior, signo: "+" },
     { texto: "liquidado al dueno por los viajes", valor: f.liquidado, signo: "-" },
+    // Deudas de los socios (Gastos > Deudas de socios): solo si las hay en el mes.
+    ...(f.aplazado ? [{ texto: "gastos aplazados (deuda del socio con la empresa)", valor: f.aplazado, signo: "+" as const }] : []),
+    ...(f.descontado ? [{ texto: "descontado de deudas de socios", valor: f.descontado, signo: "-" as const }] : []),
     { texto: "antes de repartir", valor: f.antesDeRepartir, signo: "=", total: true },
     { texto: `   base que se deja en el carro: ${Math.round(f.base).toLocaleString("es-CO")} -> disponible`, valor: f.disponible, signo: "" },
     { texto: "repartimos", valor: f.repartimos, signo: "-" },

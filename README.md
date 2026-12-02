@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_984 funciones, componentes, métodos y rutas en 148 archivos._
+_996 funciones, componentes, métodos y rutas en 149 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (302)
+- [`src/api/cliente.ts`](#srcapiclientets) (309)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -253,7 +253,7 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 - [`src/paginas/cuadro/facturacion.ts`](#srcpaginascuadrofacturacionts) (20)
 - [`src/paginas/cuadro/relacionBomba.ts`](#srcpaginascuadrorelacionbombats) (8)
 - [`src/paginas/cuadro/tanqueos.ts`](#srcpaginascuadrotanqueosts) (10)
-- [`src/paginas/cuentasPagar/CuentasPagar.tsx`](#srcpaginascuentaspagarcuentaspagartsx) (6)
+- [`src/paginas/cuentasPagar/CuentasPagar.tsx`](#srcpaginascuentaspagarcuentaspagartsx) (7)
 - [`src/paginas/cuentasPagar/FormularioConcepto.tsx`](#srcpaginascuentaspagarformularioconceptotsx) (1)
 - [`src/paginas/cuentasPagar/FormularioFactura.tsx`](#srcpaginascuentaspagarformulariofacturatsx) (2)
 - [`src/paginas/cuentasPagar/FormularioPago.tsx`](#srcpaginascuentaspagarformulariopagotsx) (1)
@@ -262,6 +262,7 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 - [`src/paginas/estadosViaje.ts`](#srcpaginasestadosviajets) (1)
 - [`src/paginas/gastos/Creditos.tsx`](#srcpaginasgastoscreditostsx) (5)
 - [`src/paginas/gastos/Descontar.tsx`](#srcpaginasgastosdescontartsx) (5)
+- [`src/paginas/gastos/DeudasSocios.tsx`](#srcpaginasgastosdeudassociostsx) (4)
 - [`src/paginas/gastos/FormularioGasto.tsx`](#srcpaginasgastosformulariogastotsx) (1)
 - [`src/paginas/gastos/Gastos.tsx`](#srcpaginasgastosgastostsx) (6)
 - [`src/paginas/gastos/Recurrentes.tsx`](#srcpaginasgastosrecurrentestsx) (2)
@@ -1038,6 +1039,27 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 
   - **`apiGastos.quitarAbono(id)`** · _método_
     Quita un abono y su ingreso del libro.
+
+  - **`apiGastos.deudasSocios()`** · _método_
+    Deudas de los socios con la empresa (las que pagan sus vehiculos).
+
+  - **`apiGastos.sociosDeudas(fecha)`** · _método_
+    Socios con sus vehiculos y su participacion en una fecha.
+
+  - **`apiGastos.previaDeuda(d)`** · _método_
+    Como quedaria la deuda repartida entre los vehiculos (no guarda).
+
+  - **`apiGastos.crearDeudaSocio(d)`** · _método_
+    Crea una deuda de un socio.
+
+  - **`apiGastos.anularDeudaSocio(id)`** · _método_
+    Anula una deuda sin abonos.
+
+  - **`apiGastos.abonarDeudaSocio(id, d)`** · _método_
+    Abona a una deuda: descontado en el reparto de un mes (sale de los fondos) o pagado directo.
+
+  - **`apiGastos.quitarAbonoDeudaSocio(id)`** · _método_
+    Quita un abono (uno de un reparto, solo si ese mes no esta aprobado).
 
   - **`apiGastos.duplicados(d)`** · _método_
     Gastos ya guardados que pueden ser el mismo (misma factura, o mismo valor y fecha con descripcion parecida).
@@ -3322,6 +3344,11 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 >   31-60, 61-90 y mas de 90 dias de vencida).
 > - Pagos: los comprobantes de egreso y a que facturas abonaron.
 > - Proveedores y conceptos de retencion (las tarifas y bases minimas).
+> - Facturas credito: el reporte de la contadora por mes o quincena (antes
+>   estaba en Gastos).
+> - Pasar un gasto a mano del libro (con proveedor) a una factura: se abre
+>   el formulario lleno con ?reemplazar=<id del gasto>; al guardarla el gasto
+>   a mano se anula (la factura crea el suyo).
 > - Transportes M&C ve todo y registra, cambia y paga solo lo de su empresa;
 >   los conceptos no los cambia.
 
@@ -3342,6 +3369,9 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 
 - **`TablaConceptos({...})`** · _componente React_
   Conceptos de retencion: tarifas y bases minimas.
+
+- **`ReporteCredito({...})`** · _componente React_
+  Facturas credito para la contadora (mes o quincena): las del libro de gastos marcadas como credito.
 
 ### `src/paginas/cuentasPagar/FormularioConcepto.tsx`
 
@@ -3367,6 +3397,8 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 >   empresa) y lo que se le paga al proveedor (el total menos retenciones).
 > - El gasto: categoria, descripcion, si se causa de una vez o diferido, y a
 >   quien se reparte (como en Gastos).
+> - Con `reemplaza` (un gasto a mano del libro con proveedor): arranca lleno
+>   con sus datos y al guardar ese gasto se anula (la factura crea el suyo).
 > - Tipo de factura: a credito (queda por pagar) o de contado (queda pagada
 >   sola en el mismo paso, en la fecha de la factura salvo que se diga otra,
 >   con su forma y referencia).
@@ -3489,6 +3521,34 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 - **`DetalleDeuda({...})`** · _componente React_
   Las cuotas que no pago, sus abonos y el formulario para abonar.
 
+### `src/paginas/gastos/DeudasSocios.tsx`
+
+> Deudas de socios: lo que cada socio le debe a la empresa (una cuenta por
+> cobrar), que pagan sus vehiculos.
+>
+> - Una deuda es del socio; al crearla se eligen sus vehiculos y se divide
+>   entre ellos por su participacion en cada uno o en partes iguales. Es una
+>   sola deuda: se ve a nombre del socio y en cada vehiculo con su parte.
+> - Gasto aplazado: el socio pidio no asumir un gasto ese mes; la empresa lo
+>   cubre y en el reparto de ese mes vuelve al fondo de sus vehiculos. La
+>   rentabilidad no cambia (el gasto si ocurrio).
+> - Prestamo o anticipo, y saldo anterior (lo que ya debia).
+> - Abonar: descontarlo en el reparto de un mes (sale del fondo de los
+>   vehiculos de la deuda) o un pago directo del socio. El reparto no lo
+>   descuenta solo: avisa de las deudas y aqui se decide cuanto.
+
+- **`mesSiguiente(m)`** · _función_
+  El mes siguiente a "AAAA-MM".
+
+- **`DeudasSocios()`** · _componente React_
+  Vista Deudas de socios del libro de gastos.
+
+- **`DetalleDeuda({...})`** · _componente React_
+  Detalle de una deuda: la parte de cada vehiculo, los abonos y el formulario para abonar.
+
+- **`FormularioDeuda({...})`** · _componente React_
+  Formulario de una deuda nueva: socio, tipo, sus vehiculos y como se divide.
+
 ### `src/paginas/gastos/FormularioGasto.tsx`
 
 > Formulario de un gasto. Arriba se elige como es el gasto y los campos
@@ -3502,8 +3562,11 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 > - Diferido (se paga una vez y se causa en cuotas, como un seguro anual):
 >   fecha de pago, desde cuando se causa y en cuantas cuotas (mensuales o
 >   quincenales).
-> Siempre: proveedor, numero y tipo de factura (credito o debito, para el
-> reporte de la contadora) y el link del soporte. Antes de guardar se buscan
+> Las facturas de proveedor van en Cuentas por pagar (retenciones, vencimiento
+> y abonos): aqui ya no se escribe proveedor ni factura (solo se ven en los
+> gastos viejos que los tienen). Un recurrente se puede atar a un proveedor de
+> Cuentas por pagar: cada periodo crea alla su factura. Siempre: el link del
+> soporte. Antes de guardar se buscan
 > gastos repetidos (la factura que llega por correo y en fisico): si hay uno
 > parecido se pregunta si es el mismo, y si lo es no se guarda otra vez.
 
@@ -3521,7 +3584,10 @@ _984 funciones, componentes, métodos y rutas en 148 archivos._
 > - Por vehiculo: lo que le toco a cada vehiculo y socio en un mes.
 > - Recurrentes: los gastos que se repiten cada mes o quincena, con el
 >   historial de su valor (ver Recurrentes.tsx).
-> - Facturas credito: el reporte de la contadora por mes o quincena.
+> - Deudas de socios: lo que cada socio le debe a la empresa, que pagan sus
+>   vehiculos; se descuenta en los repartos (ver DeudasSocios.tsx).
+> - Las facturas de proveedor (y su reporte de facturas credito) van en
+>   Cuentas por pagar; un gasto a mano con proveedor se puede pasar alla.
 > - Creditos: tabla de amortizacion y pago de cuotas (ver Creditos.tsx).
 > - Descontar: sacar de cuotas pagadas al vehiculo o socio que no pago; su
 >   parte la cubren los demas carros y queda como deuda con la empresa, con
