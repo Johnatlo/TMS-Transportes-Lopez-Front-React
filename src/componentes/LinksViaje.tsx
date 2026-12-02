@@ -3,7 +3,9 @@
  * dedicado que se llena a diario; se escriben en el viaje del Cuadro pagos).
  * Van en todas las listas de viajes. Sin link, el boton se ve apagado y dice
  * que aun no se ha subido. El sistema no guarda los archivos: solo el link.
+ * Con `cuadroViajeId`, ademas un boton que abre el viaje en el Cuadro pagos.
  */
+import { Link } from "react-router-dom";
 
 /** Links de un viaje: uno o varios (un viaje del RNDC con varias remesas puede tener varios, separados por espacio). */
 type Links = string | null | undefined;
@@ -43,12 +45,26 @@ function Boton({ links, nombre }: { links: Links; nombre: string }) {
   );
 }
 
-/** Botones "Remision" y "Factura" de un viaje. */
-export default function LinksViaje({ remisionUrl, facturaUrl }: { remisionUrl: Links; facturaUrl: Links }) {
+/** Botones "Remision" y "Factura" de un viaje (y "Cuadro pagos" si se da su id). */
+export default function LinksViaje({
+  remisionUrl,
+  facturaUrl,
+  cuadroViajeId,
+}: {
+  remisionUrl: Links;
+  facturaUrl: Links;
+  /** El viaje en el Cuadro pagos: agrega el boton que lo abre alla. */
+  cuadroViajeId?: number | null;
+}) {
   return (
     <span className="links-viaje">
       <Boton links={remisionUrl} nombre="Remision" />
       <Boton links={facturaUrl} nombre="Factura" />
+      {cuadroViajeId ? (
+        <Link className="link-viaje" to={`/cuadro?viaje=${cuadroViajeId}`} title="Abrir este viaje en el Cuadro pagos" onClick={(e) => e.stopPropagation()}>
+          Cuadro pagos
+        </Link>
+      ) : null}
     </span>
   );
 }

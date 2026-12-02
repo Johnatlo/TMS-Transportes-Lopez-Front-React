@@ -134,7 +134,7 @@ export default function CuentasViaje({ mes, empresa }: { mes: string; empresa: F
         <>
           <span className="principal">{v.cliente}</span>
           <span className="dato-sec">{[v.remision && `Rem. ${v.remision}`, v.manifiesto && `Manif. ${v.manifiesto}`].filter(Boolean).join(" · ") || "-"}</span>
-          <LinksViaje remisionUrl={v.remisionUrl} facturaUrl={v.facturaUrl} />
+          <LinksViaje remisionUrl={v.remisionUrl} facturaUrl={v.facturaUrl} cuadroViajeId={v.cuadroViajeId} />
         </>
       ),
     },
@@ -389,7 +389,8 @@ function FormularioCuenta({
       {error && <div className="alert danger">{error}</div>}
       <div className="dato-sec" style={{ marginBottom: "0.6rem" }}>
         {viaje.cliente} · {[viaje.remision && `remision ${viaje.remision}`, viaje.manifiesto && `manifiesto ${viaje.manifiesto}`].filter(Boolean).join(" · ")} ·{" "}
-        {viaje.conductor ?? viaje.motivoSinConductor ?? "sin conductor"} <LinksViaje remisionUrl={viaje.remisionUrl} facturaUrl={viaje.facturaUrl} />
+        {viaje.conductor ?? viaje.motivoSinConductor ?? "sin conductor"}{" "}
+        <LinksViaje remisionUrl={viaje.remisionUrl} facturaUrl={viaje.facturaUrl} cuadroViajeId={viaje.cuadroViajeId} />
       </div>
       <div className="cuenta-viaje">
         <div>

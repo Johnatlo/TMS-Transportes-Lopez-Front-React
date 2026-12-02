@@ -1792,6 +1792,7 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
 > dedicado que se llena a diario; se escriben en el viaje del Cuadro pagos).
 > Van en todas las listas de viajes. Sin link, el boton se ve apagado y dice
 > que aun no se ha subido. El sistema no guarda los archivos: solo el link.
+> Con `cuadroViajeId`, ademas un boton que abre el viaje en el Cuadro pagos.
 
 - **`lista(l)`** · _función_
   Separa los links (vienen uno o varios separados por espacio).
@@ -1800,7 +1801,7 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
   Un boton por link (o uno apagado si no hay).
 
 - **`LinksViaje({...})`** · _componente React_
-  Botones "Remision" y "Factura" de un viaje.
+  Botones "Remision" y "Factura" de un viaje (y "Cuadro pagos" si se da su id).
 
 ### `src/componentes/ListaMotivos.tsx`
 
