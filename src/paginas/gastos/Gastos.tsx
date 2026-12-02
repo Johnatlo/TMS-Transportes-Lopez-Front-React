@@ -532,9 +532,13 @@ function VentanaCierres({ opciones, alCerrar, alCambiar }: { opciones: OpcionesG
           ))}
         </tbody>
       </table>
+      <p className="dato-sec" style={{ margin: "0.8rem 0 0.3rem" }}>
+        Desde esta fecha: se registran gastos (y cuentas de viaje de los conductores, tambien de los viajes cargados del Excel de pagos), y en Reparto a socios
+        arrancan los fondos de los vehiculos con su saldo inicial (Fondos y reparto &gt; Base y saldo inicial) y la cuenta de cada socio con el suyo.
+      </p>
       <div className="detalle-tanqueo-pie">
         <label>
-          <span className="dato-sec">Se registran gastos desde</span>
+          <span className="dato-sec">Se registran gastos desde (y arrancan los fondos, el reparto y las cuentas de los conductores)</span>
           <input type="date" value={corte} onChange={(e) => setCorte(e.target.value)} />
         </label>
         <button

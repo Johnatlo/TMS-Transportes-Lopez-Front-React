@@ -311,6 +311,7 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
       {configurar && (
         <VentanaFondos
           gmfPorMil={u.gmfPorMil}
+          inicio={u.inicio}
           alCerrar={() => setConfigurar(false)}
           alGuardar={() => {
             setConfigurar(false);
@@ -323,7 +324,7 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
 }
 
 /** Base y saldo inicial del fondo de cada vehiculo, y el 4 x 1000 (rol total). */
-function VentanaFondos({ gmfPorMil, alCerrar, alGuardar }: { gmfPorMil: number; alCerrar: () => void; alGuardar: () => void }) {
+function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: number; inicio: string; alCerrar: () => void; alGuardar: () => void }) {
   const [fondos, setFondos] = useState<ConfigFondo[] | null>(null);
   const [gmf, setGmf] = useState(String(gmfPorMil));
   const [error, setError] = useState<string | null>(null);
@@ -369,8 +370,9 @@ function VentanaFondos({ gmfPorMil, alCerrar, alGuardar }: { gmfPorMil: number; 
     >
       {error && <div className="alert danger">{error}</div>}
       <div className="section-desc" style={{ marginBottom: "0.6rem" }}>
-        Base: lo que se deja en cada carro y no se reparte (por si se accidenta o necesita un arreglo mayor). Saldo inicial: con lo que arranca el fondo en el
-        mes de inicio (el "mes anterior" de la hoja de cada carro); despues de aprobar un mes ya no se cambia.
+        Base: lo que se deja en cada carro y no se reparte (por si se accidenta o necesita un arreglo mayor). Saldo inicial: lo que tenia el fondo al empezar{" "}
+        {nombreMes(inicio)} (lo que quedo de los meses pasados; el "mes anterior" de la hoja de cada carro). El mes de inicio es el de la fecha desde la que se
+        registran gastos (Gastos &gt; Cierre de meses). Despues de aprobar un mes ya no se cambia.
       </div>
       {!fondos ? (
         <div className="dato-sec">Cargando...</div>
@@ -380,7 +382,7 @@ function VentanaFondos({ gmfPorMil, alCerrar, alGuardar }: { gmfPorMil: number; 
             <tr>
               <th>Vehiculo</th>
               <th className="num">Base</th>
-              <th className="num">Saldo inicial</th>
+              <th className="num">Saldo al empezar {nombreMes(inicio)}</th>
             </tr>
           </thead>
           <tbody>

@@ -8,6 +8,7 @@
  * el raton usa la barra de desplazamiento sin perder lo que estaba eligiendo.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /** Un filtro: la columna y los valores que se pueden elegir. */
 export interface FiltroColumna {
@@ -53,7 +54,8 @@ export default function FiltrosTabla({
 
   const activos = Object.values(borrador).reduce((s, v) => s + (v?.length ? 1 : 0), 0);
 
-  return (
+  // Directo en la pagina (no dentro de la tabla): ocupa la pantalla y no el tamano de la tabla.
+  return createPortal(
     <div className={`filtros-capa ${cerrando ? "saliendo" : ""}`}>
       <aside className="filtros-panel" role="dialog" aria-label="Filtros">
         <header className="filtros-cabecera">
@@ -89,7 +91,8 @@ export default function FiltrosTabla({
           </button>
         </footer>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -163,7 +166,11 @@ function SeleccionMultiple({
               <span>{o}</span>
             </label>
           ))}
-          {visibles.length === 0 && <div className="dato-sec" style={{ padding: "0.4rem 0.6rem" }}>Sin coincidencias.</div>}
+          {visibles.length === 0 && (
+            <div className="dato-sec" style={{ padding: "0.4rem 0.6rem" }}>
+              Sin coincidencias.
+            </div>
+          )}
         </div>
       )}
     </div>

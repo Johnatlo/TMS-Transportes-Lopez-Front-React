@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from "react";
 import { Fragment, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Ventana modal. Equivale a modal.component de Angular y reutiliza sus mismas
@@ -51,7 +52,9 @@ export default function Modal({
     return () => window.removeEventListener("keydown", alPresionar);
   }, [alCerrar]);
 
-  return (
+  // Se dibuja directo en la pagina (no dentro de la tabla o el panel que la abre): asi
+  // ocupa la pantalla aunque quien la abre tenga animacion o desplazamiento propio.
+  return createPortal(
     <div className="modal-overlay">
       <div className={`modal-card ${ancho === "normal" ? "" : ancho} ${maximizada ? "maximizada" : ""}`}>
         <div className="modal-header">
@@ -75,15 +78,7 @@ export default function Modal({
           <div className="stepper-header">
             {pasos.map((p, i) => (
               <Fragment key={p}>
-                <div
-                  className={
-                    i === pasoActual
-                      ? "stepper-step active"
-                      : i < pasoActual
-                        ? "stepper-step done"
-                        : "stepper-step"
-                  }
-                >
+                <div className={i === pasoActual ? "stepper-step active" : i < pasoActual ? "stepper-step done" : "stepper-step"}>
                   <span className="dot">{i < pasoActual ? "✓" : i + 1}</span>
                   <span>{p}</span>
                 </div>
@@ -97,6 +92,7 @@ export default function Modal({
 
         {pie && <div className="modal-footer">{pie}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
