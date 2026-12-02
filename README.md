@@ -1792,7 +1792,9 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
 > dedicado que se llena a diario; se escriben en el viaje del Cuadro pagos).
 > Van en todas las listas de viajes. Sin link, el boton se ve apagado y dice
 > que aun no se ha subido. El sistema no guarda los archivos: solo el link.
-> Con `cuadroViajeId`, ademas un boton que abre el viaje en el Cuadro pagos.
+> Con `cuadroViajeId`, ademas un boton "Cuadro pagos" que abre la ventana del
+> viaje (la misma del Cuadro pagos) encima de la pantalla actual: se revisa o
+> corrige y al cerrarla se sigue donde se estaba.
 
 - **`lista(l)`** · _función_
   Separa los links (vienen uno o varios separados por espacio).

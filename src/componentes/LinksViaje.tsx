@@ -3,9 +3,14 @@
  * dedicado que se llena a diario; se escriben en el viaje del Cuadro pagos).
  * Van en todas las listas de viajes. Sin link, el boton se ve apagado y dice
  * que aun no se ha subido. El sistema no guarda los archivos: solo el link.
- * Con `cuadroViajeId`, ademas un boton que abre el viaje en el Cuadro pagos.
+ * Con `cuadroViajeId`, ademas un boton "Cuadro pagos" que abre la ventana del
+ * viaje (la misma del Cuadro pagos) encima de la pantalla actual: se revisa o
+ * corrige y al cerrarla se sigue donde se estaba.
  */
-import { Link } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
+
+// La ventana del viaje se carga solo cuando se abre (es grande).
+const DetalleCuadro = lazy(() => import("../paginas/cuadro/DetalleCuadro"));
 
 /** Links de un viaje: uno o varios (un viaje del RNDC con varias remesas puede tener varios, separados por espacio). */
 type Links = string | null | undefined;
@@ -50,20 +55,48 @@ export default function LinksViaje({
   remisionUrl,
   facturaUrl,
   cuadroViajeId,
+  alCambiar,
 }: {
   remisionUrl: Links;
   facturaUrl: Links;
-  /** El viaje en el Cuadro pagos: agrega el boton que lo abre alla. */
+  /** El viaje en el Cuadro pagos: agrega el boton que abre su ventana. */
   cuadroViajeId?: number | null;
+  /** Se llama al cerrar la ventana del viaje si se cambio algo (para recargar la pantalla de atras). */
+  alCambiar?: () => void;
 }) {
+  const [abierto, setAbierto] = useState(false);
+  const [cambiado, setCambiado] = useState(false);
   return (
     <span className="links-viaje">
       <Boton links={remisionUrl} nombre="Remision" />
       <Boton links={facturaUrl} nombre="Factura" />
       {cuadroViajeId ? (
-        <Link className="link-viaje" to={`/cuadro?viaje=${cuadroViajeId}`} title="Abrir este viaje en el Cuadro pagos" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="link-viaje"
+          title="Ver este viaje del Cuadro pagos sin salir de aqui"
+          onClick={(e) => {
+            e.stopPropagation();
+            setAbierto(true);
+          }}
+        >
           Cuadro pagos
-        </Link>
+        </button>
+      ) : null}
+      {abierto && cuadroViajeId ? (
+        <Suspense fallback={null}>
+          <span onClick={(e) => e.stopPropagation()}>
+            <DetalleCuadro
+              id={cuadroViajeId}
+              alCambiar={() => setCambiado(true)}
+              alCerrar={() => {
+                setAbierto(false);
+                if (cambiado) alCambiar?.();
+                setCambiado(false);
+              }}
+            />
+          </span>
+        </Suspense>
       ) : null}
     </span>
   );

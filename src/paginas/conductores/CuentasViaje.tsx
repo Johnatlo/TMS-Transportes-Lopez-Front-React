@@ -134,7 +134,7 @@ export default function CuentasViaje({ mes, empresa }: { mes: string; empresa: F
         <>
           <span className="principal">{v.cliente}</span>
           <span className="dato-sec">{[v.remision && `Rem. ${v.remision}`, v.manifiesto && `Manif. ${v.manifiesto}`].filter(Boolean).join(" · ") || "-"}</span>
-          <LinksViaje remisionUrl={v.remisionUrl} facturaUrl={v.facturaUrl} cuadroViajeId={v.cuadroViajeId} />
+          <LinksViaje remisionUrl={v.remisionUrl} facturaUrl={v.facturaUrl} cuadroViajeId={v.cuadroViajeId} alCambiar={carga.recargar} />
         </>
       ),
     },

@@ -3,7 +3,7 @@
  * puede maximizar o cambiar de tamano, y puede mostrar pasos de un asistente.
  */
 import type { ReactNode } from "react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -42,11 +42,15 @@ export default function Modal({
 }) {
   const [maximizada, setMaximizada] = useState(false);
 
+  const capa = useRef<HTMLDivElement>(null);
   // Escape cierra la ventana: en el despacho nocturno se agradece no tener que
-  // buscar el boton con el mouse.
+  // buscar el boton con el mouse. Con varias abiertas (una encima de otra),
+  // solo la de arriba: la de abajo no pierde lo que se estaba escribiendo.
   useEffect(() => {
     const alPresionar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") alCerrar();
+      if (e.key !== "Escape") return;
+      const abiertas = document.querySelectorAll(".modal-overlay");
+      if (abiertas[abiertas.length - 1] === capa.current) alCerrar();
     };
     window.addEventListener("keydown", alPresionar);
     return () => window.removeEventListener("keydown", alPresionar);
@@ -55,7 +59,7 @@ export default function Modal({
   // Se dibuja directo en la pagina (no dentro de la tabla o el panel que la abre): asi
   // ocupa la pantalla aunque quien la abre tenga animacion o desplazamiento propio.
   return createPortal(
-    <div className="modal-overlay">
+    <div className="modal-overlay" ref={capa}>
       <div className={`modal-card ${ancho === "normal" ? "" : ancho} ${maximizada ? "maximizada" : ""}`}>
         <div className="modal-header">
           <h2>{titulo}</h2>

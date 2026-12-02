@@ -402,7 +402,17 @@ function DetalleLiquidacion({
               { titulo: "Recibio", num: true, celda: (v) => moneda(v.recibido) },
               { titulo: "Gastos", num: true, celda: (v) => (v.cuenta ? moneda(v.cuenta.total) : "-") },
               { titulo: "Saldo", num: true, celda: (v) => (v.cuenta ? <Saldo valor={v.cuenta.saldo} /> : <Pastilla tono="aviso">Sin cuenta</Pastilla>) },
-              { titulo: "Soportes", celda: (v) => <LinksViaje remisionUrl={v.remisionUrl} facturaUrl={v.facturaUrl} cuadroViajeId={v.cuadroViajeId} /> },
+              {
+                titulo: "Soportes",
+                celda: (v) => (
+                  <LinksViaje
+                    remisionUrl={v.remisionUrl}
+                    facturaUrl={v.facturaUrl}
+                    cuadroViajeId={v.cuadroViajeId}
+                    alCambiar={() => void accion(async () => {})}
+                  />
+                ),
+              },
               {
                 titulo: "Mes",
                 celda: (v) =>
