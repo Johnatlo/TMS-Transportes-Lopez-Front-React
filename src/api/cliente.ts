@@ -1906,7 +1906,7 @@ export const apiSeguimiento = {
   anticiposCliente: (facturaNumero: string, empresa: string) =>
     get<RegistroAnticipoCliente[]>(`/seguimiento/cartera/anticipos?facturaNumero=${encodeURIComponent(facturaNumero)}&empresa=${encodeURIComponent(empresa)}`),
   /** Registra un anticipo del cliente: valor y fecha en que transfirio. */
-  agregarAnticipoCliente: (facturaNumero: string, empresa: string, valor: number, fecha: string) =>
+  agregarAnticipoCliente: (facturaNumero: string, empresa: string, valor: number, fecha: string | null) =>
     post<RegistroAnticipoCliente[]>("/seguimiento/cartera/anticipos", { facturaNumero, empresa, valor, fecha }),
   /** Borra un anticipo del cliente (si se digito mal). */
   borrarAnticipoCliente: (id: number) => del<{ ok: true }>(`/seguimiento/cartera/anticipos/${id}`),

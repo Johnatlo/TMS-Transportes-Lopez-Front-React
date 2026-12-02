@@ -1,7 +1,7 @@
 /**
  * Anticipos que dan las empresas (clientes) en sus viajes: los del Zorro
- * (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje), Aburra Limpio y los
- * viajes sin manifiesto (salvo urbanos). Aqui se registra cuanto dio cada
+ * (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje; 2.200.000 por
+ * defecto), Aburra Limpio, Villapapel y los viajes sin manifiesto (salvo urbanos). Aqui se registra cuanto dio cada
  * empresa y cuando lo pago, y se ve lo que debe cada una.
  *
  * Solo el Zorro abona el anticipo a la bomba: esos se ven en Anticipos
@@ -31,11 +31,13 @@ const ESTADO: Record<EstadoAnticipoEmpresa, { etiqueta: string; tono: TonoPastil
 const motivo = (f: FilaCuadro) =>
   /ABURRA\s+LIMPIO/i.test(f.empresa)
     ? "Aburra Limpio"
-    : /ECOAMBIENTAL|RECICLAJES?\s+BOGOTA|BODEGAS?\s+DE\s+RECICLAJE/i.test(f.empresa)
-      ? "Viaje del Zorro"
-      : !f.viajeId
-        ? "Sin manifiesto"
-        : "Registrado a mano";
+    : /VILLA\s*PAPEL/i.test(f.empresa)
+      ? "Villapapel"
+      : /ECOAMBIENTAL|RECICLAJES?\s+BOGOTA|BODEGAS?\s+DE\s+RECICLAJE/i.test(f.empresa)
+        ? "Viaje del Zorro"
+        : !f.viajeId
+          ? "Sin manifiesto"
+          : "Registrado a mano";
 
 const PESTANAS: PestanaTabla<FilaCuadro>[] = [
   { id: "faltan", etiqueta: "Falta registrar", incluye: (f) => f.estadoAnticipoEmpresa === "FALTA_REGISTRAR" },
@@ -183,9 +185,9 @@ export default function AnticiposEmpresas({
       </div>
       <div className="dato-sec" style={{ marginBottom: "0.5rem" }}>
         {destino === "BOMBA"
-          ? "Anticipo que el Zorro (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje) abona directamente a la bomba en sus viajes. Cada viaje avisa hasta que tiene el valor y la fecha en que lo abono."
+          ? 'Anticipo que el Zorro (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje) abona directamente a la bomba en sus viajes: 2.200.000 por defecto al entrar el viaje al cuadro (se cambia en el viaje, o "no aplica"). Cada viaje avisa hasta que tiene el valor y la fecha en que lo abono.'
           : destino === "NOSOTROS"
-            ? "Anticipo que nos pagan a nosotros Aburra Limpio y los viajes sin manifiesto (salvo urbanos). No toca la bomba. Cada viaje avisa hasta que tiene el valor y la fecha en que nos lo pagaron. Los del Zorro se abonan a la bomba: se llevan en Anticipos."
+            ? "Anticipo que nos pagan a nosotros Aburra Limpio, Villapapel y los viajes sin manifiesto (salvo urbanos). No toca la bomba. Cada viaje avisa hasta que tiene el valor y la fecha en que nos lo pagaron. Los del Zorro se abonan a la bomba: se llevan en Anticipos."
             : "Anticipo que da el cliente en sus viajes: el del Zorro se abona a la bomba; el de Aburra Limpio y los viajes sin manifiesto nos lo pagan a nosotros. Cada viaje avisa hasta que tiene el valor y la fecha de pago."}
       </div>
       <div className="tabla-pestanas selector-vista">

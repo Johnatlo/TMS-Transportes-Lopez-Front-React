@@ -436,129 +436,136 @@ function DetalleTanqueo({
 
   return (
     <div className="detalle-tanqueo" onClick={(e) => e.stopPropagation()}>
-      <table className="tabla tabla-compacta">
-        <thead>
-          <tr>
-            <th>Tramo</th>
-            <th>Viaje</th>
-            <th className="num">Efectivo</th>
-            <th className="num">Combustible</th>
-            <th>Vales de la bomba</th>
-            <th>Galones</th>
-            <th>Precio galon</th>
-            <th>Descuento ($)</th>
-            <th className="num">Registrado antes</th>
-            <th className="num">Diferencia</th>
-            <th>Pago a la bomba</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {g.tramos.map((t) => {
-            const d = diferenciaTramo(t);
-            const falta = faltaCruzar(t);
-            const conDiferencia = Math.abs(d) >= DIFERENCIA_MINIMA;
-            return (
-              <Fragment key={t.id}>
-                <tr>
-                  <td>
-                    <select
-                      className={`selector-tramo ${t.tramo === "VUELTA" ? "es-vuelta" : "es-ida"}`}
-                      value={t.tramo}
-                      onChange={(e) => guardar(() => apiCuadro.actualizarTramo(t.id, { tramo: e.target.value }))}
-                      aria-label="Ida o vuelta"
-                    >
-                      <option value="IDA">Ida</option>
-                      <option value="VUELTA">Vuelta</option>
-                    </select>
-                    <button className="btn-link texto-vencido" style={{ display: "block", marginTop: "0.2rem" }} onClick={() => borrar(t)}>
-                      Borrar
-                    </button>
-                  </td>
-                  <td>
-                    <Viaje t={t} />
-                    {t.cuadroViajeId && (
-                      <Link className="btn-link" style={{ display: "block" }} to={`/cuadro?viaje=${t.cuadroViajeId}&anticipos=1`}>
-                        Ir al viaje en Cuadro pagos
-                      </Link>
-                    )}
-                  </td>
-                  <td className="num">{campoValor(t, "efectivo")}</td>
-                  <td className="num">{campoValor(t, "combustible")}</td>
-                  <td>
-                    {/* Un vale para el combustible y otro para el efectivo (la bomba da los dos). */}
-                    {/* Los vales armados a mano no traen numero: salen como "cruzado a mano". */}
-                    {t.cruzadoCombustible || t.cruzadoEfectivo || falta.combustible || falta.efectivo ? (
-                      <span className="partes-valor izq">
-                        {(t.cruzadoCombustible || falta.combustible) && (
-                          <>
-                            <span>Combustible</span>
-                            {t.cruzadoCombustible ? <span>{t.vale ? `Vale ${t.vale}` : "Cruzado a mano"}</span> : <span className="texto-aviso">Sin vale</span>}
-                          </>
-                        )}
-                        {(t.cruzadoEfectivo || falta.efectivo) && (
-                          <>
-                            <span>Efectivo</span>
-                            {t.cruzadoEfectivo ? (
-                              <span>{t.valeEfectivo ? `Vale ${t.valeEfectivo}` : "Cruzado a mano"}</span>
-                            ) : (
-                              <span className="texto-aviso">Sin vale</span>
-                            )}
-                          </>
-                        )}
-                      </span>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
-                  <td>{campoCruce(t, "galones")}</td>
-                  <td>{campoCruce(t, "precioGalon", resumen?.precioGalonBomba)}</td>
-                  <td>{campoCruce(t, "descuento", t.galones !== null ? Math.round(t.galones * t.descuentoGalon) : undefined)}</td>
-                  <td className="num">
-                    {t.combustibleEntregado === null && t.efectivoEntregado === null && "-"}
-                    {t.combustibleEntregado !== null && <span>Comb. {moneda(t.combustibleEntregado)}</span>}
-                    {t.efectivoEntregado !== null && <span className="dato-sec">Efect. {moneda(t.efectivoEntregado)}</span>}
-                  </td>
-                  <td className="num">
-                    {t.combustibleEntregado === null && t.efectivoEntregado === null ? (
-                      "-"
-                    ) : (
-                      <span className={conDiferencia ? "texto-vencido" : "dato-sec"}>{moneda(d)}</span>
-                    )}
-                  </td>
-                  <td>
-                    {t.bombaId ? (
-                      <CampoFecha valor={t.fechaPago} alGuardar={(f) => guardar(() => apiCuadro.actualizarTramo(t.id, { fechaPago: f }))} />
-                    ) : (
-                      <span className="dato-sec">No es de la bomba</span>
-                    )}
-                  </td>
-                  <td className="num">
-                    {conDiferencia && (
-                      <button className="boton-suave" onClick={() => setCorrigiendo(corrigiendo === t.id ? null : t.id)}>
-                        {corrigiendo === t.id ? "Cerrar" : "Corregir"}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-                {corrigiendo === t.id && (
+      {/* Doce columnas: si no caben, la tabla se desplaza a lo ancho (sin partir los textos letra por letra). */}
+      <div className="tabla-tramos-caja">
+        <table className="tabla tabla-compacta tabla-tramos">
+          <thead>
+            <tr>
+              <th>Tramo</th>
+              <th>Viaje</th>
+              <th className="num">Efectivo</th>
+              <th className="num">Combustible</th>
+              <th>Vales de la bomba</th>
+              <th>Galones</th>
+              <th>Precio galon</th>
+              <th>Descuento ($)</th>
+              <th className="num">Registrado antes</th>
+              <th className="num">Diferencia</th>
+              <th>Pago a la bomba</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {g.tramos.map((t) => {
+              const d = diferenciaTramo(t);
+              const falta = faltaCruzar(t);
+              const conDiferencia = Math.abs(d) >= DIFERENCIA_MINIMA;
+              return (
+                <Fragment key={t.id}>
                   <tr>
-                    <td colSpan={12}>
-                      <CorregirTramo
-                        t={t}
-                        guardar={async (accion) => {
-                          await guardar(accion);
-                          setCorrigiendo(null);
-                        }}
-                      />
+                    <td>
+                      <select
+                        className={`selector-tramo ${t.tramo === "VUELTA" ? "es-vuelta" : "es-ida"}`}
+                        value={t.tramo}
+                        onChange={(e) => guardar(() => apiCuadro.actualizarTramo(t.id, { tramo: e.target.value }))}
+                        aria-label="Ida o vuelta"
+                      >
+                        <option value="IDA">Ida</option>
+                        <option value="VUELTA">Vuelta</option>
+                      </select>
+                      <button className="btn-link texto-vencido" style={{ display: "block", marginTop: "0.2rem" }} onClick={() => borrar(t)}>
+                        Borrar
+                      </button>
+                    </td>
+                    <td>
+                      <Viaje t={t} />
+                      {t.cuadroViajeId && (
+                        <Link className="btn-link" style={{ display: "block" }} to={`/cuadro?viaje=${t.cuadroViajeId}&anticipos=1`}>
+                          Ir al viaje en Cuadro pagos
+                        </Link>
+                      )}
+                    </td>
+                    <td className="num">{campoValor(t, "efectivo")}</td>
+                    <td className="num">{campoValor(t, "combustible")}</td>
+                    <td className="celda-vales">
+                      {/* Un vale para el combustible y otro para el efectivo (la bomba da los dos). */}
+                      {/* Los vales armados a mano no traen numero: salen como "cruzado a mano". */}
+                      {t.cruzadoCombustible || t.cruzadoEfectivo || falta.combustible || falta.efectivo ? (
+                        <span className="partes-valor izq">
+                          {(t.cruzadoCombustible || falta.combustible) && (
+                            <>
+                              <span>Combustible</span>
+                              {t.cruzadoCombustible ? (
+                                <span>{t.vale ? `Vale ${t.vale}` : "Cruzado a mano"}</span>
+                              ) : (
+                                <span className="texto-aviso">Sin vale</span>
+                              )}
+                            </>
+                          )}
+                          {(t.cruzadoEfectivo || falta.efectivo) && (
+                            <>
+                              <span>Efectivo</span>
+                              {t.cruzadoEfectivo ? (
+                                <span>{t.valeEfectivo ? `Vale ${t.valeEfectivo}` : "Cruzado a mano"}</span>
+                              ) : (
+                                <span className="texto-aviso">Sin vale</span>
+                              )}
+                            </>
+                          )}
+                        </span>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+                    <td>{campoCruce(t, "galones")}</td>
+                    <td>{campoCruce(t, "precioGalon", resumen?.precioGalonBomba)}</td>
+                    <td>{campoCruce(t, "descuento", t.galones !== null ? Math.round(t.galones * t.descuentoGalon) : undefined)}</td>
+                    <td className="num">
+                      {t.combustibleEntregado === null && t.efectivoEntregado === null && "-"}
+                      {t.combustibleEntregado !== null && <span>Comb. {moneda(t.combustibleEntregado)}</span>}
+                      {t.efectivoEntregado !== null && <span className="dato-sec">Efect. {moneda(t.efectivoEntregado)}</span>}
+                    </td>
+                    <td className="num">
+                      {t.combustibleEntregado === null && t.efectivoEntregado === null ? (
+                        "-"
+                      ) : (
+                        <span className={conDiferencia ? "texto-vencido" : "dato-sec"}>{moneda(d)}</span>
+                      )}
+                    </td>
+                    <td>
+                      {t.bombaId ? (
+                        <CampoFecha valor={t.fechaPago} alGuardar={(f) => guardar(() => apiCuadro.actualizarTramo(t.id, { fechaPago: f }))} />
+                      ) : (
+                        <span className="dato-sec">No es de la bomba</span>
+                      )}
+                    </td>
+                    <td className="num">
+                      {conDiferencia && (
+                        <button className="boton-suave" onClick={() => setCorrigiendo(corrigiendo === t.id ? null : t.id)}>
+                          {corrigiendo === t.id ? "Cerrar" : "Corregir"}
+                        </button>
+                      )}
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+                  {corrigiendo === t.id && (
+                    <tr>
+                      <td colSpan={12}>
+                        <CorregirTramo
+                          t={t}
+                          guardar={async (accion) => {
+                            await guardar(accion);
+                            setCorrigiendo(null);
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       <div className="detalle-tanqueo-pie">
         <div>

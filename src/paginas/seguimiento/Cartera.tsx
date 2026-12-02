@@ -431,6 +431,8 @@ function DetalleFactura({
   const anticipos = useDatos(() => apiSeguimiento.anticiposCliente(factura.facturaNumero, factura.empresa), [factura.facturaNumero, factura.empresa]);
   const [anticipo, setAnticipo] = useState("");
   const [fechaAnticipo, setFechaAnticipo] = useState(hoyColombia());
+  // Aun no lo pagan: queda por cobrar en los viajes de la factura (como deuda), igual que en Anticipos.
+  const [anticipoSinPagar, setAnticipoSinPagar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -468,9 +470,13 @@ function DetalleFactura({
     setError(null);
     setAviso(null);
     try {
-      await apiSeguimiento.agregarAnticipoCliente(factura.facturaNumero, factura.empresa, Number(anticipo) || 0, fechaAnticipo);
+      await apiSeguimiento.agregarAnticipoCliente(factura.facturaNumero, factura.empresa, Number(anticipo) || 0, anticipoSinPagar ? null : fechaAnticipo);
       setAnticipo("");
-      setAviso("Anticipo registrado. Si correspondia a anticipos de viajes de esta factura, ya quedaron pagados tambien en el Cuadro pagos y en Anticipos.");
+      setAviso(
+        anticipoSinPagar
+          ? "Anticipo anotado como por cobrar en los viajes de esta factura (Cuadro pagos y Anticipos). Cuando lo paguen, registralo aqui con su fecha."
+          : "Anticipo registrado. Los anticipos de los viajes de esta factura quedaron pagados tambien en el Cuadro pagos y en Anticipos.",
+      );
       anticipos.recargar();
       alCambiar();
     } catch (exc) {
@@ -613,7 +619,8 @@ function DetalleFactura({
           <div className="dato-sec" style={{ marginBottom: "0.4rem" }}>
             Lo que el cliente ya pago de esta factura (anticipos o abonos), cada uno con la fecha en que transfirio. Se restan: debe{" "}
             {moneda(totalFactura(factura))} de {moneda(factura.valorBruto)}. Los anticipos de la empresa pagados en los viajes (Cuadro pagos o Anticipos)
-            aparecen solos; lo que registres aqui paga primero los anticipos por cobrar de los viajes de esta factura.
+            aparecen solos; lo que registres aqui queda igual en esos viajes (paga primero los por cobrar y luego los que no tenian valor). Si aun no lo pagan,
+            marca &quot;Aun no lo pagan&quot;: queda por cobrar en los viajes, como deuda.
           </div>
           {(anticipos.datos ?? []).length > 0 && (
             <table className="tabla tabla-compacta" style={{ marginBottom: "0.5rem" }}>
@@ -658,10 +665,14 @@ function DetalleFactura({
             </div>
             <div>
               <label className="dato-sec">Fecha en que transfirio</label>
-              <input type="date" value={fechaAnticipo} onChange={(e) => setFechaAnticipo(e.target.value)} />
+              <input type="date" value={fechaAnticipo} disabled={anticipoSinPagar} onChange={(e) => setFechaAnticipo(e.target.value)} />
             </div>
-            <button className="btn-secondary" onClick={guardarAnticipo} disabled={enviando || !(Number(anticipo) > 0) || !fechaAnticipo}>
-              Registrar anticipo
+            <label className="check-linea" style={{ alignSelf: "end" }}>
+              <input type="checkbox" checked={anticipoSinPagar} onChange={(e) => setAnticipoSinPagar(e.target.checked)} />
+              Aun no lo pagan (queda por cobrar)
+            </label>
+            <button className="btn-secondary" onClick={guardarAnticipo} disabled={enviando || !(Number(anticipo) > 0) || (!anticipoSinPagar && !fechaAnticipo)}>
+              {anticipoSinPagar ? "Anotar como por cobrar" : "Registrar anticipo"}
             </button>
           </div>
         </section>

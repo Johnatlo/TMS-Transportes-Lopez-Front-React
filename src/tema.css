@@ -4639,3 +4639,16 @@ table.tabla .col-ver-fila {
 
 /* Detalle de cada fila en la revision de la carga del Excel de pagos. */
 .detalle-importacion { display: flex; flex-direction: column; gap: 0.1rem; white-space: normal; max-width: 28rem; }
+
+/* Tramos de un anticipo (Cuadro de anticipos): doce columnas; si no caben se desplazan a lo ancho
+   en vez de partir los titulos y los vales letra por letra. */
+.tabla-tramos-caja { overflow-x: auto; }
+/* Mas especifico que la regla de las tablas dentro de un detalle (que parte el texto en cualquier letra). */
+table.tabla tr.fila-detalle td table.tabla-tramos th,
+table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales span,
+table.tabla tr.fila-detalle td table.tabla-tramos td.num span {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10rem; }
+.detalle-tanqueo .tabla-tramos input { width: 7.5rem; min-width: 6.5rem; }

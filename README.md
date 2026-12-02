@@ -4239,8 +4239,8 @@ _996 funciones, componentes, métodos y rutas en 149 archivos._
 ### `src/paginas/seguimiento/AnticiposEmpresas.tsx`
 
 > Anticipos que dan las empresas (clientes) en sus viajes: los del Zorro
-> (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje), Aburra Limpio y los
-> viajes sin manifiesto (salvo urbanos). Aqui se registra cuanto dio cada
+> (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje; 2.200.000 por
+> defecto), Aburra Limpio, Villapapel y los viajes sin manifiesto (salvo urbanos). Aqui se registra cuanto dio cada
 > empresa y cuando lo pago, y se ve lo que debe cada una.
 >
 > Solo el Zorro abona el anticipo a la bomba: esos se ven en Anticipos
