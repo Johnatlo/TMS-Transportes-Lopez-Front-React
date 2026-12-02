@@ -36,7 +36,7 @@ export default function PeriodoReparto({ u, editable, alCambiar }: { u: Utilidad
     <div className="periodo-reparto">
       <span className="dato-sec">
         Periodo: <strong>{fechaCorta(u.desde)}</strong> al <strong>{fechaCorta(u.hasta)}</strong>
-        {u.cierreManual ? " (cierre cambiado)" : " (cierre del 26, como las cuentas de los conductores)"}
+        {u.cierreManual ? " (cierre cambiado)" : " (cierre del 26)"} · es el cierre general: el mismo de las cuentas de los conductores y la nomina
       </span>
       {editable && !u.aprobado && !cambiando && (
         <button
@@ -64,7 +64,7 @@ export default function PeriodoReparto({ u, editable, alCambiar }: { u: Utilidad
           <button type="button" className="btn-link" onClick={() => setCambiando(false)}>
             Cancelar
           </button>
-          <span className="dato-sec">El mes siguiente arranca al dia siguiente.</span>
+          <span className="dato-sec">El mes siguiente arranca al dia siguiente. Cambia tambien el periodo de las cuentas de los conductores.</span>
         </>
       )}
       {error && <span className="texto-vencido">{error}</span>}

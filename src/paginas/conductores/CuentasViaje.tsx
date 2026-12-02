@@ -144,6 +144,22 @@ export default function CuentasViaje({ mes, empresa }: { mes: string; empresa: F
       ),
     },
     {
+      id: "flete",
+      titulo: "Flete empresa",
+      alinear: "derecha",
+      valor: (v) => v.flete ?? 0,
+      celda: (v) =>
+        v.flete === null || v.flete === undefined ? (
+          <span className="dato-sec" title="El viaje aun no tiene flete en el Cuadro pagos">
+            Sin flete
+          </span>
+        ) : (
+          <span title={v.otrosClientes?.length ? "El flete de todo el viaje (todos sus clientes)" : "El flete que cobra la empresa (Cuadro pagos)"}>
+            {moneda(v.flete)}
+          </span>
+        ),
+    },
+    {
       id: "producido",
       titulo: "Producido conductor",
       alinear: "derecha",
