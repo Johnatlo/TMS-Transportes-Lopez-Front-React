@@ -24,7 +24,7 @@ import CuentasViaje from "./CuentasViaje";
 import FletesConductor from "./FletesConductor";
 import Liquidacion from "./Liquidacion";
 import Prestamos from "./Prestamos";
-import TextoPeriodo from "./TextoPeriodo";
+import { textoPeriodo } from "./calculos";
 
 type Vista = "cuentas" | "liquidacion" | "prestamos" | "fletes";
 
@@ -79,7 +79,7 @@ export default function LiquidacionConductores() {
             <span className="dato-sec">Mes de los viajes</span>
             <input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} />
             <span className="dato-sec" title="El cierre es el 26: cada mes va del 27 del mes anterior al 26">
-              {nombreMes(mes)} · <TextoPeriodo mes={mes} />
+              {nombreMes(mes)} · {textoPeriodo(mes)}
             </span>
           </label>
         )}

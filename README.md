@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1000 funciones, componentes, métodos y rutas en 151 archivos._
+_998 funciones, componentes, métodos y rutas en 150 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (311)
+- [`src/api/cliente.ts`](#srcapiclientets) (310)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -232,7 +232,6 @@ _1000 funciones, componentes, métodos y rutas en 151 archivos._
 - [`src/paginas/conductores/Liquidacion.tsx`](#srcpaginasconductoresliquidaciontsx) (8)
 - [`src/paginas/conductores/LiquidacionConductores.tsx`](#srcpaginasconductoresliquidacionconductorestsx) (1)
 - [`src/paginas/conductores/Prestamos.tsx`](#srcpaginasconductoresprestamostsx) (2)
-- [`src/paginas/conductores/TextoPeriodo.tsx`](#srcpaginasconductorestextoperiodotsx) (1)
 - [`src/paginas/conductores/calculos.ts`](#srcpaginasconductorescalculosts) (10)
 - [`src/paginas/control/ControlInterno.tsx`](#srcpaginascontrolcontrolinternotsx) (2)
 - [`src/paginas/cuadro/CampoValorAnticipo.tsx`](#srcpaginascuadrocampovaloranticipotsx) (1)
@@ -1206,9 +1205,6 @@ _1000 funciones, componentes, métodos y rutas en 151 archivos._
 
 - **`apiConductores`** · _módulo_
   Modulo Cuentas conductores.
-
-  - **`apiConductores.periodo(mes)`** · _método_
-    Fechas de un mes ("AAAA-MM") con el cierre general (el de conductores, nomina, rentabilidad y reparto).
 
   - **`apiConductores.fletes()`** · _método_
     Matriz de fletes conductor.
@@ -2681,15 +2677,6 @@ _1000 funciones, componentes, métodos y rutas en 151 archivos._
 
 - **`FormularioPrestamo({...})`** · _componente React_
   Registrar o cambiar un prestamo.
-
-### `src/paginas/conductores/TextoPeriodo.tsx`
-
-> "del 27/10 al 26/11": las fechas de un mes con el cierre general (el mismo
-> de las cuentas de los conductores, la nomina, la rentabilidad y el reparto;
-> un cierre movido en Reparto a socios se ve aqui). Mientras carga, el del 26.
-
-- **`TextoPeriodo({...})`** · _componente React_
-  Texto del periodo de un mes ("AAAA-MM").
 
 ### `src/paginas/conductores/calculos.ts`
 

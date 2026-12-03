@@ -3240,8 +3240,6 @@ export interface NominaVehiculo {
 
 /** Modulo Cuentas conductores. */
 export const apiConductores = {
-  /** Fechas de un mes ("AAAA-MM") con el cierre general (el de conductores, nomina, rentabilidad y reparto). */
-  periodo: (mes: string) => get<{ desde: string; hasta: string }>(`/conductores/periodo/${mes}`),
   /** Matriz de fletes conductor. */
   fletes: () => get<TarifaConductor[]>("/conductores/fletes"),
   /** Viajes de los ultimos 90 dias sin tarifa (no salen en la matriz ni tienen producido conductor), por cliente. */
