@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_999 funciones, componentes, métodos y rutas en 150 archivos._
+_1001 funciones, componentes, métodos y rutas en 150 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (310)
+- [`src/api/cliente.ts`](#srcapiclientets) (311)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -264,7 +264,7 @@ _999 funciones, componentes, métodos y rutas en 150 archivos._
 - [`src/paginas/gastos/Descontar.tsx`](#srcpaginasgastosdescontartsx) (5)
 - [`src/paginas/gastos/DeudasSocios.tsx`](#srcpaginasgastosdeudassociostsx) (4)
 - [`src/paginas/gastos/FormularioGasto.tsx`](#srcpaginasgastosformulariogastotsx) (1)
-- [`src/paginas/gastos/Gastos.tsx`](#srcpaginasgastosgastostsx) (6)
+- [`src/paginas/gastos/Gastos.tsx`](#srcpaginasgastosgastostsx) (7)
 - [`src/paginas/gastos/Recurrentes.tsx`](#srcpaginasgastosrecurrentestsx) (2)
 - [`src/paginas/gastos/ReporteFacturas.tsx`](#srcpaginasgastosreportefacturastsx) (1)
 - [`src/paginas/gastos/SelectorDestinos.tsx`](#srcpaginasgastosselectordestinostsx) (1)
@@ -995,6 +995,9 @@ _999 funciones, componentes, métodos y rutas en 150 archivos._
 
   - **`apiGastos.pago(id, d)`** · _método_
     Fecha de pago y link del soporte (no tocan el reparto).
+
+  - **`apiGastos.concepto(id, d)`** · _método_
+    Corrige categoria y descripcion de cualquier gasto (no toca valores ni reparto).
 
   - **`apiGastos.anular(id)`** · _método_
     Anula el gasto: queda en el libro pero deja de contar.
@@ -3620,6 +3623,9 @@ _999 funciones, componentes, métodos y rutas en 150 archivos._
 
 - **`VentanaCierres({...})`** · _componente React_
   Cierre de meses y fecha desde la que se registran gastos (solo el rol total).
+
+- **`VentanaConcepto({...})`** · _componente React_
+  Corrige la categoria y la descripcion de un gasto (cualquier origen; no cambia valores ni reparto).
 
 ### `src/paginas/gastos/Recurrentes.tsx`
 

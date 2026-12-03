@@ -71,6 +71,7 @@ export default function Gastos() {
   const [vista, setVista] = useState<Vista>("libro");
   const [formulario, setFormulario] = useState<{ gasto: Gasto | null; base: Gasto | null } | null>(null);
   const [cierres, setCierres] = useState(false);
+  const [concepto, setConcepto] = useState<Gasto | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Los gastos que quedan con la pestana, los filtros y la busqueda del libro (para su total). */
   const [filtrados, setFiltrados] = useState<Gasto[] | null>(null);
@@ -284,6 +285,7 @@ export default function Gastos() {
                 soloLectura={usuario?.rol === "MYC" && g.empresa !== "MYC" && !deVehiculosDeTodos(g.destinos, opciones)}
                 cerrados={opciones.cerrados}
                 alEditar={() => setFormulario({ gasto: g, base: null })}
+                alConcepto={() => setConcepto(g)}
                 alDuplicar={() => setFormulario({ gasto: null, base: g })}
                 alAnular={() => window.confirm(`¿Anular "${g.descripcion}"? Deja de contar en los repartos.`) && accion(() => apiGastos.anular(g.id))}
                 alPagar={(fecha) => accion(() => apiGastos.pago(g.id, { fechaPago: fecha || null }))}
@@ -311,6 +313,17 @@ export default function Gastos() {
           }}
         />
       )}
+      {concepto && (
+        <VentanaConcepto
+          gasto={concepto}
+          categorias={opciones.categorias}
+          alCerrar={() => setConcepto(null)}
+          alGuardar={() => {
+            setConcepto(null);
+            carga.recargar();
+          }}
+        />
+      )}
       {cierres && <VentanaCierres opciones={opciones} alCerrar={() => setCierres(false)} alCambiar={carga.recargar} />}
     </>
   );
@@ -322,6 +335,7 @@ function DetalleGasto({
   soloLectura,
   cerrados,
   alEditar,
+  alConcepto,
   alDuplicar,
   alAnular,
   alPagar,
@@ -331,6 +345,8 @@ function DetalleGasto({
   soloLectura: boolean;
   cerrados: string[];
   alEditar: () => void;
+  /** Corregir categoria y descripcion (cualquier gasto). */
+  alConcepto: () => void;
   alDuplicar: () => void;
   alAnular: () => void;
   alPagar: (fecha: string) => void;
@@ -391,6 +407,12 @@ function DetalleGasto({
             </label>
           )}
           {cerrado && <Pastilla tono="neutro">Mes cerrado</Pastilla>}
+          {/* Los manuales con el mes abierto se cambian completos con Editar; los demas solo el concepto. */}
+          {!(g.origen === "MANUAL" && !cerrado) && (
+            <button className="btn-secondary" onClick={alConcepto}>
+              Editar concepto
+            </button>
+          )}
           {g.origen === "MANUAL" && !cerrado && (
             <button className="btn-secondary" onClick={alEditar}>
               Editar
@@ -603,6 +625,62 @@ function VentanaCierres({ opciones, alCerrar, alCambiar }: { opciones: OpcionesG
           Guardar fecha
         </button>
       </div>
+    </Modal>
+  );
+}
+
+/** Corrige la categoria y la descripcion de un gasto (cualquier origen; no cambia valores ni reparto). */
+function VentanaConcepto({ gasto, categorias, alCerrar, alGuardar }: { gasto: Gasto; categorias: string[]; alCerrar: () => void; alGuardar: () => void }) {
+  const [categoria, setCategoria] = useState(gasto.categoria);
+  const [descripcion, setDescripcion] = useState(gasto.descripcion);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const guardar = async () => {
+    setGuardando(true);
+    setError(null);
+    try {
+      await apiGastos.concepto(gasto.id, { categoria, descripcion });
+      alGuardar();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setGuardando(false);
+    }
+  };
+  return (
+    <Modal
+      titulo="Editar concepto"
+      alCerrar={alCerrar}
+      pie={
+        <>
+          <button className="btn-secondary" onClick={alCerrar}>
+            Cancelar
+          </button>
+          <button className="btn-primary" disabled={guardando || !descripcion.trim()} onClick={guardar}>
+            {guardando ? "Guardando..." : "Guardar"}
+          </button>
+        </>
+      }
+    >
+      <p className="dato-sec" style={{ marginTop: 0 }}>
+        Solo cambia la categoria y la descripcion; el valor ({moneda(gasto.monto)}) y el reparto quedan igual.
+      </p>
+      <div className="form-grid">
+        <label>
+          <span>Categoria</span>
+          <select value={categoria} onChange={(e) => setCategoria(e.target.value as Gasto["categoria"])}>
+            {categorias.map((c) => (
+              <option key={c} value={c}>
+                {NOMBRE_CATEGORIA[c] ?? c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Descripcion</span>
+          <input value={descripcion} maxLength={255} onChange={(e) => setDescripcion(e.target.value)} />
+        </label>
+      </div>
+      {error && <div className="alert error">{error}</div>}
     </Modal>
   );
 }

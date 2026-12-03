@@ -2398,6 +2398,8 @@ export const apiGastos = {
   actualizar: (id: number, d: DatosGasto) => put<Gasto>(`/gastos/${id}`, d),
   /** Fecha de pago y link del soporte (no tocan el reparto). */
   pago: (id: number, d: { fechaPago?: string | null; soporteUrl?: string | null }) => put<Gasto>(`/gastos/${id}/pago`, d),
+  /** Corrige categoria y descripcion de cualquier gasto (no toca valores ni reparto). */
+  concepto: (id: number, d: { categoria: string; descripcion: string }) => put<Gasto>(`/gastos/${id}/concepto`, d),
   /** Anula el gasto: queda en el libro pero deja de contar. */
   anular: (id: number) => del<Gasto>(`/gastos/${id}`),
   /** Cierra o abre un mes; devuelve los meses cerrados. */
