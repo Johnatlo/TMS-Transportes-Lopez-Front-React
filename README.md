@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_998 funciones, componentes, métodos y rutas en 150 archivos._
+_999 funciones, componentes, métodos y rutas en 150 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (310)
@@ -268,7 +268,7 @@ _998 funciones, componentes, métodos y rutas en 150 archivos._
 - [`src/paginas/gastos/Recurrentes.tsx`](#srcpaginasgastosrecurrentestsx) (2)
 - [`src/paginas/gastos/ReporteFacturas.tsx`](#srcpaginasgastosreportefacturastsx) (1)
 - [`src/paginas/gastos/SelectorDestinos.tsx`](#srcpaginasgastosselectordestinostsx) (1)
-- [`src/paginas/gastos/destinos.ts`](#srcpaginasgastosdestinosts) (4)
+- [`src/paginas/gastos/destinos.ts`](#srcpaginasgastosdestinosts) (5)
 - [`src/paginas/gastos/facturasCredito.ts`](#srcpaginasgastosfacturascreditots) (2)
 - [`src/paginas/gastos/nombres.ts`](#srcpaginasgastosnombrests) (1)
 - [`src/paginas/inicio/DatosInicio.tsx`](#srcpaginasiniciodatosiniciotsx) (2)
@@ -3647,7 +3647,8 @@ _998 funciones, componentes, métodos y rutas en 150 archivos._
 ### `src/paginas/gastos/SelectorDestinos.tsx`
 
 > A quien va un gasto (o la cuota de un credito): se marcan los vehiculos uno
-> por uno, con los atajos "Lopez", "M&C" y "Todos", y se agregan partes
+> por uno, con los atajos "Lopez", "M&C" y "Todos" (cada carro marcado asume una
+> parte, o las que se le escriban al lado: "x 2"), y se agregan partes
 > directas a socios (valor fijo, porcentaje, o una parte igual a la de un
 > carro). "La empresa" toma una parte de lo que la empresa asume (no se le
 > carga a ningun carro: baja la rentabilidad de la empresa). Debajo, la vista
@@ -3659,7 +3660,8 @@ _998 funciones, componentes, métodos y rutas en 150 archivos._
 ### `src/paginas/gastos/destinos.ts`
 
 > Destinos de un gasto en el formulario: los vehiculos marcados (una parte
-> cada uno) y las partes directas a socios. Sin React: se prueba aparte
+> cada uno, o las que se le pongan: un carro puede asumir 2 o mas partes) y las
+> partes directas a socios. Sin React: se prueba aparte
 > (destinos.test.ts). El reparto de verdad lo hace el backend al guardar;
 > aqui solo se arma lo que se envia y una vista previa.
 
@@ -3668,6 +3670,9 @@ _998 funciones, componentes, métodos y rutas en 150 archivos._
 
 - **`aDestinos(s)`** · _función_
   La seleccion del formulario como destinos para enviar (se omiten las partes de socio incompletas).
+
+- **`partesDe(s, id)`** · _función_
+  Las partes que asume un vehiculo marcado (1 si no se escribio otra cosa o no es valida).
 
 - **`aSeleccion(destinos)`** · _función_
   Los destinos guardados de vuelta a la seleccion del formulario (para editar o duplicar).

@@ -34,7 +34,7 @@ describe("destinos del gasto", () => {
       { tipo: "VEHICULO", id: 2, modo: "PARTE", valor: 1 },
       { tipo: "VEHICULO", id: 3, modo: "PARTE", valor: 1 },
     ]);
-    expect(aSeleccion(destinos)).toEqual({ vehiculos: [2, 3], socios: [{ socioId: 2, modo: "FIJO", valor: "536264" }], empresa: false });
+    expect(aSeleccion(destinos)).toEqual({ vehiculos: [2, 3], partes: {}, socios: [{ socioId: 2, modo: "FIJO", valor: "536264" }], empresa: false });
   });
 
   test("vista previa del credito Chelo: 536.264 directo y 322.510 por carro entre 13", () => {
@@ -51,5 +51,17 @@ describe("destinos del gasto", () => {
     expect(vistaPrevia(1000, { vehiculos: [], socios: [{ socioId: 2, modo: "FIJO", valor: "400" }] }).problema).toMatch(/Falta repartir/);
     expect(vistaPrevia(1000, { vehiculos: [1], socios: [{ socioId: 2, modo: "FIJO", valor: "1400" }] }).problema).toMatch(/suman mas/);
     expect(vistaPrevia(1000, { vehiculos: [], socios: [{ socioId: 2, modo: "PORCENTAJE", valor: "100" }] }).problema).toBeNull();
+  });
+});
+
+describe("un carro puede asumir mas de una parte", () => {
+  test("se envia con sus partes, se lee de vuelta igual y la vista previa las cuenta", () => {
+    const s = { vehiculos: [1, 2], partes: { 1: 2 }, socios: [] };
+    expect(aDestinos(s)).toEqual([
+      { tipo: "VEHICULO", id: 1, modo: "PARTE", valor: 2 },
+      { tipo: "VEHICULO", id: 2, modo: "PARTE", valor: 1 },
+    ]);
+    expect(aSeleccion(aDestinos(s))).toMatchObject({ vehiculos: [1, 2], partes: { 1: 2 } });
+    expect(vistaPrevia(900, s)).toMatchObject({ partes: 3, porParte: 300, problema: null });
   });
 });

@@ -1,6 +1,7 @@
 /**
  * Destinos de un gasto en el formulario: los vehiculos marcados (una parte
- * cada uno) y las partes directas a socios. Sin React: se prueba aparte
+ * cada uno, o las que se le pongan: un carro puede asumir 2 o mas partes) y las
+ * partes directas a socios. Sin React: se prueba aparte
  * (destinos.test.ts). El reparto de verdad lo hace el backend al guardar;
  * aqui solo se arma lo que se envia y una vista previa.
  */
@@ -17,6 +18,8 @@ export interface ParteSocio {
 /** Lo que se elige en el formulario. */
 export interface SeleccionDestinos {
   vehiculos: number[];
+  /** Partes de cada vehiculo marcado (sin valor = 1 parte). */
+  partes?: Record<number, number>;
   socios: ParteSocio[];
   /** La empresa toma una parte (lo que no se le carga a ningun carro). */
   empresa?: boolean;
@@ -33,15 +36,23 @@ export function vehiculosDe(opciones: OpcionesGastos, empresa: EmpresaGasto | "T
 export function aDestinos(s: SeleccionDestinos): DestinoGasto[] {
   return [
     ...s.socios.filter((p) => p.socioId && Number(p.valor) > 0).map((p) => ({ tipo: "SOCIO" as const, id: p.socioId!, modo: p.modo, valor: Number(p.valor) })),
-    ...s.vehiculos.map((id) => ({ tipo: "VEHICULO" as const, id, modo: "PARTE" as const, valor: 1 })),
+    ...s.vehiculos.map((id) => ({ tipo: "VEHICULO" as const, id, modo: "PARTE" as const, valor: partesDe(s, id) })),
     ...(s.empresa ? [{ tipo: "EMPRESA" as const, id: 0, modo: "PARTE" as const, valor: 1 }] : []),
   ];
 }
 
+/** Las partes que asume un vehiculo marcado (1 si no se escribio otra cosa o no es valida). */
+export const partesDe = (s: SeleccionDestinos, id: number) => {
+  const p = s.partes?.[id];
+  return p !== undefined && Number.isFinite(p) && p > 0 ? p : 1;
+};
+
 /** Los destinos guardados de vuelta a la seleccion del formulario (para editar o duplicar). */
 export function aSeleccion(destinos: DestinoGasto[]): SeleccionDestinos {
+  const vehiculos = destinos.filter((d) => d.tipo === "VEHICULO");
   return {
-    vehiculos: destinos.filter((d) => d.tipo === "VEHICULO").map((d) => d.id),
+    vehiculos: vehiculos.map((d) => d.id),
+    partes: Object.fromEntries(vehiculos.filter((d) => d.modo === "PARTE" && d.valor !== 1).map((d) => [d.id, d.valor])),
     socios: destinos.filter((d) => d.tipo === "SOCIO").map((d) => ({ socioId: d.id, modo: d.modo, valor: String(d.valor) })),
     empresa: destinos.some((d) => d.tipo === "EMPRESA"),
   };
@@ -58,7 +69,10 @@ export function vistaPrevia(
 ): { directo: number; resto: number; partes: number; porParte: number; problema: string | null } {
   const socios = s.socios.filter((p) => p.socioId && Number(p.valor) > 0);
   const directo = socios.reduce((t, p) => t + (p.modo === "FIJO" ? Number(p.valor) : p.modo === "PORCENTAJE" ? (monto * Number(p.valor)) / 100 : 0), 0);
-  const partes = s.vehiculos.length + (s.empresa ? 1 : 0) + socios.filter((p) => p.modo === "PARTE").reduce((t, p) => t + Number(p.valor), 0);
+  const partes =
+    s.vehiculos.reduce((t, id) => t + partesDe(s, id), 0) +
+    (s.empresa ? 1 : 0) +
+    socios.filter((p) => p.modo === "PARTE").reduce((t, p) => t + Number(p.valor), 0);
   const resto = monto - directo;
   let problema: string | null = null;
   if (!(monto > 0)) problema = "Escribe el valor.";

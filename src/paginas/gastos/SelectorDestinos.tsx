@@ -1,6 +1,7 @@
 /**
  * A quien va un gasto (o la cuota de un credito): se marcan los vehiculos uno
- * por uno, con los atajos "Lopez", "M&C" y "Todos", y se agregan partes
+ * por uno, con los atajos "Lopez", "M&C" y "Todos" (cada carro marcado asume una
+ * parte, o las que se le escriban al lado: "x 2"), y se agregan partes
  * directas a socios (valor fijo, porcentaje, o una parte igual a la de un
  * carro). "La empresa" toma una parte de lo que la empresa asume (no se le
  * carga a ningun carro: baja la rentabilidad de la empresa). Debajo, la vista
@@ -9,7 +10,7 @@
 import { moneda } from "../../api/cliente";
 import type { OpcionesGastos } from "../../api/cliente";
 import { placaConGuion } from "../cuadro/facturacion";
-import { vehiculosDe, vistaPrevia } from "./destinos";
+import { partesDe, vehiculosDe, vistaPrevia } from "./destinos";
 import type { ParteSocio, SeleccionDestinos } from "./destinos";
 
 const NOMBRE_EMPRESA = { LOPEZ: "Transportes Lopez", MYC: "Transportes M&C" } as const;
@@ -28,7 +29,22 @@ export default function SelectorDestinos({
   alCambiar: (s: SeleccionDestinos) => void;
 }) {
   const marcados = new Set(valor.vehiculos);
-  const alternar = (id: number) => alCambiar({ ...valor, vehiculos: marcados.has(id) ? valor.vehiculos.filter((x) => x !== id) : [...valor.vehiculos, id] });
+  const alternar = (id: number) => {
+    if (!marcados.has(id)) return alCambiar({ ...valor, vehiculos: [...valor.vehiculos, id] });
+    // Al desmarcarlo pierde sus partes (si se vuelve a marcar, arranca en 1).
+    const { [id]: _quitada, ...partes } = valor.partes ?? {};
+    void _quitada;
+    alCambiar({ ...valor, vehiculos: valor.vehiculos.filter((x) => x !== id), partes });
+  };
+  // Vacio = 1 parte (se ve en gris); asi se puede borrar y escribir otro numero.
+  const cambiarPartes = (id: number, texto: string) => {
+    const { [id]: _antes, ...resto } = valor.partes ?? {};
+    void _antes;
+    const n = Number(texto.replace(",", "."));
+    alCambiar({ ...valor, partes: texto.trim() === "" || !(n > 0) ? resto : { ...resto, [id]: n } });
+  };
+  // Carros que asumen mas (o menos) de una parte, para la vista previa.
+  const conPartes = valor.vehiculos.filter((id) => partesDe(valor, id) !== 1);
   const cambiarSocio = (i: number, c: Partial<ParteSocio>) => alCambiar({ ...valor, socios: valor.socios.map((p, j) => (j === i ? { ...p, ...c } : p)) });
   const previa = vistaPrevia(monto, valor);
   // Los inactivos solo se muestran si ya estaban marcados (un gasto viejo).
@@ -69,6 +85,22 @@ export default function SelectorDestinos({
                   <input type="checkbox" checked={marcados.has(v.id)} onChange={() => alternar(v.id)} />
                   <strong>{placaConGuion(v.placa)}</strong>
                   {v.dueno && <span className="dato-sec">{v.dueno}</span>}
+                  {/* Cuantas partes asume (vacio = 1). Dentro de la tarjeta; el clic aqui no desmarca el carro. */}
+                  {marcados.has(v.id) && (
+                    <span className="partes-vehiculo" title="Partes que asume este carro (vacio = 1)" onClick={(e) => e.preventDefault()}>
+                      ×
+                      <input
+                        type="number"
+                        min={0.1}
+                        step="any"
+                        placeholder="1"
+                        value={valor.partes?.[v.id] ?? ""}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => cambiarPartes(v.id, e.target.value)}
+                        aria-label={`Partes de ${placaConGuion(v.placa)}`}
+                      />
+                    </span>
+                  )}
                 </label>
               ))}
           </div>
@@ -121,7 +153,20 @@ export default function SelectorDestinos({
             {previa.directo > 0 && <>Directo a socios: {moneda(previa.directo)}. </>}
             {previa.partes > 0 ? (
               <>
-                {moneda(previa.resto)} entre {previa.partes} parte(s): <strong>{moneda(Math.round(previa.porParte))}</strong> cada una.
+                {moneda(previa.resto)} entre {Math.round(previa.partes * 100) / 100} parte(s): <strong>{moneda(Math.round(previa.porParte))}</strong> cada una.
+                {conPartes.length > 0 && (
+                  <>
+                    {" "}
+                    {conPartes
+                      .map((id) => {
+                        const v = opciones.vehiculos.find((x) => x.id === id);
+                        const p = partesDe(valor, id);
+                        return `${placaConGuion(v?.placa ?? "?")} (${p} partes): ${moneda(Math.round(previa.porParte * p))}`;
+                      })
+                      .join(" · ")}
+                    .
+                  </>
+                )}
               </>
             ) : (
               "Todo va directo a los socios."

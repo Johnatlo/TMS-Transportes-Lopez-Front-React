@@ -4655,3 +4655,8 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
 
 /* Periodo del reparto (del cierre anterior al de este mes) y el cambio del cierre. */
 .periodo-reparto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: -0.25rem 0 0.75rem; }
+
+/* Gasto repartido: un carro marcado puede asumir mas de una parte ("x 2"). */
+.partes-vehiculo { display: inline-flex; align-items: center; gap: 0.15rem; margin-left: auto; font-size: var(--texto-xs); color: var(--gris-600); }
+.partes-vehiculo input { width: 2.8rem; min-width: 0; padding: 0.1rem 0.25rem; text-align: right; }
+.destinos-vehiculos:has(.partes-vehiculo) { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
