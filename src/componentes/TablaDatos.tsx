@@ -215,6 +215,7 @@ export default function TablaDatos<T>({
   alExportar,
   filtrosSinColumna,
   fechaMes,
+  alFiltrar,
 }: {
   filas: T[];
   columnas: Columna<T>[];
@@ -255,6 +256,8 @@ export default function TablaDatos<T>({
    * "fecha" si la tabla la tiene; si la tabla ya tiene columna "mes", no se agrega.
    */
   fechaMes?: (fila: T) => string | null | undefined;
+  /** Se llama con las filas que quedan con la pestana, los filtros y la busqueda (para sumar lo filtrado afuera). */
+  alFiltrar?: (filas: T[]) => void;
 }) {
   const [porPagina, setPorPagina] = usarFilasPorPagina();
   const tabla = useRef<HTMLTableElement>(null);
@@ -389,6 +392,12 @@ export default function TablaDatos<T>({
     return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base, busqueda, filtros, orden, columnas, filtrosSinColumna]);
+
+  // Quien usa la tabla puede sumar lo filtrado (p. ej. el total de los gastos que se ven).
+  useEffect(() => {
+    alFiltrar?.(visibles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibles]);
 
   const paginas = Math.max(1, Math.ceil(visibles.length / porPagina));
   const paginaActual = Math.min(pagina, paginas - 1);

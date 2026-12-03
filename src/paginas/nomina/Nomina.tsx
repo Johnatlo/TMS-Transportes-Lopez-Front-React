@@ -179,13 +179,19 @@ function Liquidaciones({
                     window.confirm(
                       `¿Cerrar la nomina ${periodo(n)}? Queda para planillas y contabilidad.` +
                         (liquidados.length ? ` Los ${liquidados.length} conductor(es) ya liquidados no se cargan otra vez a los vehiculos.` : "") +
-                        ` Se llevan a gastos ${moneda(aGastos)} de los demas.`,
+                        ` Sus gastos (${moneda(aGastos)}), que ya estan en Gastos como provisionales, quedan definitivos.`,
                     ) && accion(() => apiNomina.aprobar(n.id))
                   }
                 >
                   Cerrar nomina
                 </button>
-                <button className="btn-link" onClick={() => window.confirm("¿Borrar esta nomina?") && accion(() => apiNomina.borrar(n.id))}>
+                <span className="dato-sec" style={{ flexBasis: "100%" }}>
+                  Sin cerrar: sus gastos ya estan en Gastos como provisionales (marcados &quot;Nomina sin cerrar&quot;) y se actualizan solos con cada cambio.
+                </span>
+                <button
+                  className="btn-link"
+                  onClick={() => window.confirm("¿Borrar esta nomina? Sus gastos provisionales salen de Gastos.") && accion(() => apiNomina.borrar(n.id))}
+                >
                   Borrar
                 </button>
               </>
@@ -194,7 +200,10 @@ function Liquidaciones({
               <button
                 className="btn-secondary"
                 style={{ marginLeft: "auto" }}
-                onClick={() => window.confirm("¿Reabrir la nomina? Se borran sus gastos del libro.") && accion(() => apiNomina.reabrir(n.id))}
+                onClick={() =>
+                  window.confirm("¿Reabrir la nomina? Sus gastos vuelven a quedar provisionales en Gastos hasta cerrarla otra vez.") &&
+                  accion(() => apiNomina.reabrir(n.id))
+                }
               >
                 Reabrir
               </button>

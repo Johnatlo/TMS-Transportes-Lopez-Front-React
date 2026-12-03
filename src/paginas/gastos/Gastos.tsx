@@ -72,6 +72,8 @@ export default function Gastos() {
   const [formulario, setFormulario] = useState<{ gasto: Gasto | null; base: Gasto | null } | null>(null);
   const [cierres, setCierres] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Los gastos que quedan con la pestana, los filtros y la busqueda del libro (para su total). */
+  const [filtrados, setFiltrados] = useState<Gasto[] | null>(null);
 
   if (carga.cargando && !carga.datos) return <Cargando que="los gastos" />;
   if (carga.error || !carga.datos) return <ErrorCarga mensaje={carga.error ?? "Sin datos"} alReintentar={carga.recargar} />;
@@ -81,6 +83,11 @@ export default function Gastos() {
   const delMes = vigentes.flatMap((g) => g.causaciones.filter((c) => c.fecha.startsWith(mesActual)).map((c) => (g.tipo === "INGRESO" ? -c.monto : c.monto)));
   // Por pagar fuera de Cuentas por pagar (nomina, liquidaciones, recurrentes sin proveedor...).
   const porPagar = vigentes.filter((g) => g.tipo === "GASTO" && !g.fechaPago && g.origen !== "PROVEEDOR");
+  // Total de lo que se ve en el libro (gastos suman, ingresos restan; sin los anulados).
+  const enFiltro = (filtrados ?? vigentes).filter((g) => !g.anulado);
+  const totalFiltrado = enFiltro.reduce((s, g) => s + (g.tipo === "INGRESO" ? -g.monto : g.monto), 0);
+  // Nominas sin cerrar: sus gastos estan en el libro como provisionales.
+  const sinCerrar = vigentes.filter((g) => g.origen === "NOMINA_PROV");
   const facturasConSaldo = (cxp.datos ?? []).filter((x) => !x.anulada && x.saldo > 0);
   const debeProveedores = facturasConSaldo.reduce((t, x) => t + x.saldo, 0);
 
@@ -118,6 +125,7 @@ export default function Gastos() {
       celda: (g) => (
         <>
           <span className="principal">{g.descripcion}</span>
+          {g.origen === "NOMINA_PROV" && <Pastilla tono="aviso">Nomina sin cerrar</Pastilla>}
           {g.causaHasta ? (
             <span className="dato-sec">Causado por dias hasta {fechaCorta(g.causaHasta)}</span>
           ) : g.origen === "RECURRENTE" ? (
@@ -216,12 +224,24 @@ export default function Gastos() {
           alerta={porPagar.length > 0}
         />
         <Indicador
+          dinero
+          titulo="Total de lo filtrado"
+          valor={moneda(totalFiltrado)}
+          detalle={`${enFiltro.length} gasto(s) del libro con los filtros puestos`}
+        />
+        <Indicador
           titulo="Se registra desde"
           valor={fechaCorta(opciones.corte)}
           detalle={opciones.cerrados.length ? `${opciones.cerrados.length} mes(es) cerrado(s)` : "sin meses cerrados"}
         />
       </div>
       {error && <div className="alert danger">{error}</div>}
+      {sinCerrar.length > 0 && (
+        <div className="alert warning">
+          Hay {sinCerrar.length} gasto(s) de nomina sin cerrar ({moneda(sinCerrar.reduce((s, g) => s + g.monto, 0))}): estan en el libro como provisionales y
+          cambian solos con la nomina. Cierrala (aprobarla) en <Link to="/nomina">Nomina</Link> para que queden definitivos.
+        </div>
+      )}
       <div className="barra-envio">
         <button className="btn-primary boton-con-texto" onClick={() => setFormulario({ gasto: null, base: null })}>
           Nuevo gasto
@@ -254,6 +274,7 @@ export default function Gastos() {
             pestanas={pestanas}
             nombreArchivo={`gastos-${hoyColombia()}`}
             fechaMes={(g) => g.causaDesde}
+            alFiltrar={setFiltrados}
             placeholderBusqueda="Buscar descripcion, categoria, placa..."
             vacio="No hay gastos con estos criterios."
             claseFila={(g) => (g.anulado ? "fila-inactiva" : undefined)}
