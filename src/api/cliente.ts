@@ -1501,6 +1501,9 @@ export interface ComisionCliente {
   cliente: string;
   comision: number;
   tLopez: number;
+  /** Solo Porcelatino: municipio de origen y de destino de esa comision (vacio = cualquiera). */
+  origen?: string | null;
+  destino?: string | null;
 }
 
 /** ReteICA por mil de un cliente (Matriz Retenciones de la rentabilidad). */
@@ -1508,6 +1511,8 @@ export interface RetencionCliente {
   cliente: string;
   reteicaPorMil: number;
   ciudad: string | null;
+  /** El cliente nos descuenta el ICA al pagar (informativo: en la rentabilidad se resta siempre). */
+  descuenta?: boolean;
 }
 
 /**

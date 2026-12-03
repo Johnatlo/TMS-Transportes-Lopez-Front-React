@@ -802,6 +802,9 @@ function EditarRentabilidad({ fila, alCerrar, alGuardar }: { fila: FilaRentabili
   );
 }
 
+/** Clientes con comision por origen y destino (igual que el backend: CLIENTES_POR_RUTA). */
+const POR_RUTA = /PORCELATIN/i;
+
 /**
  * Matrices de la rentabilidad: comision y T. Lopez por cliente, y ReteICA por
  * cliente. Se pueden cargar del Excel (hojas "Matriz Comisiones" y "Matriz
@@ -908,6 +911,8 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
               <thead>
                 <tr>
                   <th>Cliente</th>
+                  <th title="Solo Porcelatino: una comision por cada combinacion de origen y destino">Origen</th>
+                  <th title="Solo Porcelatino: una comision por cada combinacion de origen y destino">Destino</th>
                   <th className="num">Comision</th>
                   <th className="num">T. Lopez</th>
                   <th />
@@ -918,6 +923,21 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
                   <tr key={i}>
                     <td>
                       <input value={c.cliente} onChange={(e) => cambiarC(i, { cliente: e.target.value })} />
+                    </td>
+                    {/* Origen y destino: solo Porcelatino (varias sedes y destinos). */}
+                    <td>
+                      {POR_RUTA.test(c.cliente) ? (
+                        <input value={c.origen ?? ""} placeholder="Cualquiera" onChange={(e) => cambiarC(i, { origen: e.target.value || null })} />
+                      ) : (
+                        <span className="dato-sec">-</span>
+                      )}
+                    </td>
+                    <td>
+                      {POR_RUTA.test(c.cliente) ? (
+                        <input value={c.destino ?? ""} placeholder="Cualquiera" onChange={(e) => cambiarC(i, { destino: e.target.value || null })} />
+                      ) : (
+                        <span className="dato-sec">-</span>
+                      )}
                     </td>
                     <td>
                       <input type="number" min={0} value={c.comision} onChange={(e) => cambiarC(i, { comision: numero(e.target.value) })} />
@@ -937,7 +957,14 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
           </div>
           <button className="btn-link" onClick={() => setComisiones([...listaC, { cliente: "", comision: 0, tLopez: 0 }])}>
             + Agregar cliente
+          </button>{" "}
+          <button className="btn-link" onClick={() => setComisiones([...listaC, { cliente: "PORCELATINO", comision: 0, tLopez: 0, origen: "", destino: "" }])}>
+            + Combinacion de Porcelatino (origen y destino)
           </button>
+          <p className="dato-sec" style={{ margin: "0.3rem 0 0" }}>
+            Porcelatino: una fila por cada combinacion de municipio de origen y de destino (Buenaventura → Yumbo, Yumbo → Medellin...). El viaje toma la de su
+            ruta; si ninguna coincide, la fila de Porcelatino sin origen ni destino.
+          </p>
         </div>
         <div>
           <h4>ReteICA por cliente ({listaR.length})</h4>
@@ -948,6 +975,7 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
                   <th>Cliente</th>
                   <th className="num">ReteICA (por mil)</th>
                   <th>Ciudad</th>
+                  <th title="Si el cliente nos descuenta el ICA al pagar. En la rentabilidad se resta siempre: la empresa siempre lo reporta.">Al pagar</th>
                   <th />
                 </tr>
               </thead>
@@ -970,6 +998,16 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
                       <input value={r.ciudad ?? ""} onChange={(e) => cambiarR(i, { ciudad: e.target.value || null })} />
                     </td>
                     <td>
+                      <select
+                        style={{ minWidth: "8.5rem" }}
+                        value={r.descuenta === false ? "NO" : "SI"}
+                        onChange={(e) => cambiarR(i, { descuenta: e.target.value === "SI" })}
+                      >
+                        <option value="SI">Descuenta</option>
+                        <option value="NO">No descuenta</option>
+                      </select>
+                    </td>
+                    <td>
                       <button className="btn-link" onClick={() => setRetenciones(listaR.filter((_, j) => j !== i))}>
                         Quitar
                       </button>
@@ -979,13 +1017,15 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
               </tbody>
             </table>
           </div>
-          <button className="btn-link" onClick={() => setRetenciones([...listaR, { cliente: "", reteicaPorMil: 0, ciudad: null }])}>
+          <button className="btn-link" onClick={() => setRetenciones([...listaR, { cliente: "", reteicaPorMil: 0, ciudad: null, descuenta: true }])}>
             + Agregar cliente
           </button>
         </div>
       </div>
       <div className="dato-sec" style={{ marginTop: "0.5rem" }}>
-        Si un cliente sale varias veces (por ciudad), se usa el primero. Sin cliente en la matriz, el ReteICA es el sugerido del sistema.
+        Si un cliente sale varias veces (por ciudad), se usa el primero. Sin cliente en la matriz, el ReteICA es el sugerido del sistema. &quot;Al pagar&quot;:
+        si el cliente nos descuenta el ICA o no; la empresa siempre lo reporta, asi que en la rentabilidad el ICA se resta igual (pon la tarifa del municipio
+        aunque el cliente no lo descuente).
       </div>
     </Modal>
   );
