@@ -396,7 +396,7 @@ function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: 
   const [fondos, setFondos] = useState<ConfigFondo[] | null>(null);
   const [gmf, setGmf] = useState(String(gmfPorMil));
   const [error, setError] = useState<string | null>(null);
-  const [cambios, setCambios] = useState<Record<number, { base: string; saldoInicial: string }>>({});
+  const [cambios, setCambios] = useState<Record<number, { base: string; saldoInicial: string; desde: string }>>({});
   useEffect(() => {
     apiUtilidades
       .fondos()
@@ -409,7 +409,7 @@ function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: 
       for (const f of fondos ?? []) {
         const c = cambios[f.vehiculoId];
         if (!c) continue;
-        await apiUtilidades.guardarFondo(f.vehiculoId, { base: Number(c.base), saldoInicial: Number(c.saldoInicial), nota: f.nota });
+        await apiUtilidades.guardarFondo(f.vehiculoId, { base: Number(c.base), saldoInicial: Number(c.saldoInicial), nota: f.nota, desde: c.desde || null });
       }
       if (Number(gmf) !== gmfPorMil) await apiUtilidades.guardarGmf(Number(gmf));
       alGuardar();
@@ -417,9 +417,9 @@ function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: 
       setError(exc instanceof Error ? exc.message : "No se pudo guardar.");
     }
   }
-  const valor = (f: ConfigFondo, k: "base" | "saldoInicial") => cambios[f.vehiculoId]?.[k] ?? String(f[k]);
-  const cambiar = (f: ConfigFondo, k: "base" | "saldoInicial", v: string) =>
-    setCambios({ ...cambios, [f.vehiculoId]: { base: valor(f, "base"), saldoInicial: valor(f, "saldoInicial"), [k]: v } });
+  const valor = (f: ConfigFondo, k: "base" | "saldoInicial" | "desde") => cambios[f.vehiculoId]?.[k] ?? String(f[k] ?? "");
+  const cambiar = (f: ConfigFondo, k: "base" | "saldoInicial" | "desde", v: string) =>
+    setCambios({ ...cambios, [f.vehiculoId]: { base: valor(f, "base"), saldoInicial: valor(f, "saldoInicial"), desde: valor(f, "desde"), [k]: v } });
   return (
     <Modal
       titulo="Fondos de los vehiculos"
@@ -440,7 +440,8 @@ function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: 
       <div className="section-desc" style={{ marginBottom: "0.6rem" }}>
         Base: lo que se deja en cada carro y no se reparte (por si se accidenta o necesita un arreglo mayor). Saldo inicial: lo que tenia el fondo al empezar{" "}
         {nombreMes(inicio)} (lo que quedo de los meses pasados; el "mes anterior" de la hoja de cada carro). El mes de inicio es el de la fecha desde la que se
-        registran gastos (Gastos &gt; Cierre de meses). Despues de aprobar un mes ya no se cambia.
+        registran gastos (Gastos &gt; Cierre de meses). Despues de aprobar un mes ya no se cambia. Cuentas desde: si la cuenta de un carro empieza despues (por
+        ejemplo en octubre), antes de ese mes no acumula ni reparte nada y su saldo inicial arranca ese mes; vacio, desde el inicio.
       </div>
       {!fondos ? (
         <div className="dato-sec">Cargando...</div>
@@ -450,7 +451,8 @@ function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: 
             <tr>
               <th>Vehiculo</th>
               <th className="num">Base</th>
-              <th className="num">Saldo al empezar {nombreMes(inicio)}</th>
+              <th className="num">Saldo inicial</th>
+              <th>Cuentas desde</th>
             </tr>
           </thead>
           <tbody>
@@ -473,6 +475,9 @@ function VentanaFondos({ gmfPorMil, inicio, alCerrar, alGuardar }: { gmfPorMil: 
                     value={valor(f, "saldoInicial")}
                     onChange={(e) => cambiar(f, "saldoInicial", e.target.value)}
                   />
+                </td>
+                <td>
+                  <input type="month" min={inicio} value={valor(f, "desde")} onChange={(e) => cambiar(f, "desde", e.target.value)} />
                 </td>
               </tr>
             ))}

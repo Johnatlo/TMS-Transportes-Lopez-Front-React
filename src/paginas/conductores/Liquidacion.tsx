@@ -597,8 +597,8 @@ function TraerDelCierre({
 
 /**
  * Liquidacion por carro de un conductor que manejo varios en el mes: cada
- * dueno paga lo de su carro. La nomina se parte como su costo en la nomina y
- * el rojo es el de los viajes de cada carro; los prestamos del mes se
+ * dueno paga lo de su carro: sus viajes con cuenta (su % y su rojo); lo fijo
+ * de la nomina se reparte por los dias de cada carro. Los prestamos del mes se
  * descuentan en el carro que se elija (si no, en el ultimo que se liquide).
  */
 function LiquidacionPorCarro({
@@ -626,8 +626,9 @@ function LiquidacionPorCarro({
     <div style={{ marginTop: "0.8rem" }}>
       <h5 style={{ margin: "0 0 0.3rem" }}>Liquidacion por carro</h5>
       <p className="dato-sec" style={{ margin: "0 0 0.4rem" }}>
-        Su nomina se parte como su costo en la nomina: lo del producido segun lo que gano en cada carro y lo demas por los dias que tuvo cada uno. El rojo es el
-        de los viajes de cada carro.
+        Cada carro liquida solo sus viajes con cuenta de viaje: su % y viaticos sobre ellos y su rojo (los viajes sin cuenta no entran hasta que les hagan la
+        cuenta). Lo fijo de la nomina (basico, auxilio, salud y pension, y en el costo los aportes y prestaciones) lo pagan los carros de la empresa del
+        conductor, por los dias que tuvo cada uno; el carro de la otra empresa solo paga sus viajes.
         {prestamosPendientes && " Los prestamos del mes se descuentan en el carro que marques (si no, en el ultimo que liquides)."}
         {c.prestamosEn && ` Los prestamos del mes se descontaron en ${placaConGuion(c.prestamosEn)}.`}
       </p>
@@ -635,7 +636,7 @@ function LiquidacionPorCarro({
         <thead>
           <tr>
             <th>Carro</th>
-            <th className="num">Parte de la nomina</th>
+            <th className="num">Lo fijo (basico y aportes)</th>
             <th className="num">Viajes</th>
             <th className="num">Producido</th>
             <th className="num">Neto nomina</th>
@@ -654,8 +655,11 @@ function LiquidacionPorCarro({
                 <td>
                   <strong>{placaConGuion(p.placa)}</strong>
                 </td>
-                <td className="num">{p.porcentaje.toFixed(1)} %</td>
-                <td className="num">{p.viajes}</td>
+                <td className="num">{p.otraEmpresa ? "Otra empresa: nada" : `${p.dias} dias (${p.porcentaje.toFixed(1)} %)`}</td>
+                <td className="num">
+                  {p.viajes}
+                  {!p.pagada && p.viajesSinCuenta > 0 && <span className="texto-aviso"> ({p.viajesSinCuenta} sin cuenta: no entran)</span>}
+                </td>
                 <td className="num">{moneda(p.producido + (p.integro ?? 0))}</td>
                 <td className="num">{moneda(p.netoNomina ?? 0)}</td>
                 <td className="num">

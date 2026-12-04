@@ -2954,6 +2954,8 @@ export interface ConfigFondo {
   base: number;
   saldoInicial: number;
   nota: string | null;
+  /** Mes desde el que se lleva su cuenta en el reparto (null: desde el inicio). */
+  desde?: string | null;
 }
 
 /** Un socio: de la empresa o externo (solo esta en una sociedad). */
@@ -3030,7 +3032,7 @@ export const apiUtilidades = {
   /** Base y saldo inicial del fondo de cada vehiculo. */
   fondos: () => get<ConfigFondo[]>("/utilidades/fondos"),
   /** Cambia la base y el saldo inicial del fondo de un vehiculo. */
-  guardarFondo: (vehiculoId: number, d: { base: number; saldoInicial: number; nota: string | null }) =>
+  guardarFondo: (vehiculoId: number, d: { base: number; saldoInicial: number; nota: string | null; desde?: string | null }) =>
     put<ConfigFondo[]>(`/utilidades/fondos/${vehiculoId}`, d),
   /** Cambia el 4 x 1000 que se descuenta al repartir. */
   guardarGmf: (gmfPorMil: number) => put<{ ok: boolean }>("/utilidades/gmf", { gmfPorMil }),
@@ -3211,9 +3213,13 @@ export interface LiquidacionConductor {
 export interface ParteLiquidacion extends Omit<LiquidacionConductor, "partes" | "prestamosEn" | "parcial"> {
   vehiculoId: number;
   placa: string;
-  /** Su parte de la nomina del conductor (%). */
+  /** Dias que tuvo el carro en el periodo y su % de los dias: asi se reparte lo fijo (basico, auxilio, salud y pension). */
+  dias: number;
   porcentaje: number;
+  /** Los viajes que se liquidan: los del carro con cuenta de viaje. */
   viajesIds: number[];
+  /** Carro de la otra empresa: solo paga los viajes que el conductor hizo en el (nada de lo fijo). */
+  otraEmpresa?: boolean;
 }
 
 /** Liquidacion de todos los conductores de un mes. */

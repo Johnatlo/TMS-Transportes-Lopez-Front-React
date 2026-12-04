@@ -2646,8 +2646,8 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 
 - **`LiquidacionPorCarro({...})`** · _componente React_
   Liquidacion por carro de un conductor que manejo varios en el mes: cada
-  dueno paga lo de su carro. La nomina se parte como su costo en la nomina y
-  el rojo es el de los viajes de cada carro; los prestamos del mes se
+  dueno paga lo de su carro: sus viajes con cuenta (su % y su rojo); lo fijo
+  de la nomina se reparte por los dias de cada carro. Los prestamos del mes se
   descuentan en el carro que se elija (si no, en el ultimo que se liquide).
 
 - **`HojaConductor({...})`** · _componente React_
