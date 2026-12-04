@@ -2887,6 +2887,8 @@ export interface UtilidadesMes {
     detalleViajes: ViajeUtilidad[];
     /** null: antes del inicio, o el rol no ve el reparto. */
     fondo: FondoVehiculo | null;
+    /** Reparto de este carro aprobado en el mes (su fondo es la foto de ese dia). */
+    aprobado?: { por: string | null; en: string } | null;
     /** La nomina cargada al carro (paso 4) concepto por concepto: sueldo, %, rojo, aportes y prestaciones. */
     nomina?: NominaVehiculo[];
   }>;
@@ -3012,7 +3014,12 @@ export const apiUtilidades = {
   simular: (mes: string, repartimos: Record<number, number>) => post<UtilidadesMes>(`/utilidades/${mes}/simular`, { repartimos }),
   /** Meses con reparto aprobado. */
   aprobados: () => get<string[]>("/utilidades/aprobados"),
-  /** Aprueba el mes con lo que se reparte (debe estar cerrado en Gastos y el anterior aprobado). */
+  /** Aprueba el reparto de un carro con lo que de verdad se le repartio (puede ser 0). */
+  aprobarVehiculo: (mes: string, vehiculoId: number, repartimos: number) =>
+    post<UtilidadesMes>(`/utilidades/${mes}/vehiculos/${vehiculoId}/aprobar`, { repartimos }),
+  /** Anula la aprobacion de un carro (su ultimo mes aprobado). */
+  anularVehiculo: (mes: string, vehiculoId: number) => del<UtilidadesMes>(`/utilidades/${mes}/vehiculos/${vehiculoId}/aprobar`),
+  /** Aprueba todos los carros que falten del mes con lo que se reparte de cada uno. */
   aprobar: (mes: string, repartimos: Record<number, number>) => post<UtilidadesMes>(`/utilidades/${mes}/aprobar`, { repartimos }),
   /** Anula la aprobacion (solo el ultimo mes aprobado). */
   anular: (mes: string) => del<UtilidadesMes>(`/utilidades/${mes}/aprobar`),

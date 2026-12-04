@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1001 funciones, componentes, métodos y rutas en 150 archivos._
+_1003 funciones, componentes, métodos y rutas en 150 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (311)
+- [`src/api/cliente.ts`](#srcapiclientets) (313)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -1164,8 +1164,14 @@ _1001 funciones, componentes, métodos y rutas en 150 archivos._
   - **`apiUtilidades.aprobados()`** · _método_
     Meses con reparto aprobado.
 
+  - **`apiUtilidades.aprobarVehiculo(mes, vehiculoId, repartimos)`** · _método_
+    Aprueba el reparto de un carro con lo que de verdad se le repartio (puede ser 0).
+
+  - **`apiUtilidades.anularVehiculo(mes, vehiculoId)`** · _método_
+    Anula la aprobacion de un carro (su ultimo mes aprobado).
+
   - **`apiUtilidades.aprobar(mes, repartimos)`** · _método_
-    Aprueba el mes con lo que se reparte (debe estar cerrado en Gastos y el anterior aprobado).
+    Aprueba todos los carros que falten del mes con lo que se reparte de cada uno.
 
   - **`apiUtilidades.anular(mes)`** · _método_
     Anula la aprobacion (solo el ultimo mes aprobado).
@@ -4350,7 +4356,8 @@ _1001 funciones, componentes, métodos y rutas en 150 archivos._
 ### `src/paginas/seguimiento/LiquidarDueno.tsx`
 
 > Liquidacion a un dueno (docs/Liq duenos ejemplo.xlsx), como la de Pago a
-> terceros: se elige el grupo y sus viajes, se escriben los conceptos, se ve el
+> terceros: se elige el grupo (y, si se quiere, un solo carro del grupo: los
+> carros en sociedad tienen duenos distintos y se pagan aparte) y sus viajes, se escriben los conceptos, se ve el
 > total y se descarga en Excel; "Registrar pago" ademas marca los viajes como
 > pagados al dueno y guarda la liquidacion. Lo que no se pague pasa como saldo
 > pendiente a la siguiente.
@@ -4839,7 +4846,9 @@ _1001 funciones, componentes, métodos y rutas en 150 archivos._
 > viajes = lo que hay antes de repartir; menos la base (lo que se deja por si
 > el carro se accidenta o necesita un arreglo mayor) = disponible. El rol
 > total escribe cuanto se reparte de cada carro ("Repartimos"; se sugiere el
-> disponible), recalcula y aprueba. Debajo, lo que le toca a cada socio:
+> disponible), recalcula y aprueba carro por carro (o todos los que falten).
+> Un carro sin aprobar no repartio nada: su saldo pasa completo al mes
+> siguiente. Debajo, lo que le toca a cada socio:
 > su parte de lo repartido menos el 4 x 1000, su parte de lo liquidado menos
 > lo que el recibio, menos sus gastos propios = neto del mes.
 

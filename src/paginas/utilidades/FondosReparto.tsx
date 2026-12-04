@@ -4,7 +4,9 @@
  * viajes = lo que hay antes de repartir; menos la base (lo que se deja por si
  * el carro se accidenta o necesita un arreglo mayor) = disponible. El rol
  * total escribe cuanto se reparte de cada carro ("Repartimos"; se sugiere el
- * disponible), recalcula y aprueba. Debajo, lo que le toca a cada socio:
+ * disponible), recalcula y aprueba carro por carro (o todos los que falten).
+ * Un carro sin aprobar no repartio nada: su saldo pasa completo al mes
+ * siguiente. Debajo, lo que le toca a cada socio:
  * su parte de lo repartido menos el 4 x 1000, su parte de lo liquidado menos
  * lo que el recibio, menos sus gastos propios = neto del mes.
  */
@@ -36,6 +38,8 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
     setRepartimos(Object.fromEntries(datos.vehiculos.filter((v) => v.fondo).map((v) => [v.vehiculoId, String(v.fondo!.repartimos)])));
   }, [datos]);
   const editable = total && !u.aprobado;
+  // Carros que faltan por aprobar en el mes.
+  const sinAprobar = u.vehiculos.filter((v) => v.fondo && !v.aprobado);
   const antesDelInicio = u.mes < u.inicio;
   const montos = () => Object.fromEntries(Object.entries(repartimos).map(([k, v]) => [Number(k), Number(v || 0)]));
   const cambiado = u.vehiculos.some((v) => v.fondo && Number(repartimos[v.vehiculoId] ?? v.fondo.repartimos) !== v.fondo.repartimos);
@@ -107,7 +111,7 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
       celda: (v) =>
         !v.fondo ? (
           "-"
-        ) : editable ? (
+        ) : editable && !v.aprobado ? (
           <input
             type="number"
             min={0}
@@ -123,6 +127,58 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
         ),
     },
     num("Saldo final", (f) => f.saldoFinal, true),
+    {
+      id: "aprobado",
+      titulo: "Aprobacion",
+      valor: (v) => (v.aprobado ? "Aprobado" : "Sin aprobar"),
+      celda: (v) =>
+        !v.fondo ? (
+          "-"
+        ) : v.aprobado ? (
+          <span onClick={(e) => e.stopPropagation()}>
+            <Pastilla tono="ok">Aprobado</Pastilla>
+            <span className="dato-sec">
+              {v.aprobado.por ?? "-"} · {fechaCorta(v.aprobado.en.slice(0, 10))}
+            </span>
+            {total && (
+              <button
+                className="btn-link"
+                disabled={ocupado}
+                onClick={() =>
+                  window.confirm(`¿Anular la aprobacion de ${placaConGuion(v.placa)} en ${nombreMes(u.mes)}?`) &&
+                  hacer(async () => {
+                    await apiUtilidades.anularVehiculo(u.mes, v.vehiculoId);
+                    alCambiar();
+                  })
+                }
+              >
+                Anular
+              </button>
+            )}
+          </span>
+        ) : total ? (
+          <button
+            className="btn-secondary"
+            disabled={ocupado || !u.cerrado}
+            title={!u.cerrado ? "Primero cierra el mes en Gastos" : "Aprueba lo que de verdad se le repartio a este carro (puede ser 0)"}
+            onClick={(e) => {
+              e.stopPropagation();
+              const monto = Number(repartimos[v.vehiculoId] ?? v.fondo!.repartimos) || 0;
+              if (
+                window.confirm(`¿Aprobar ${placaConGuion(v.placa)} en ${nombreMes(u.mes)} repartiendo ${moneda(monto)}? Su saldo final pasa al mes siguiente.`)
+              )
+                void hacer(async () => {
+                  await apiUtilidades.aprobarVehiculo(u.mes, v.vehiculoId, monto);
+                  alCambiar();
+                });
+            }}
+          >
+            Aprobar
+          </button>
+        ) : (
+          <span className="dato-sec">Sin aprobar</span>
+        ),
+    },
   ];
 
   const columnasSocio: Columna<FilaSocio>[] = [
@@ -207,17 +263,19 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
           {editable && (
             <button
               className="btn-primary"
-              disabled={ocupado || !u.cerrado || u.pendientes.length > 0}
-              title={!u.cerrado ? "Primero cierra el mes en Gastos" : u.pendientes.length ? `Primero aprueba ${u.pendientes.join(", ")}` : undefined}
+              disabled={ocupado || !u.cerrado || !sinAprobar.length}
+              title={!u.cerrado ? "Primero cierra el mes en Gastos" : undefined}
               onClick={() =>
-                window.confirm(`¿Aprobar ${nombreMes(u.mes)} repartiendo ${moneda(totalRepartimos)}? Queda guardado tal como esta.`) &&
+                window.confirm(
+                  `¿Aprobar los ${sinAprobar.length} carros que faltan de ${nombreMes(u.mes)} con lo que dice "Repartimos" en cada uno? Queda guardado tal como esta.`,
+                ) &&
                 hacer(async () => {
                   await apiUtilidades.aprobar(u.mes, montos());
                   alCambiar();
                 })
               }
             >
-              Aprobar reparto
+              Aprobar los que faltan
             </button>
           )}
           {total && u.aprobado && (
@@ -250,7 +308,8 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
       )}
       {u.pendientes.length > 0 && (
         <div className="alert warning">
-          Faltan por aprobar {u.pendientes.map(nombreMes).join(", ")}: el saldo anterior de los fondos sale del ultimo mes aprobado (o del saldo inicial).
+          {u.pendientes.map(nombreMes).join(", ")} tiene carros sin aprobar: en esos carros no se repartio nada y todo su saldo paso al mes siguiente. Si se les
+          repartio algo, apruebalos alla con lo que se les dio.
         </div>
       )}
       {u.sinParticipacion.length > 0 && (

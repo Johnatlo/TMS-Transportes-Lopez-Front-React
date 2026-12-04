@@ -1,6 +1,7 @@
 /**
  * Liquidacion a un dueno (docs/Liq duenos ejemplo.xlsx), como la de Pago a
- * terceros: se elige el grupo y sus viajes, se escriben los conceptos, se ve el
+ * terceros: se elige el grupo (y, si se quiere, un solo carro del grupo: los
+ * carros en sociedad tienen duenos distintos y se pagan aparte) y sus viajes, se escriben los conceptos, se ve el
  * total y se descarga en Excel; "Registrar pago" ademas marca los viajes como
  * pagados al dueno y guarda la liquidacion. Lo que no se pague pasa como saldo
  * pendiente a la siguiente.
@@ -76,8 +77,15 @@ export default function LiquidarDueno({
   const sinPagar = (g: string) =>
     filas.filter((f) => f.grupo === g && !f.fechaPagoBeneficiario && f.valorEmpresa > 0).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
   /** Marcados de entrada: los que el cliente ya pago. */
-  const cobrados = (g: string) => new Set(sinPagar(g).filter((f) => f.fechaPagoEmpresa).map((f) => f.id));
+  const cobrados = (g: string) =>
+    new Set(
+      sinPagar(g)
+        .filter((f) => f.fechaPagoEmpresa)
+        .map((f) => f.id),
+    );
   const [marcados, setMarcados] = useState<Set<number>>(() => cobrados(grupoInicial));
+  // Un solo carro del grupo ("" = todos).
+  const [placa, setPlaca] = useState("");
   const [fecha, setFecha] = useState(hoyColombia());
   const [pagado, setPagado] = useState("");
   const [escritos, setEscritos] = useState<ConceptoEscrito[]>(() => leerBorrador(grupoInicial));
@@ -86,9 +94,11 @@ export default function LiquidarDueno({
 
   useEffect(() => guardarBorrador(grupo, escritos), [grupo, escritos]);
 
-  const viajes = sinPagar(grupo);
+  const placasGrupo = [...new Set(sinPagar(grupo).map((f) => f.placa))].sort();
+  const viajes = sinPagar(grupo).filter((f) => !placa || f.placa === placa);
   const elegidos = viajes.filter((v) => marcados.has(v.id));
-  const delGrupo = (historial.datos ?? []).filter((l) => l.grupo === grupo);
+  // Con un carro elegido: sus liquidaciones (de ahi sale su saldo pendiente); si no, las del grupo.
+  const delGrupo = (historial.datos ?? []).filter((l) => l.grupo === grupo && (!placa || l.filas.every((f) => f.placa === placa)));
   const automaticos = conceptosAutomaticos(elegidos, delGrupo[0] ?? null);
   const manuales: ConceptoLiquidacion[] = escritos.filter(conceptoValido).map((c) => {
     const v = evaluarExpresion(c.valor) ?? 0;
@@ -105,9 +115,17 @@ export default function LiquidarDueno({
   function elegirGrupo(g: string) {
     setGrupo(g);
     setNombre(g);
+    setPlaca("");
     setMarcados(cobrados(g));
     setEscritos(leerBorrador(g));
     setPagado("");
+  }
+
+  /** Liquida solo un carro del grupo: sus viajes cobrados, y a su nombre. */
+  function elegirPlaca(p: string) {
+    setPlaca(p);
+    setNombre(p ? `${grupo} ${p}` : grupo);
+    setMarcados(new Set([...cobrados(grupo)].filter((id) => !p || filas.find((f) => f.id === id)?.placa === p)));
   }
 
   const alternar = (id: number) =>
@@ -130,7 +148,14 @@ export default function LiquidarDueno({
         setEnviando(false);
         return;
       }
-      const nueva = await apiSeguimiento.registrarLiquidacionDueno({ grupo, nombre: l.nombre, fecha, ids: elegidos.map((v) => v.id), conceptos, pagado: valorPagado });
+      const nueva = await apiSeguimiento.registrarLiquidacionDueno({
+        grupo,
+        nombre: l.nombre,
+        fecha,
+        ids: elegidos.map((v) => v.id),
+        conceptos,
+        pagado: valorPagado,
+      });
       setEscritos([]);
       guardarBorrador(grupo, []);
       await descargarLiquidacionDueno(nueva);
@@ -186,6 +211,19 @@ export default function LiquidarDueno({
             ))}
           </select>
         </div>
+        {placasGrupo.length > 1 && (
+          <div>
+            <label>Vehiculo</label>
+            <select value={placa} onChange={(e) => elegirPlaca(e.target.value)}>
+              <option value="">Todos los del grupo</option>
+              {placasGrupo.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div>
           <label>A nombre de</label>
           <input value={nombre} maxLength={80} onChange={(e) => setNombre(e.target.value)} />
@@ -258,10 +296,20 @@ export default function LiquidarDueno({
             return (
               <tr key={i}>
                 <td>
-                  <input aria-label="Descripcion del concepto" value={c.descripcion} maxLength={300} placeholder="Sueldo, peajes, cuota del credito..." onChange={(e) => cambiar(i, { descripcion: e.target.value })} />
+                  <input
+                    aria-label="Descripcion del concepto"
+                    value={c.descripcion}
+                    maxLength={300}
+                    placeholder="Sueldo, peajes, cuota del credito..."
+                    onChange={(e) => cambiar(i, { descripcion: e.target.value })}
+                  />
                 </td>
                 <td style={{ width: 160 }}>
-                  <select aria-label="Se suma o se descuenta" value={c.suma ? "suma" : "resta"} onChange={(e) => cambiar(i, { suma: e.target.value === "suma" })}>
+                  <select
+                    aria-label="Se suma o se descuenta"
+                    value={c.suma ? "suma" : "resta"}
+                    onChange={(e) => cambiar(i, { suma: e.target.value === "suma" })}
+                  >
                     <option value="resta">Descuenta</option>
                     <option value="suma">Suma</option>
                   </select>
@@ -270,7 +318,7 @@ export default function LiquidarDueno({
                   <input aria-label="Valor del concepto" value={c.valor} placeholder="0" onChange={(e) => cambiar(i, { valor: e.target.value })} />
                 </td>
                 <td className="num" style={{ width: 120 }}>
-                  {v === null ? (c.valor.trim() ? <span className="texto-vencido">No se entiende</span> : "-") : moneda(Math.round(c.suma ? v : -v))}
+                  {v === null ? c.valor.trim() ? <span className="texto-vencido">No se entiende</span> : "-" : moneda(Math.round(c.suma ? v : -v))}
                 </td>
                 <td style={{ width: 70 }}>
                   <button className="btn-link" onClick={() => setEscritos(escritos.filter((_, j) => j !== i))}>
@@ -329,7 +377,10 @@ export default function LiquidarDueno({
 
       {delGrupo.length > 0 && (
         <>
-          <h4>Liquidaciones registradas de {grupo}</h4>
+          <h4>
+            Liquidaciones registradas de {grupo}
+            {placa ? ` (${placa})` : ""}
+          </h4>
           <table className="tabla tabla-compacta">
             <tbody>
               {delGrupo.map((a, i) => (
@@ -355,8 +406,8 @@ export default function LiquidarDueno({
         </>
       )}
       <div className="dato-sec" style={{ marginTop: "0.5rem" }}>
-        Salen los viajes con flete sin pagar al dueno; vienen marcados los que el cliente ya pago. "Registrar pago" les pone esta
-        fecha de pago y guarda la liquidacion.
+        Salen los viajes con flete sin pagar al dueno; vienen marcados los que el cliente ya pago. "Registrar pago" les pone esta fecha de pago y guarda la
+        liquidacion.
       </div>
     </Modal>
   );
