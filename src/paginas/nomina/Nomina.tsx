@@ -123,7 +123,10 @@ function Liquidaciones({
   const problemas = n?.lineas.filter((l) => l.problema) ?? [];
   /** Conductores ya liquidados en Cuentas conductores con su costo cargado (al cerrar no se cargan otra vez). */
   const liquidados = n?.lineas.filter((l) => l.liquidada) ?? [];
-  const aGastos = n?.lineas.filter((l) => !(l.liquidada && l.liquidada.costo !== null)).reduce((s, l) => s + l.gasto.total + (l.rojoGasto ?? 0), 0) ?? 0;
+  const aGastos =
+    n?.lineas
+      .filter((l) => !(l.liquidada && l.liquidada.completa !== false && l.liquidada.costo !== null))
+      .reduce((s, l) => s + l.gasto.total + (l.rojoGasto ?? 0), 0) ?? 0;
   const faltan = n
     ? empleados.filter((e) => !n.lineas.some((l) => l.empleadoId === e.id) && e.fechaIngreso <= n.hasta && (!e.fechaRetiro || e.fechaRetiro >= n.desde))
     : [];
@@ -518,7 +521,11 @@ function FilaLinea({
       {l.liquidada && (
         <tr className="fila-liquidada">
           <td colSpan={13}>
-            <Pastilla tono="ok">Liquidado el {fechaCorta(l.liquidada.fechaPago)} en Cuentas conductores</Pastilla>{" "}
+            {l.liquidada.completa === false ? (
+              <Pastilla tono="aviso">Liquidado solo en {(l.liquidada.placas ?? []).join(", ")}: falta en sus otros carros (Cuentas conductores)</Pastilla>
+            ) : (
+              <Pastilla tono="ok">Liquidado el {fechaCorta(l.liquidada.fechaPago)} en Cuentas conductores</Pastilla>
+            )}{" "}
             <span className="dato-sec">
               {l.liquidada.viajes} viaje(s) · producido {moneda(l.liquidada.producido + l.liquidada.integro)} · neto {moneda(l.liquidada.neto)} · se le pago{" "}
               {moneda(l.liquidada.totalPagado)} ·{" "}

@@ -2612,6 +2612,10 @@ export interface LineaNomina {
     costo: number | null;
     /** El rojo de sus viajes que paso a su nomina al liquidarlo (negativo: adelanto del sueldo que ya recibio). */
     rojoViajes?: number;
+    /** false: liquidado solo en algunos de sus carros. */
+    completa?: boolean;
+    /** Liquidado por carro: las placas ya liquidadas (null: todos de una vez). */
+    placas?: string[] | null;
   } | null;
 }
 
@@ -3195,6 +3199,21 @@ export interface LiquidacionConductor {
   congelada?: boolean;
   /** Lo que se cargo a los vehiculos al liquidarlo (su nomina); null o ausente si no se cargo nada. */
   costoVehiculos?: number | null;
+  /** Manejo varios carros en el mes: su liquidacion por carro (cada dueno paga lo de su carro). */
+  partes?: ParteLiquidacion[];
+  /** Placa de la liquidacion por carro en que se descontaron los prestamos del mes. */
+  prestamosEn?: string | null;
+  /** Por carro: cuantos carros van liquidados de cuantos. */
+  parcial?: { liquidadas: number; de: number } | null;
+}
+
+/** La liquidacion de un conductor en uno de sus carros del mes. */
+export interface ParteLiquidacion extends Omit<LiquidacionConductor, "partes" | "prestamosEn" | "parcial"> {
+  vehiculoId: number;
+  placa: string;
+  /** Su parte de la nomina del conductor (%). */
+  porcentaje: number;
+  viajesIds: number[];
 }
 
 /** Liquidacion de todos los conductores de un mes. */
@@ -3311,9 +3330,12 @@ export const apiConductores = {
   /** Liquidacion de cada conductor en un mes. */
   liquidacion: (mes: string) => get<LiquidacionMes>(`/conductores/liquidacion?mes=${mes}`),
   /** Marca pagada la liquidacion de un conductor. */
-  pagar: (empleadoId: number, mes: string, fechaPago: string) => put<LiquidacionMes>(`/conductores/liquidacion/${empleadoId}/${mes}/pago`, { fechaPago }),
+  /** Liquida al conductor; por carro: { vehiculoId, conPrestamos } (descontar ahi los prestamos del mes). */
+  pagar: (empleadoId: number, mes: string, fechaPago: string, carro?: { vehiculoId: number; conPrestamos: boolean }) =>
+    put<LiquidacionMes>(`/conductores/liquidacion/${empleadoId}/${mes}/pago`, { fechaPago, ...carro }),
   /** Quita la marca de pagada. */
-  quitarPago: (empleadoId: number, mes: string) => del<LiquidacionMes>(`/conductores/liquidacion/${empleadoId}/${mes}/pago`),
+  quitarPago: (empleadoId: number, mes: string, vehiculoId?: number) =>
+    del<LiquidacionMes>(`/conductores/liquidacion/${empleadoId}/${mes}/pago${vehiculoId ? `?vehiculoId=${vehiculoId}` : ""}`),
 };
 
 /** Un registro de la bitacora de Control interno: que se creo, cambio o borro, quien y cuando. */

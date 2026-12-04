@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1003 funciones, componentes, métodos y rutas en 150 archivos._
+_1004 funciones, componentes, métodos y rutas en 150 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (313)
@@ -229,7 +229,7 @@ _1003 funciones, componentes, métodos y rutas en 150 archivos._
 - [`src/paginas/Usuarios.tsx`](#srcpaginasusuariostsx) (4)
 - [`src/paginas/conductores/CuentasViaje.tsx`](#srcpaginasconductorescuentasviajetsx) (4)
 - [`src/paginas/conductores/FletesConductor.tsx`](#srcpaginasconductoresfletesconductortsx) (5)
-- [`src/paginas/conductores/Liquidacion.tsx`](#srcpaginasconductoresliquidaciontsx) (8)
+- [`src/paginas/conductores/Liquidacion.tsx`](#srcpaginasconductoresliquidaciontsx) (9)
 - [`src/paginas/conductores/LiquidacionConductores.tsx`](#srcpaginasconductoresliquidacionconductorestsx) (1)
 - [`src/paginas/conductores/Prestamos.tsx`](#srcpaginasconductoresprestamostsx) (2)
 - [`src/paginas/conductores/calculos.ts`](#srcpaginasconductorescalculosts) (10)
@@ -1269,10 +1269,11 @@ _1003 funciones, componentes, métodos y rutas en 150 archivos._
   - **`apiConductores.liquidacion(mes)`** · _método_
     Liquidacion de cada conductor en un mes.
 
-  - **`apiConductores.pagar(empleadoId, mes, fechaPago)`** · _método_
+  - **`apiConductores.pagar(empleadoId, mes, fechaPago, carro)`** · _método_
     Marca pagada la liquidacion de un conductor.
+    Liquida al conductor; por carro: { vehiculoId, conPrestamos } (descontar ahi los prestamos del mes).
 
-  - **`apiConductores.quitarPago(empleadoId, mes)`** · _método_
+  - **`apiConductores.quitarPago(empleadoId, mes, vehiculoId)`** · _método_
     Quita la marca de pagada.
 
 - **`consultaDe(f)`** · _función_
@@ -2642,6 +2643,12 @@ _1003 funciones, componentes, métodos y rutas en 150 archivos._
   Viajes del conductor cerca del cierre que cuentan en otro mes (la ultima
   semana del periodo anterior o la primera del siguiente, o los que se
   sacaron de este): "Traer" los pasa a la liquidacion de este mes.
+
+- **`LiquidacionPorCarro({...})`** · _componente React_
+  Liquidacion por carro de un conductor que manejo varios en el mes: cada
+  dueno paga lo de su carro. La nomina se parte como su costo en la nomina y
+  el rojo es el de los viajes de cada carro; los prestamos del mes se
+  descuentan en el carro que se elija (si no, en el ultimo que se liquide).
 
 - **`HojaConductor({...})`** · _componente React_
   La hoja que se le envia al conductor (la parte gris del cuadro SWK-973):

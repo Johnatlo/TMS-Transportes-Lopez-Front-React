@@ -22,7 +22,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { apiConductores, hoyColombia, moneda } from "../../api/cliente";
-import type { LiquidacionConductor, PrestamoLinea, ViajeConductor } from "../../api/cliente";
+import type { LiquidacionConductor, ParteLiquidacion, PrestamoLinea, ViajeConductor } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
 import Indicador from "../../componentes/Indicador";
@@ -130,9 +130,13 @@ export default function Liquidacion({ mes, empresa, irACuentas }: { mes: string;
       id: "estado",
       titulo: "Estado",
       filtrable: true,
-      valor: (c) => (c.pagada ? "Liquidada" : "Por liquidar"),
+      valor: (c) => (c.pagada ? "Liquidada" : c.parcial?.liquidadas ? "Liquidada en parte" : "Por liquidar"),
       celda: (c) =>
-        c.pagada ? (
+        !c.pagada && c.parcial?.liquidadas ? (
+          <Pastilla tono="aviso">
+            {c.parcial.liquidadas} de {c.parcial.de} carros
+          </Pastilla>
+        ) : c.pagada ? (
           <>
             <Pastilla tono="ok">Liquidada</Pastilla>
             <span className="dato-sec">{fechaCorta(c.pagada.fechaPago)}</span>
@@ -319,7 +323,14 @@ function DetalleLiquidacion({
         </table>
       </div>
       <div className="detalle-tanqueo-pie">
-        {c.pagada ? (
+        {c.partes ? (
+          <>
+            <span className="dato-sec">Manejo {c.partes.length} carros este mes: se liquida carro por carro (abajo), cada dueno paga lo de su carro.</span>
+            <button className="btn-secondary" onClick={() => setVerHoja(true)} disabled={c.totalAPagar === null}>
+              Hoja de todo el mes
+            </button>
+          </>
+        ) : c.pagada ? (
           <>
             <Pastilla tono="ok">
               Liquidado el {fechaCorta(c.pagada.fechaPago)} por {moneda(c.pagada.total)}
@@ -368,6 +379,7 @@ function DetalleLiquidacion({
         )}
       </div>
       {verHoja && <HojaConductor c={c} mes={mes} viajes={viajes} alCerrar={() => setVerHoja(false)} />}
+      {c.partes && <LiquidacionPorCarro c={c} mes={mes} viajes={viajes} accion={accion} />}
       {viajes.length > 0 && (
         <div style={{ marginTop: "0.8rem" }}>
           <h5 style={{ margin: "0 0 0.3rem" }}>Sus viajes</h5>
@@ -584,6 +596,143 @@ function TraerDelCierre({
 }
 
 /**
+ * Liquidacion por carro de un conductor que manejo varios en el mes: cada
+ * dueno paga lo de su carro. La nomina se parte como su costo en la nomina y
+ * el rojo es el de los viajes de cada carro; los prestamos del mes se
+ * descuentan en el carro que se elija (si no, en el ultimo que se liquide).
+ */
+function LiquidacionPorCarro({
+  c,
+  mes,
+  viajes,
+  accion,
+}: {
+  c: LiquidacionConductor;
+  mes: string;
+  viajes: ViajeConductor[];
+  accion: (fn: () => Promise<unknown>) => Promise<void>;
+}) {
+  const [fechaPago, setFechaPago] = useState(hoyColombia());
+  const [conPrestamos, setConPrestamos] = useState<number | null>(null);
+  const [hoja, setHoja] = useState<ParteLiquidacion | null>(null);
+  const partes = c.partes ?? [];
+  const sinPagar = partes.filter((p) => !p.pagada);
+  const prestamosPendientes = c.prestamos > 0 && !c.prestamosEn;
+  const descuentaAqui = (p: ParteLiquidacion) => prestamosPendientes && !p.pagada && (sinPagar.length === 1 || conPrestamos === p.vehiculoId);
+  // La parte con lo que se le pagaria (con los prestamos si se descuentan ahi).
+  const conTotal = (p: ParteLiquidacion): ParteLiquidacion =>
+    descuentaAqui(p) ? { ...p, prestamos: c.prestamos, prestamosDetalle: c.prestamosDetalle, totalAPagar: (p.totalAPagar ?? 0) - c.prestamos } : p;
+  return (
+    <div style={{ marginTop: "0.8rem" }}>
+      <h5 style={{ margin: "0 0 0.3rem" }}>Liquidacion por carro</h5>
+      <p className="dato-sec" style={{ margin: "0 0 0.4rem" }}>
+        Su nomina se parte como su costo en la nomina: lo del producido segun lo que gano en cada carro y lo demas por los dias que tuvo cada uno. El rojo es el
+        de los viajes de cada carro.
+        {prestamosPendientes && " Los prestamos del mes se descuentan en el carro que marques (si no, en el ultimo que liquides)."}
+        {c.prestamosEn && ` Los prestamos del mes se descontaron en ${placaConGuion(c.prestamosEn)}.`}
+      </p>
+      <table className="tabla tabla-compacta">
+        <thead>
+          <tr>
+            <th>Carro</th>
+            <th className="num">Parte de la nomina</th>
+            <th className="num">Viajes</th>
+            <th className="num">Producido</th>
+            <th className="num">Neto nomina</th>
+            <th className="num">Rojo</th>
+            {prestamosPendientes && <th>Prestamos</th>}
+            <th className="num">Total a pagar</th>
+            <th>Estado</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {partes.map((parte) => {
+            const p = conTotal(parte);
+            return (
+              <tr key={p.vehiculoId}>
+                <td>
+                  <strong>{placaConGuion(p.placa)}</strong>
+                </td>
+                <td className="num">{p.porcentaje.toFixed(1)} %</td>
+                <td className="num">{p.viajes}</td>
+                <td className="num">{moneda(p.producido + (p.integro ?? 0))}</td>
+                <td className="num">{moneda(p.netoNomina ?? 0)}</td>
+                <td className="num">
+                  <Saldo valor={p.saldoCuentas} />
+                </td>
+                {prestamosPendientes && (
+                  <td>
+                    {!p.pagada && (
+                      <label title={sinPagar.length === 1 ? "Es el ultimo carro: los prestamos se descuentan aqui" : undefined}>
+                        <input
+                          type="checkbox"
+                          checked={descuentaAqui(p)}
+                          disabled={sinPagar.length === 1}
+                          onChange={(e) => setConPrestamos(e.target.checked ? p.vehiculoId : null)}
+                        />{" "}
+                        - {moneda(c.prestamos)}
+                      </label>
+                    )}
+                  </td>
+                )}
+                <td className="num">
+                  <strong className={(p.totalAPagar ?? 0) < 0 ? "texto-vencido" : undefined}>{moneda(p.totalAPagar ?? 0)}</strong>
+                </td>
+                <td>
+                  {p.pagada ? (
+                    <>
+                      <Pastilla tono="ok">Liquidado</Pastilla>
+                      <span className="dato-sec">{fechaCorta(p.pagada.fechaPago)}</span>
+                    </>
+                  ) : (
+                    <Pastilla tono="aviso">Por liquidar</Pastilla>
+                  )}
+                </td>
+                <td>
+                  <button className="btn-link" onClick={() => setHoja(p)}>
+                    Hoja
+                  </button>{" "}
+                  {p.pagada ? (
+                    <button
+                      className="btn-link"
+                      onClick={() =>
+                        window.confirm(
+                          `¿Quitar la liquidacion de ${c.nombre} en ${placaConGuion(p.placa)}? Tambien se quita su nomina de los gastos de ese carro.`,
+                        ) && accion(() => apiConductores.quitarPago(c.empleadoId, mes, p.vehiculoId))
+                      }
+                    >
+                      Quitar
+                    </button>
+                  ) : (
+                    <button
+                      className="btn-primary"
+                      onClick={() =>
+                        window.confirm(
+                          `¿Liquidar a ${c.nombre} en ${placaConGuion(p.placa)} por ${moneda(p.totalAPagar)}? Su parte de la nomina se carga de una vez a los gastos de ese carro.`,
+                        ) && accion(() => apiConductores.pagar(c.empleadoId, mes, fechaPago, { vehiculoId: p.vehiculoId, conPrestamos: descuentaAqui(p) }))
+                      }
+                    >
+                      Liquidar
+                    </button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {sinPagar.length > 0 && (
+        <label style={{ display: "inline-block", marginTop: "0.4rem" }}>
+          <span className="dato-sec">Fecha de liquidacion</span> <input type="date" value={fechaPago} onChange={(e) => setFechaPago(e.target.value)} />
+        </label>
+      )}
+      {hoja && <HojaConductor c={hoja} mes={mes} viajes={viajes.filter((v) => hoja.viajesIds.includes(v.cuadroViajeId))} alCerrar={() => setHoja(null)} />}
+    </div>
+  );
+}
+
+/**
  * La hoja que se le envia al conductor (la parte gris del cuadro SWK-973):
  * sus viajes con el flete conductor, lo que recibio (anticipos y
  * transferencias), lo que gasto y el rojo; y el resumen de su liquidacion: el
@@ -592,7 +741,17 @@ function TraerDelCierre({
  * se le haya descontado algo este mes o no.
  * "Imprimir" la imprime o la guarda en PDF (solo la hoja, en blanco y negro).
  */
-function HojaConductor({ c, mes, viajes, alCerrar }: { c: LiquidacionConductor; mes: string; viajes: ViajeConductor[]; alCerrar: () => void }) {
+function HojaConductor({
+  c,
+  mes,
+  viajes,
+  alCerrar,
+}: {
+  c: LiquidacionConductor | ParteLiquidacion;
+  mes: string;
+  viajes: ViajeConductor[];
+  alCerrar: () => void;
+}) {
   const n = c.nomina;
   const suma = (f: (v: ViajeConductor) => number) => viajes.reduce((s, v) => s + f(v), 0);
   const rojo = (v: ViajeConductor) => v.cuenta?.saldo ?? 0;
@@ -602,7 +761,10 @@ function HojaConductor({ c, mes, viajes, alCerrar }: { c: LiquidacionConductor; 
     <div className="hoja-conductor">
       <header className="hoja-conductor-cabeza">
         <div>
-          <strong>{c.nombre}</strong>
+          <strong>
+            {c.nombre}
+            {"placa" in c ? ` - ${placaConGuion(c.placa)}` : ""}
+          </strong>
           <span className="dato-sec">
             Liquidacion de {nombreMes(mes)} ({textoPeriodo(mes)})
           </span>
