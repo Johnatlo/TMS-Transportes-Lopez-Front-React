@@ -225,6 +225,12 @@ function Liquidaciones({
                   <th>Empleado</th>
                   <th>Vehiculo</th>
                   <th className="num">Dias</th>
+                  <th
+                    className="num"
+                    title="Sueldo basico que se le paga este mes. Se puede cambiar (incluso a 0): los aportes y prestaciones se calculan igual sobre el basico legal"
+                  >
+                    Sueldo basico
+                  </th>
                   <th className="num">Producido conductor</th>
                   <th className="num">Salarial</th>
                   <th className="num">Viaticos</th>
@@ -335,7 +341,9 @@ function FilaLinea({
   opciones: OpcionesGastos;
   abierta: boolean;
   alAbrir: () => void;
-  alCambiar: (d: Partial<Pick<LineaNomina, "dias" | "producido" | "producidoManual" | "vehiculoId" | "ajuste" | "notaAjuste">> & CambioGasto) => void;
+  alCambiar: (
+    d: Partial<Pick<LineaNomina, "dias" | "producido" | "producidoManual" | "vehiculoId" | "ajuste" | "notaAjuste" | "sueldoMes">> & CambioGasto,
+  ) => void;
   /** Abre los viajes que suman el producido. */
   alVerViajes: () => void;
   /** Lo que se descuenta de un prestamo en el mes del producido (null = no se descuenta). */
@@ -391,6 +399,20 @@ function FilaLinea({
           )}
         </td>
         <td className="num">{borrador ? <CampoValor valor={l.dias} ancho="4rem" alGuardar={(v) => alCambiar({ dias: v })} /> : l.dias}</td>
+        {/* Sueldo basico del mes: se puede cambiar (incluso a 0); los aportes y prestaciones siguen sobre el basico legal. */}
+        <td className="num">
+          <CampoValor valor={c.basico} disabled={!borrador} ancho="6.5rem" alGuardar={(v) => alCambiar({ sueldoMes: v })} />
+          {l.sueldoMes !== null && l.sueldoMes !== undefined && (
+            <span className="dato-sec producido-origen">
+              A mano (aportes sobre el basico legal)
+              {borrador && (
+                <button className="btn-link" onClick={() => alCambiar({ sueldoMes: null })}>
+                  Usar el normal
+                </button>
+              )}
+            </span>
+          )}
+        </td>
         <td className="num">
           {conductor ? (
             <>
@@ -495,7 +517,7 @@ function FilaLinea({
       </tr>
       {l.liquidada && (
         <tr className="fila-liquidada">
-          <td colSpan={12}>
+          <td colSpan={13}>
             <Pastilla tono="ok">Liquidado el {fechaCorta(l.liquidada.fechaPago)} en Cuentas conductores</Pastilla>{" "}
             <span className="dato-sec">
               {l.liquidada.viajes} viaje(s) · producido {moneda(l.liquidada.producido + l.liquidada.integro)} · neto {moneda(l.liquidada.neto)} · se le pago{" "}
@@ -510,13 +532,13 @@ function FilaLinea({
       )}
       {abierta && (
         <tr>
-          <td colSpan={12}>
+          <td colSpan={13}>
             {/* Por colores, como en Rentabilidad: lo del empleado, los aportes, las provisiones y lo que se le paga. */}
             <div className="detalle-nomina-desglose">
               <table className="tabla tabla-compacta desglose">
                 <tbody className="desglose-empresa">
                   <Titulo t="Empleado" />
-                  <Renglon t="Salario basico" v={c.basico} />
+                  <Renglon t={l.sueldoMes !== null && l.sueldoMes !== undefined ? "Salario basico (a mano)" : "Salario basico"} v={c.basico} />
                   <Renglon t="Auxilio de transporte" v={c.auxilio} />
                   {conductor && <Renglon t={`Sueldo variable (${l.entrada.pctSalarial} % del producido)`} v={c.variable} />}
                   {conductor && <Renglon t={`Viaticos (${l.entrada.pctViaticos} %, no salarial)`} v={c.viaticos} />}
@@ -534,7 +556,9 @@ function FilaLinea({
                   <Renglon t="Pension" v={c.pensionEmpleador} />
                   <Renglon t={`ARL riesgo ${["", "I", "II", "III", "IV", "V"][l.entrada.riesgoArl]}`} v={c.arl} />
                   <Renglon t="Caja de compensacion" v={c.caja} />
-                  {c.ibc !== c.salarial && <Renglon t="IBC (con exceso no salarial)" v={c.ibc} />}
+                  {c.ibc !== c.salarial && (
+                    <Renglon t={c.ibc !== (c.baseSalarial ?? c.salarial) ? "IBC (con exceso no salarial)" : "IBC (basico legal)"} v={c.ibc} />
+                  )}
                 </tbody>
                 <tbody className="desglose-dueno">
                   <Titulo t="Provisiones" />
@@ -542,6 +566,7 @@ function FilaLinea({
                   <Renglon t="Cesantias" v={c.cesantias} />
                   <Renglon t="Intereses de cesantias" v={c.interesesCesantias} />
                   <Renglon t="Vacaciones" v={c.vacaciones} />
+                  {(c.aportesAsumidos ?? 0) > 0 && <Renglon t="Salud y pension del empleado (las asume la empresa)" v={c.aportesAsumidos ?? 0} />}
                   {c.ajuste !== 0 && <Renglon t="Ajuste" v={c.ajuste} />}
                   <Renglon t="Costo del empleador" v={c.costoEmpleador} total />
                   <Renglon t="Costo total" v={c.costoTotal} total />

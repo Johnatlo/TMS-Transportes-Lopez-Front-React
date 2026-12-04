@@ -33,6 +33,7 @@ export const CONCEPTOS_GASTO: Array<[keyof LineaNomina["calculo"], string]> = [
   ["cesantias", "Cesantias"],
   ["interesesCesantias", "Intereses de cesantias"],
   ["vacaciones", "Vacaciones"],
+  ["aportesAsumidos", "Aportes del empleado que asume la empresa"],
   ["ajuste", "Ajuste"],
 ];
 
@@ -40,7 +41,7 @@ export const CONCEPTOS_GASTO: Array<[keyof LineaNomina["calculo"], string]> = [
 const GRUPOS_GASTO: Array<[string, string, string[]]> = [
   ["desglose-empresa", "Sueldo", ["basico", "auxilio", "variable", "viaticos"]],
   ["desglose-tercero", "Aportes", ["saludEmpleador", "upcAdicional", "pensionEmpleador", "arl", "caja"]],
-  ["desglose-dueno", "Provisiones", ["prima", "cesantias", "interesesCesantias", "vacaciones", "ajuste"]],
+  ["desglose-dueno", "Provisiones", ["prima", "cesantias", "interesesCesantias", "vacaciones", "aportesAsumidos", "ajuste"]],
 ];
 
 /** Cambios que se mandan de una linea. */

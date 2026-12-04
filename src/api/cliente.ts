@@ -2515,6 +2515,10 @@ export type DatosEmpleado = Omit<Empleado, "id" | "placa" | "vehiculos" | "vehic
 /** El calculo de una linea de nomina. */
 export interface CalculoNomina {
   basico: number;
+  /** Base de aportes y prestaciones (con sueldo a mano: el basico legal + el variable). */
+  baseSalarial?: number;
+  /** Salud y pension del empleado que asume la empresa (sueldo a mano que no alcanza). */
+  aportesAsumidos?: number;
   variable: number;
   salarial: number;
   viaticos: number;
@@ -2558,6 +2562,8 @@ export interface LineaNomina {
   /** Viajes con flete conductor INTEGRO: se pagan completos, no van al %. */
   integro: number;
   porVehiculo: Array<{ vehiculoId: number; placa: string; producido: number; integro?: number; viajes: number; sinTarifa: number }>;
+  /** Sueldo basico del mes escrito a mano (puede ser 0); null = el normal. */
+  sueldoMes?: number | null;
   ajuste: number;
   notaAjuste: string | null;
   entrada: { riesgoArl: number; pctSalarial: number; pctViaticos: number };
