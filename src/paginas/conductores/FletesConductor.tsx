@@ -252,7 +252,7 @@ function VentanaFlete({ tarifa, alCerrar, alCambiar }: { tarifa: TarifaConductor
           <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoFleteConductor)}>
             <option value="FIJO">Fijo por viaje (se le saca el %)</option>
             <option value="TON">Por tonelada (x las toneladas reales; se le saca el %)</option>
-            <option value="INTEGRO">Integro por viaje (se le paga completo, sin %)</option>
+            <option value="INTEGRO">Integro por viaje (completo al sueldo; entra a la base de viaticos)</option>
           </select>
         </div>
         <div>
