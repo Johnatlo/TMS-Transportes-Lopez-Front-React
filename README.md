@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1004 funciones, componentes, métodos y rutas en 150 archivos._
+_1021 funciones, componentes, métodos y rutas en 152 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (313)
+- [`src/api/cliente.ts`](#srcapiclientets) (315)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -306,6 +306,7 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 - [`src/paginas/seguimiento/liquidacionDuenos.ts`](#srcpaginasseguimientoliquidacionduenosts) (7)
 - [`src/paginas/seguimiento/liquidacionPago.ts`](#srcpaginasseguimientoliquidacionpagots) (3)
 - [`src/paginas/seguimiento/liquidacionTerceros.ts`](#srcpaginasseguimientoliquidaciontercerosts) (2)
+- [`src/paginas/utilidades/AjusteHistorico.tsx`](#srcpaginasutilidadesajustehistoricotsx) (4)
 - [`src/paginas/utilidades/CuentaVehiculo.tsx`](#srcpaginasutilidadescuentavehiculotsx) (2)
 - [`src/paginas/utilidades/DesgloseVehiculo.tsx`](#srcpaginasutilidadesdesglosevehiculotsx) (5)
 - [`src/paginas/utilidades/Empresa.tsx`](#srcpaginasutilidadesempresatsx) (3)
@@ -316,6 +317,7 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
+- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (11)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
 - [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (5)
 - [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
@@ -1178,6 +1180,12 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 
   - **`apiUtilidades.fondos()`** · _método_
     Base y saldo inicial del fondo de cada vehiculo.
+
+  - **`apiUtilidades.ajusteHistorico()`** · _método_
+    El ajuste historico guardado (solo total; null si nunca se ha guardado).
+
+  - **`apiUtilidades.guardarAjusteHistorico(datos)`** · _método_
+    Guarda el ajuste historico (solo total).
 
   - **`apiUtilidades.guardarFondo(vehiculoId, d)`** · _método_
     Cambia la base y el saldo inicial del fondo de un vehiculo.
@@ -4770,6 +4778,26 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 - **`numeroONulo(t)`** · _función_
   Texto del formulario a numero; vacio = null.
 
+### `src/paginas/utilidades/AjusteHistorico.tsx`
+
+> Reparto a socios > Ajuste historico (solo el rol total): calculo
+> promediado de lo que no se les cobro a los carros antes de SOFI (aportes y
+> prestaciones de sus conductores y su parte de la oficina), con todo
+> editable porque nada se sabe con certeza (ver calculoAjusteHistorico.ts). Se
+> guarda en el servidor para seguirlo ajustando; el calculo es del navegador.
+
+- **`Numero({...})`** · _componente React_
+  Campo numerico que deja el texto mientras se escribe.
+
+- **`Mes({...})`** · _componente React_
+  Campo de mes (AAAA-MM); vacio = lo general.
+
+- **`exportar(a, r)`** · _función_
+  Descarga el ajuste en Excel: por carro, por socio, por carro y ano, y los parametros.
+
+- **`AjusteHistorico()`** · _componente React_
+  Pantalla del ajuste historico.
+
 ### `src/paginas/utilidades/CuentaVehiculo.tsx`
 
 > Cuenta del vehiculo (lo que era el cuadro SWK-973 en Excel): arriba cada
@@ -4938,6 +4966,8 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 > - Socios: la cuenta de cada socio (saldo, netos de cada mes y pagos).
 > - Reporte por socio: lo de un socio en el mes (sus carros, su reparto y su
 >   cuenta) para mostrarselo o descargarlo en Excel (ver ReporteSocio.tsx).
+> - Ajuste historico (solo total): lo que no se les cobro a los carros antes
+>   de SOFI (aportes, prestaciones y oficina), promediado (ver AjusteHistorico.tsx).
 > Las administrativas solo ven las participaciones (el reparto es del area
 > REPARTO). Aprobar y cambiar fondos, participaciones y socios: rol total.
 
@@ -4990,6 +5020,68 @@ _1004 funciones, componentes, métodos y rutas en 150 archivos._
 
 - **`FormularioSocio({...})`** · _componente React_
   Formulario para crear o cambiar un socio.
+
+### `src/paginas/utilidades/calculoAjusteHistorico.ts`
+
+> Ajuste historico (Reparto a socios > Ajuste historico): un calculo
+> promediado de lo que no se les cobro a los carros en los anos anteriores
+> a SOFI: los aportes y prestaciones de sus conductores (la parte de la
+> empresa; los cuadros solo llevaban salud y pension 4 + 4) y su parte de
+> los gastos de la oficina.
+>
+> Nada es fijo porque no se sabe con certeza: los parametros de cada ano, los
+> meses de cada carro, desde y hasta cuando la empresa pago los aportes o se
+> repartio la oficina (en general y por carro), lo que ya se cobraba y a
+> quien se le cobra. El calculo es mes a mes:
+> - Aportes y prestaciones de cada conductor del carro: sobre el basico (el
+>   minimo del ano) mas el % salarial del producido promedio del carro ese
+>   ano; con auxilio de transporte en la base de prima y cesantias si gana
+>   hasta 2 minimos. Menos lo que el cuadro ya le cargaba al carro (% sobre
+>   el basico).
+>   Las liquidaciones de los conductores que salieron ya van aqui: la prima,
+>   las cesantias, sus intereses y las vacaciones se causan mes a mes; lo
+>   extra (indemnizaciones, meses sin conductor) va en otros cargos.
+> - Oficina: el personal de oficina de cada momento (su sueldo con sus
+>   aportes y prestaciones, con los valores de cada ano) mas los otros gastos
+>   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
+>   los que les toca ese mes segun su peso (1 = parte igual). Les toca
+>   tambien a los que no se les va a cobrar: su parte la asume la empresa.
+> - Otros cargos (gastos o creditos que quedaron sin repartir, liquidaciones
+>   extra): su valor en partes iguales en sus meses, entre los carros dados o,
+>   sin carros, entre todos los del mes segun su peso.
+
+- **`anioDeLey(anio, smmlv, auxilio)`** · _función_
+  Un ano con los porcentajes de ley (ARL riesgo 4 de los conductores; salud de la empresa exonerada).
+
+- **`carroNuevo(placa, socios)`** · _función_
+  Un carro nuevo con todo lo general.
+
+- **`ajusteInicial(carros)`** · _función_
+  El ajuste de arranque: 2019 a julio de 2026, aportes desde 2021, con los carros dados.
+
+- **`mesesEntre(desde, hasta)`** · _función_
+  Meses "AAAA-MM" de desde a hasta (incluidos).
+
+- **`dentro(mes, desde, hasta)`** · _función_
+  true si el mes esta entre desde y hasta (vacios = sin limite).
+
+- **`c0(v)`** · _función_
+  Redondea a pesos.
+
+- **`n(v)`** · _función_
+  Un numero (lo que no lo sea, 0).
+
+- **`costoConductorMes(p, producido, pctSalarial)`** · _función_
+  Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba).
+
+- **`costoPersonaMes(p, x)`** · _función_
+  Lo que costaba al mes una persona de la oficina: su sueldo y, si tenia contrato, auxilio, aportes y prestaciones.
+
+- **`partirSocios(texto)`** · _función_
+  Los duenos de un carro: "Ana 60%; Luis 40%" -> [[Ana, 0.6], [Luis, 0.4]]; sin % reparte lo que falte por partes iguales.
+
+- **`calcularAjuste(a)`** · _función_
+  Calcula el ajuste mes a mes.
 
 ### `src/paginas/utilidades/cuadroCarro.ts`
 

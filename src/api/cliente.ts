@@ -3031,6 +3031,10 @@ export const apiUtilidades = {
   anular: (mes: string) => del<UtilidadesMes>(`/utilidades/${mes}/aprobar`),
   /** Base y saldo inicial del fondo de cada vehiculo. */
   fondos: () => get<ConfigFondo[]>("/utilidades/fondos"),
+  /** El ajuste historico guardado (solo total; null si nunca se ha guardado). */
+  ajusteHistorico: () => get<{ datos: unknown; actualizadoEn: string } | null>("/utilidades/ajuste-historico"),
+  /** Guarda el ajuste historico (solo total). */
+  guardarAjusteHistorico: (datos: unknown) => put<{ datos: unknown; actualizadoEn: string } | null>("/utilidades/ajuste-historico", { datos }),
   /** Cambia la base y el saldo inicial del fondo de un vehiculo. */
   guardarFondo: (vehiculoId: number, d: { base: number; saldoInicial: number; nota: string | null; desde?: string | null }) =>
     put<ConfigFondo[]>(`/utilidades/fondos/${vehiculoId}`, d),

@@ -8,10 +8,12 @@
  * - Socios: la cuenta de cada socio (saldo, netos de cada mes y pagos).
  * - Reporte por socio: lo de un socio en el mes (sus carros, su reparto y su
  *   cuenta) para mostrarselo o descargarlo en Excel (ver ReporteSocio.tsx).
+ * - Ajuste historico (solo total): lo que no se les cobro a los carros antes
+ *   de SOFI (aportes, prestaciones y oficina), promediado (ver AjusteHistorico.tsx).
  * Las administrativas solo ven las participaciones (el reparto es del area
  * REPARTO). Aprobar y cambiar fondos, participaciones y socios: rol total.
  */
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { apiUtilidades, hoyColombia } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { useSesion } from "../../ganchos/useSesion";
@@ -24,7 +26,9 @@ import ReporteSocio from "./ReporteSocio";
 import Socios from "./Socios";
 import { mesAnterior, nombreMes } from "./pasos";
 
-type Vista = "reparto" | "reporte" | "participaciones" | "socios";
+const AjusteHistorico = lazy(() => import("./AjusteHistorico"));
+
+type Vista = "reparto" | "reporte" | "participaciones" | "socios" | "ajuste";
 
 /** Pantalla del reparto a socios. */
 export default function RepartoSocios() {
@@ -42,6 +46,7 @@ export default function RepartoSocios() {
     ...(veReparto ? [["reparto", "Fondos y reparto"] as [Vista, string], ["reporte", "Reporte por socio"] as [Vista, string]] : []),
     ["participaciones", "Participaciones"],
     ...(veReparto ? [["socios", "Socios"] as [Vista, string]] : []),
+    ...(total ? [["ajuste", "Ajuste historico"] as [Vista, string]] : []),
   ];
 
   return (
@@ -65,7 +70,11 @@ export default function RepartoSocios() {
         </div>
       </div>
       {conMes && carga.datos && <PeriodoReparto u={carga.datos} editable={total} alCambiar={carga.recargar} />}
-      {vista === "socios" ? (
+      {vista === "ajuste" ? (
+        <Suspense fallback={<Cargando que="el ajuste" />}>
+          <AjusteHistorico />
+        </Suspense>
+      ) : vista === "socios" ? (
         <Socios editable={total} />
       ) : vista === "participaciones" ? (
         <Participaciones editable={total} />
