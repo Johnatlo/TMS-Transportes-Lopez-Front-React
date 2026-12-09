@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1037 funciones, componentes, métodos y rutas en 154 archivos._
+_1042 funciones, componentes, métodos y rutas en 155 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (317)
+- [`src/api/cliente.ts`](#srcapiclientets) (318)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -189,6 +189,7 @@ _1037 funciones, componentes, métodos y rutas en 154 archivos._
 - [`src/componentes/CumplirViaje.tsx`](#srccomponentescumplirviajetsx) (9)
 - [`src/componentes/DetalleViaje.tsx`](#srccomponentesdetalleviajetsx) (3)
 - [`src/componentes/DocumentosViaje.tsx`](#srccomponentesdocumentosviajetsx) (2)
+- [`src/componentes/ErroresRndc.tsx`](#srccomponenteserroresrndctsx) (4)
 - [`src/componentes/Estado.tsx`](#srccomponentesestadotsx) (4)
 - [`src/componentes/EstadoSincronizacion.tsx`](#srccomponentesestadosincronizaciontsx) (3)
 - [`src/componentes/FiltrosTabla.tsx`](#srccomponentesfiltrostablatsx) (2)
@@ -568,6 +569,9 @@ _1037 funciones, componentes, métodos y rutas en 154 archivos._
 
   - **`api.getHistorial()`** · _método_
     Todos los viajes, con el plazo del cumplido de los que ya descargaron.
+
+  - **`api.getErroresRndc()`** · _método_
+    Historial de los errores del RNDC al despachar (del mas reciente al mas viejo).
 
   - **`api.getConsecutivos()`** · _método_
     Libro de consecutivos: una fila por remesa, como la hoja de control.
@@ -1574,6 +1578,29 @@ _1037 funciones, componentes, métodos y rutas en 154 archivos._
 - **`VentanaDocumentosViaje({...})`** · _componente React_
   Los mismos documentos en una ventana, para abrirlos desde una lista.
 
+### `src/componentes/ErroresRndc.tsx`
+
+> Historial de los errores del RNDC al despachar (pantalla RNDC > Errores del
+> RNDC). Cada rechazo de una remesa o del manifiesto queda con la hora, el
+> codigo, el mensaje, la placa, el conductor, quien despacho y si el viaje
+> paso despues (y cuanto tardo). Arriba, cuantas veces salio cada codigo.
+>
+> "Registrado en el RNDC desde SOFI" es la ultima vez que el conductor se
+> registro alla con el boton del catalogo antes del error. Lo que se haga en
+> el portal del RNDC (abrir el conductor y darle guardar) no se ve aqui.
+
+- **`tiempoEntre(desde, hasta)`** · _función_
+  Tiempo entre dos fechas ISO en texto corto: "5 min", "2 h 10 min", "3 d 4 h".
+
+- **`pasoDespues(e)`** · _función_
+  Si el viaje paso despues del error: "Si, a los 5 min", "Si" (por otro camino), "Anulado" o "Aun no".
+
+- **`conteoPorCodigo(errores)`** · _función_
+  Cuantas veces salio cada codigo (los que no traen codigo van como "Sin código"), de mas a menos.
+
+- **`ErroresRndc({...})`** · _componente React_
+  Historial de errores del RNDC. Clic en una fila abre el viaje.
+
 ### `src/componentes/Estado.tsx`
 
 > Bloques que se repiten en toda pantalla que consulta la API: el mensaje de
@@ -2492,15 +2519,17 @@ _1037 funciones, componentes, métodos y rutas en 154 archivos._
 
 ### `src/paginas/Historial.tsx`
 
-> Pantalla RNDC: libro de consecutivos de manifiestos y remesas (con su Excel)
-> y lista de despachos con las acciones de cada viaje.
+> Pantalla RNDC: libro de consecutivos de manifiestos y remesas (con su Excel),
+> lista de despachos con las acciones de cada viaje e historial de los errores
+> del RNDC al despachar.
 
 - **`Historial()`** · _componente React_
-  Pantalla RNDC. Dos vistas: "Consecutivos manifiestos y remesas" (la de
-  entrada: una fila por remesa, como el libro de control, con su Excel) y
+  Pantalla RNDC. Tres vistas: "Consecutivos manifiestos y remesas" (la de
+  entrada: una fila por remesa, como el libro de control, con su Excel),
   "Viajes despachados" (uno por fila, con su estado, plazo del cumplido y
-  acciones: imprimir, cumplir, corregir y reintentar, anular). Clic en una
-  fila abre todo lo que se registro al despachar.
+  acciones: imprimir, cumplir, corregir y reintentar, anular) y "Errores del
+  RNDC" (cada rechazo al despachar, ver ErroresRndc.tsx). Clic en una fila
+  abre todo lo que se registro al despachar.
 
 - **`PlazoCumplido({...})`** · _componente React_
   Dias habiles que quedan para cumplir, en la columna de estado.

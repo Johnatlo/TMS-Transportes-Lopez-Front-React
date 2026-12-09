@@ -509,3 +509,25 @@ export interface Usuario {
   /** Modo de la pantalla que eligio: fijo o 'auto' por la hora (null = automatico). */
   tema?: "oscuro" | "claro" | "auto" | null;
 }
+
+/** Un error del RNDC al despachar (historial: GET /api/despacho/errores-rndc). */
+export interface ErrorRndc {
+  id: number;
+  en: string;
+  viajeId: number;
+  documento: "REMESA" | "MANIFIESTO";
+  /** Consecutivo de la remesa o del manifiesto. */
+  numero: string | null;
+  codigo: string | null;
+  mensaje: string | null;
+  placa: string | null;
+  conductorId: number | null;
+  conductor: string | null;
+  /** Ultimo registro del conductor en el RNDC desde SOFI antes del error (null: nunca desde SOFI). */
+  conductorRndcEn: string | null;
+  usuario: string | null;
+  /** Cuando el viaje quedo confirmado despues del error (null: aun no). */
+  resueltoEn: string | null;
+  /** Estado actual del viaje. */
+  estadoViaje: string | null;
+}

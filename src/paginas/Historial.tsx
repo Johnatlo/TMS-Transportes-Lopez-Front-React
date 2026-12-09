@@ -1,6 +1,7 @@
 /**
- * Pantalla RNDC: libro de consecutivos de manifiestos y remesas (con su Excel)
- * y lista de despachos con las acciones de cada viaje.
+ * Pantalla RNDC: libro de consecutivos de manifiestos y remesas (con su Excel),
+ * lista de despachos con las acciones de cada viaje e historial de los errores
+ * del RNDC al despachar.
  */
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -13,6 +14,7 @@ import CumplirViaje, { esCumplible } from "../componentes/CumplirViaje";
 import VentanaDocumentosViaje from "../componentes/DocumentosViaje";
 import DetalleViaje from "../componentes/DetalleViaje";
 import LibroConsecutivos from "../componentes/LibroConsecutivos";
+import ErroresRndc from "../componentes/ErroresRndc";
 import EstadoSincronizacion from "../componentes/EstadoSincronizacion";
 import TablaDatos, { Pastilla } from "../componentes/TablaDatos";
 import type { Columna, PestanaTabla } from "../componentes/TablaDatos";
@@ -21,11 +23,12 @@ import { ERRORES, ETIQUETA_ESTADO, tonoEstado } from "./estadosViaje";
 import LinksViaje from "../componentes/LinksViaje";
 
 /**
- * Pantalla RNDC. Dos vistas: "Consecutivos manifiestos y remesas" (la de
- * entrada: una fila por remesa, como el libro de control, con su Excel) y
+ * Pantalla RNDC. Tres vistas: "Consecutivos manifiestos y remesas" (la de
+ * entrada: una fila por remesa, como el libro de control, con su Excel),
  * "Viajes despachados" (uno por fila, con su estado, plazo del cumplido y
- * acciones: imprimir, cumplir, corregir y reintentar, anular). Clic en una
- * fila abre todo lo que se registro al despachar.
+ * acciones: imprimir, cumplir, corregir y reintentar, anular) y "Errores del
+ * RNDC" (cada rechazo al despachar, ver ErroresRndc.tsx). Clic en una fila
+ * abre todo lo que se registro al despachar.
  */
 export default function Historial() {
   const { datos, cargando, error, recargar } = useDatos(
@@ -43,8 +46,8 @@ export default function Historial() {
   const [cumpliendo, setCumpliendo] = useState<Viaje | null>(null);
   /** Viaje abierto en la ventana de detalle (clic en una fila). */
   const [viendo, setViendo] = useState<number | null>(null);
-  /** Viajes (uno por fila) o libro de consecutivos (una fila por remesa). */
-  const [vista, setVista] = useState<"viajes" | "consecutivos">("consecutivos");
+  /** Viajes (uno por fila), libro de consecutivos (una fila por remesa) o errores del RNDC. */
+  const [vista, setVista] = useState<"viajes" | "consecutivos" | "errores">("consecutivos");
   // ?documentos=<id del viaje>: abre sus documentos (desde la alerta de contingencia).
   const [parametros, setParametros] = useSearchParams();
   useEffect(() => {
@@ -231,10 +234,18 @@ export default function Historial() {
         >
           Viajes despachados
         </button>
+        <button
+          className={vista === "errores" ? "activa" : ""}
+          onClick={() => setVista("errores")}
+        >
+          Errores del RNDC
+        </button>
       </div>
       <div className="panel">
         {vista === "consecutivos" ? (
           <LibroConsecutivos alAbrirViaje={setViendo} />
+        ) : vista === "errores" ? (
+          <ErroresRndc alAbrirViaje={setViendo} />
         ) : (
           /* En el celular cada fila se ve como tarjeta (ver .tabla-viajes en estilos.css). */
           <TablaDatos

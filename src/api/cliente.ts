@@ -30,6 +30,7 @@ import type {
   Via,
   Viaje,
   ViajeRemesa,
+  ErrorRndc,
   PreviaAnulacion,
   SugerenciaVehiculo,
   Rol,
@@ -565,6 +566,8 @@ export const api = {
 
   /** Todos los viajes, con el plazo del cumplido de los que ya descargaron. */
   getHistorial: () => get<Viaje[]>("/despacho/historial"),
+  /** Historial de los errores del RNDC al despachar (del mas reciente al mas viejo). */
+  getErroresRndc: () => get<ErrorRndc[]>("/despacho/errores-rndc"),
   /** Libro de consecutivos: una fila por remesa, como la hoja de control. */
   getConsecutivos: () => get<FilaConsecutivo[]>("/despacho/consecutivos"),
   /** Estado de la sincronizacion automatica con el RNDC (cada 10 minutos). */
