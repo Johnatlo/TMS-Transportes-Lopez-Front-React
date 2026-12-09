@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1036 funciones, componentes, métodos y rutas en 154 archivos._
+_1037 funciones, componentes, métodos y rutas en 154 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (317)
@@ -321,7 +321,7 @@ _1036 funciones, componentes, métodos y rutas en 154 archivos._
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
 - [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (11)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
-- [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (13)
+- [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (14)
 - [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
@@ -5184,10 +5184,11 @@ _1036 funciones, componentes, métodos y rutas en 154 archivos._
 >   disponible; - se reparte = queda para el mes siguiente; debajo el bloque
 >   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
 > - Los arreglos y los gastos generales del carro, con su total.
-> - Al final los viajes con las columnas que importan; el detalle de los
->   descuentos y lo del conductor por viaje quedan agrupados y plegados (se
->   abren con el "+" de Excel). Las columnas del detalle que salen en cero
->   no se ponen.
+> - Al final los viajes: flete, cada descuento en su columna (retencion,
+>   ICA, 3,5 %, 4 x 1000, comision, poliza...; al peso: flete - descuentos =
+>   producido en cada fila), producido, anticipo y saldo. Lo del conductor
+>   por viaje queda agrupado y plegado (se abre con el "+" de Excel). Las
+>   columnas que salen en cero en todo el mes no se ponen.
 >
 > Todo va con valores (no formulas), para que se vea igual en el celular.
 > Los estilos (estiloReporte, tituloHoja, seccion, renglon, tabla) los usa
@@ -5230,8 +5231,13 @@ _1036 funciones, componentes, métodos y rutas en 154 archivos._
   formulas), desde la fila `fila` y la columna 1. Pone el ancho de cada
   columna y pliega las de detalle. Devuelve la fila siguiente a la tabla.
 
+- **`descuentosAlPeso(v)`** · _función_
+  Los descuentos del viaje en pesos enteros, cuadrados al peso: suman
+  exactamente flete - producido (redondeados), y la diferencia del redondeo
+  (centavos) se le pone al descuento mas grande.
+
 - **`columnasViajes(viajes)`** · _función_
-  Columnas de los viajes: las principales y, plegadas, el detalle de descuentos y lo del conductor (sin las que salen en cero).
+  Columnas de los viajes: flete, cada descuento, producido, anticipo y saldo; plegado, lo del conductor (sin las que salen en cero).
 
 - **`armarCuadroCarro(hoja, d)`** · _función_
   Arma en la hoja el cuadro del carro. parte: % del socio en el carro; liquidaciones: las del mes de los conductores.

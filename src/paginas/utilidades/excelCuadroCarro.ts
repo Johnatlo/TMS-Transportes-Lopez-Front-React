@@ -10,10 +10,11 @@
  *   disponible; - se reparte = queda para el mes siguiente; debajo el bloque
  *   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
  * - Los arreglos y los gastos generales del carro, con su total.
- * - Al final los viajes con las columnas que importan; el detalle de los
- *   descuentos y lo del conductor por viaje quedan agrupados y plegados (se
- *   abren con el "+" de Excel). Las columnas del detalle que salen en cero
- *   no se ponen.
+ * - Al final los viajes: flete, cada descuento en su columna (retencion,
+ *   ICA, 3,5 %, 4 x 1000, comision, poliza...; al peso: flete - descuentos =
+ *   producido en cada fila), producido, anticipo y saldo. Lo del conductor
+ *   por viaje queda agrupado y plegado (se abre con el "+" de Excel). Las
+ *   columnas que salen en cero en todo el mes no se ponen.
  *
  * Todo va con valores (no formulas), para que se vea igual en el celular.
  * Los estilos (estiloReporte, tituloHoja, seccion, renglon, tabla) los usa
@@ -208,22 +209,45 @@ export function tabla<T>(hoja: Worksheet, fila: number, columnas: ColumnaReporte
 
 type Viaje = CuentaVehiculo["viajes"][number];
 
-/** Columnas de los viajes: las principales y, plegadas, el detalle de descuentos y lo del conductor (sin las que salen en cero). */
+type ClaveDescuentoViaje = keyof Viaje["detalleDescuentos"];
+
+/**
+ * Los descuentos del viaje en pesos enteros, cuadrados al peso: suman
+ * exactamente flete - producido (redondeados), y la diferencia del redondeo
+ * (centavos) se le pone al descuento mas grande.
+ */
+export function descuentosAlPeso(v: Pick<Viaje, "flete" | "producido" | "detalleDescuentos">): Record<string, number> {
+  const total = Math.round(v.flete) - Math.round(v.producido);
+  const partes: Record<string, number> = {};
+  let mayor: string | null = null;
+  for (const [k, x] of Object.entries(v.detalleDescuentos)) {
+    partes[k] = Math.round(Number(x) || 0);
+    if (mayor === null || Math.abs(Number(x) || 0) > Math.abs(Number(v.detalleDescuentos[mayor as ClaveDescuentoViaje]) || 0)) mayor = k;
+  }
+  const dif = total - Object.values(partes).reduce((a, b) => a + b, 0);
+  if (dif && mayor !== null) partes[mayor] += dif;
+  return partes;
+}
+
+/** Columnas de los viajes: flete, cada descuento, producido, anticipo y saldo; plegado, lo del conductor (sin las que salen en cero). */
 function columnasViajes(viajes: Viaje[]): ColumnaReporte<Viaje>[] {
-  const dd = (k: keyof Viaje["detalleDescuentos"]) => (v: Viaje) => p(Number(v.detalleDescuentos[k] ?? 0));
-  const detalle: ColumnaReporte<Viaje>[] = [
-    { titulo: "Retención (Ret. Fopat)", ancho: 12, tipo: "pesos", valor: dd("retencion"), sumar: true, detalle: true },
-    { titulo: "ICA", ancho: 11, tipo: "pesos", valor: dd("reteIca"), sumar: true, detalle: true },
-    { titulo: "3,5 %", ancho: 11, tipo: "pesos", valor: dd("anticipoRenta"), sumar: true, detalle: true },
-    { titulo: "4×1000", ancho: 11, tipo: "pesos", valor: dd("bancaria"), sumar: true, detalle: true },
-    { titulo: "Comisión", ancho: 11, tipo: "pesos", valor: dd("comision"), sumar: true, detalle: true },
-    { titulo: "Descargue", ancho: 11, tipo: "pesos", valor: dd("descargue"), sumar: true, detalle: true },
-    { titulo: "Póliza RCE", ancho: 11, tipo: "pesos", valor: dd("poliza"), sumar: true, detalle: true },
-    { titulo: "% empresa", ancho: 11, tipo: "pesos", valor: dd("pctEmpresa"), sumar: true, detalle: true },
-    { titulo: "Despachos", ancho: 11, tipo: "pesos", valor: dd("despachos"), sumar: true, detalle: true },
-    { titulo: "Supertransporte", ancho: 12, tipo: "pesos", valor: dd("supertransporte"), sumar: true, detalle: true },
-    { titulo: "T. López", ancho: 11, tipo: "pesos", valor: dd("tLopez"), sumar: true, detalle: true },
-    { titulo: "Otros descuentos", ancho: 12, tipo: "pesos", valor: dd("otrosDescuentos"), sumar: true, detalle: true },
+  const alPeso = new Map(viajes.map((v) => [v, descuentosAlPeso(v)]));
+  const dd = (k: ClaveDescuentoViaje) => (v: Viaje) => alPeso.get(v)?.[k] ?? 0;
+  const descuentos: ColumnaReporte<Viaje>[] = [
+    { titulo: "− Retención en la fuente + FOPAT", ancho: 13, tipo: "pesos", valor: dd("retencion"), sumar: true },
+    { titulo: "− ReteICA", ancho: 13, tipo: "pesos", valor: dd("reteIca"), sumar: true },
+    { titulo: "− Anticipo de renta (3,5 %)", ancho: 13, tipo: "pesos", valor: dd("anticipoRenta"), sumar: true },
+    { titulo: "− 4×1000 y comisión bancaria", ancho: 13, tipo: "pesos", valor: dd("bancaria"), sumar: true },
+    { titulo: "− Comisión", ancho: 13, tipo: "pesos", valor: dd("comision"), sumar: true },
+    { titulo: "− Descargue", ancho: 13, tipo: "pesos", valor: dd("descargue"), sumar: true },
+    { titulo: "− Póliza RCE", ancho: 13, tipo: "pesos", valor: dd("poliza"), sumar: true },
+    { titulo: "− % empresa", ancho: 13, tipo: "pesos", valor: dd("pctEmpresa"), sumar: true },
+    { titulo: "− Despachos", ancho: 13, tipo: "pesos", valor: dd("despachos"), sumar: true },
+    { titulo: "− Supertransporte", ancho: 13, tipo: "pesos", valor: dd("supertransporte"), sumar: true },
+    { titulo: "− T. López", ancho: 13, tipo: "pesos", valor: dd("tLopez"), sumar: true },
+    { titulo: "− Otros descuentos", ancho: 13, tipo: "pesos", valor: dd("otrosDescuentos"), sumar: true },
+  ];
+  const conductor: ColumnaReporte<Viaje>[] = [
     { titulo: "Flete conductor", ancho: 13, tipo: "pesos", valor: (v) => p(v.fleteConductor), sumar: true, detalle: true },
     { titulo: "Anticipo al conductor", ancho: 13, tipo: "pesos", valor: (v) => p(v.recibido), sumar: true, detalle: true },
     { titulo: "Gastos del viaje", ancho: 12, tipo: "pesos", valor: (v) => p(v.gastosViaje), sumar: true, detalle: true },
@@ -237,12 +261,13 @@ function columnasViajes(viajes: Viaje[]): ColumnaReporte<Viaje>[] {
     { titulo: "Conductor", ancho: 16, tipo: "texto", valor: (v) => v.conductor ?? null },
     { titulo: "Peso (kg)", ancho: 10, tipo: "numero", valor: (v) => v.pesoKg ?? null, sumar: true },
     { titulo: "Flete", ancho: 14, tipo: "pesos", valor: (v) => p(v.flete), sumar: true },
-    { titulo: "Descuentos", ancho: 14, tipo: "pesos", valor: (v) => p(v.descuentos), sumar: true },
+    ...descuentos.filter((c) => viajes.some((v) => Number(c.valor(v)) !== 0)),
+    { titulo: "Total descuentos", ancho: 14, tipo: "pesos", valor: (v) => Math.round(v.flete) - Math.round(v.producido), sumar: true },
     { titulo: "Producido", ancho: 14, tipo: "pesos", valor: (v) => p(v.producido), sumar: true },
     { titulo: "Anticipo (bomba)", ancho: 14, tipo: "pesos", valor: (v) => Math.round(v.producido - v.saldo), sumar: true },
     { titulo: "Saldo de la empresa", ancho: 14, tipo: "pesos", valor: (v) => p(v.saldo), sumar: true },
     { titulo: "Pago del saldo", ancho: 11, tipo: "fecha", valor: (v) => fechaExcel(v.fechaPagoSaldo) },
-    ...detalle.filter((c) => viajes.some((v) => Number(c.valor(v)) !== 0)),
+    ...conductor.filter((c) => viajes.some((v) => Number(c.valor(v)) !== 0)),
   ];
 }
 
@@ -371,6 +396,12 @@ export function armarCuadroCarro(
 
   // Al final, los viajes.
   let v = Math.max(i, j) + 1;
-  seccion(hoja, v++, 1, ancho, `Viajes del mes (${carro.viajes.length}) · el detalle de descuentos y del conductor se abre con el "+" de arriba a la derecha`);
+  seccion(
+    hoja,
+    v++,
+    1,
+    ancho,
+    `Viajes del mes (${carro.viajes.length}) · flete − descuentos = producido · lo del conductor por viaje se abre con el "+" de arriba a la derecha`,
+  );
   tabla(hoja, v, columnas, carro.viajes);
 }
