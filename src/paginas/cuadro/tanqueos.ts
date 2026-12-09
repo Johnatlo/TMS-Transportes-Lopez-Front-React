@@ -167,6 +167,18 @@ export function estadoTramo(t: AnticipoBomba): EstadoCruce {
   return t.facturaBomba ? "CRUZADO" : "SIN_CRUZAR";
 }
 
+/**
+ * Boton de la columna Cruce para cruzar a mano un tanqueo (sus tramos) sin la
+ * relacion de la bomba (diferencias pequenas, un anticipo que hubo que
+ * borrar): "Cruzar a mano" si tiene bomba y no esta cruzado; si ya lo esta a
+ * mano, "Quitar". null si no aplica.
+ */
+export function accionCruceManual(tramos: AnticipoBomba[], estado: EstadoCruce): "CRUZAR" | "QUITAR" | null {
+  if (!tramos.length || tramos[0].bombaId === null) return null;
+  if (tramos.every((t) => !!t.cruzadoManual)) return "QUITAR";
+  return estado === "CRUZADO" ? null : "CRUZAR";
+}
+
 /** Sugerencia del otro tramo (la vuelta de una ida o la ida de una vuelta). */
 export interface SugerenciaTramo {
   /** PAREJA: ya estan juntos en el tanqueo; POSIBLE: otro tramo suelto de la placa ese dia. */

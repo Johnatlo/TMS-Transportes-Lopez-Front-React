@@ -1,6 +1,15 @@
 import { describe, expect, test } from "vitest";
 import type { AnticipoBomba } from "../../api/cliente";
-import { agruparPorTanqueo, coloresBombas, combustibleDelTramo, estadoTramo, faltaCruzar, posiblesVueltas, sugerenciasTramo } from "./tanqueos";
+import {
+  accionCruceManual,
+  agruparPorTanqueo,
+  coloresBombas,
+  combustibleDelTramo,
+  estadoTramo,
+  faltaCruzar,
+  posiblesVueltas,
+  sugerenciasTramo,
+} from "./tanqueos";
 
 /** Tramo de anticipo; cada prueba cambia lo que necesita. */
 const tramo = (cambios: Partial<AnticipoBomba>): AnticipoBomba => ({
@@ -166,5 +175,21 @@ describe("combustible del formulario de anticipo con galones", () => {
     // Si se escribio el combustible, manda ese; sin galones, nada que calcular.
     expect(combustibleDelTramo({ ...vacio, galones: "100", combustible: "1000000" }, 11390, 250)).toMatchObject({ combustible: 1000000, calculado: false });
     expect(combustibleDelTramo(vacio, 11390, 250)).toMatchObject({ combustible: 0, galones: null });
+  });
+});
+
+describe("cruzar a mano desde la fila", () => {
+  test("con bomba y sin cruzar: cruzar; ya cruzado por vales: nada; cruzado a mano: quitar; sin bomba: nada", () => {
+    const t = tramo({ bombaId: 1, cruzadoManual: null });
+    expect(accionCruceManual([t], "SIN_CRUZAR")).toBe("CRUZAR");
+    expect(accionCruceManual([t], "DIFERENCIA")).toBe("CRUZAR");
+    expect(accionCruceManual([t], "CRUZADO")).toBeNull();
+    expect(accionCruceManual([{ ...t, cruzadoManual: "2026-12-09" }], "CRUZADO")).toBe("QUITAR");
+    expect(accionCruceManual([{ ...t, bombaId: null }], "SOLO_EFECTIVO")).toBeNull();
+  });
+  test("ida y vuelta: quitar solo si los dos estan cruzados a mano", () => {
+    const ida = tramo({ bombaId: 1, cruzadoManual: "2026-12-09" });
+    expect(accionCruceManual([ida, tramo({ bombaId: 1, cruzadoManual: null })], "SIN_CRUZAR")).toBe("CRUZAR");
+    expect(accionCruceManual([ida, { ...ida }], "CRUZADO")).toBe("QUITAR");
   });
 });

@@ -21,6 +21,7 @@ import { estadoTramo, sugerenciasTramo } from "./tanqueos";
 import type { EstadoCruce, Tanqueo } from "./tanqueos";
 import { descargarAnticipos } from "./excelAnticipos";
 import LinksViaje from "../../componentes/LinksViaje";
+import BotonCruceManual from "./BotonCruceManual";
 
 /** Lo que la vista necesita de la pantalla de anticipos. */
 interface PropsVistaTramos {
@@ -199,7 +200,12 @@ export default function VistaTramos({ tramos, tanqueos, cruce, Bomba, flotaTexto
       titulo: "Cruce",
       filtrable: true,
       valor: (t) => cruce[estadoTramo(t)].etiqueta,
-      celda: (t) => <Pastilla tono={cruce[estadoTramo(t)].tono}>{cruce[estadoTramo(t)].etiqueta}</Pastilla>,
+      celda: (t) => (
+        <>
+          <Pastilla tono={cruce[estadoTramo(t)].tono}>{cruce[estadoTramo(t)].etiqueta}</Pastilla>
+          <BotonCruceManual tramos={t.tanqueoId ? tramos.filter((o) => o.tanqueoId === t.tanqueoId) : [t]} estado={estadoTramo(t)} guardar={guardar} />
+        </>
+      ),
     },
     {
       id: "sugerida",

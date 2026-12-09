@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1021 funciones, componentes, métodos y rutas en 152 archivos._
+_1023 funciones, componentes, métodos y rutas en 153 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (315)
@@ -234,6 +234,7 @@ _1021 funciones, componentes, métodos y rutas en 152 archivos._
 - [`src/paginas/conductores/Prestamos.tsx`](#srcpaginasconductoresprestamostsx) (2)
 - [`src/paginas/conductores/calculos.ts`](#srcpaginasconductorescalculosts) (10)
 - [`src/paginas/control/ControlInterno.tsx`](#srcpaginascontrolcontrolinternotsx) (2)
+- [`src/paginas/cuadro/BotonCruceManual.tsx`](#srcpaginascuadrobotoncrucemanualtsx) (1)
 - [`src/paginas/cuadro/CampoValorAnticipo.tsx`](#srcpaginascuadrocampovaloranticipotsx) (1)
 - [`src/paginas/cuadro/CuadroAnticipos.tsx`](#srcpaginascuadrocuadroanticipostsx) (10)
 - [`src/paginas/cuadro/CuadroCentral.tsx`](#srcpaginascuadrocuadrocentraltsx) (4)
@@ -252,7 +253,7 @@ _1021 funciones, componentes, métodos y rutas en 152 archivos._
 - [`src/paginas/cuadro/excelVales.ts`](#srcpaginascuadroexcelvalests) (7)
 - [`src/paginas/cuadro/facturacion.ts`](#srcpaginascuadrofacturacionts) (20)
 - [`src/paginas/cuadro/relacionBomba.ts`](#srcpaginascuadrorelacionbombats) (8)
-- [`src/paginas/cuadro/tanqueos.ts`](#srcpaginascuadrotanqueosts) (10)
+- [`src/paginas/cuadro/tanqueos.ts`](#srcpaginascuadrotanqueosts) (11)
 - [`src/paginas/cuentasPagar/CuentasPagar.tsx`](#srcpaginascuentaspagarcuentaspagartsx) (7)
 - [`src/paginas/cuentasPagar/FormularioConcepto.tsx`](#srcpaginascuentaspagarformularioconceptotsx) (1)
 - [`src/paginas/cuentasPagar/FormularioFactura.tsx`](#srcpaginascuentaspagarformulariofacturatsx) (2)
@@ -2766,6 +2767,15 @@ _1021 funciones, componentes, métodos y rutas en 152 archivos._
 - **`ControlInterno()`** · _componente React_
   Pantalla de Control interno.
 
+### `src/paginas/cuadro/BotonCruceManual.tsx`
+
+> Boton "Cruzar a mano" de la columna Cruce de Anticipos (por tanqueo y por
+> tramo): cruza el tanqueo sin la relacion de la bomba, o quita ese cruce.
+
+- **`BotonCruceManual({...})`** · _componente React_
+  Cruzar a mano (o quitarlo) desde la fila: todos los tramos del tanqueo
+  quedan con la fecha de hoy como cruzados, sin la relacion de la bomba.
+
 ### `src/paginas/cuadro/CampoValorAnticipo.tsx`
 
 > Efectivo o combustible de un tramo de anticipo, editable ahi mismo (en el
@@ -3350,6 +3360,12 @@ _1021 funciones, componentes, métodos y rutas en 152 archivos._
   cuadro de la empresa), con las mismas reglas del tanqueo: marcado a mano,
   diferencia con el vale, con factura y pagado, o con sus vales (sin ningun
   vale, la factura de la bomba basta).
+
+- **`accionCruceManual(tramos, estado)`** · _función_
+  Boton de la columna Cruce para cruzar a mano un tanqueo (sus tramos) sin la
+  relacion de la bomba (diferencias pequenas, un anticipo que hubo que
+  borrar): "Cruzar a mano" si tiene bomba y no esta cruzado; si ya lo esta a
+  mano, "Quitar". null si no aplica.
 
 - **`sugerenciasTramo(t, todos)`** · _función_
   El otro tramo de un anticipo: su pareja en el tanqueo, o (indicio) los

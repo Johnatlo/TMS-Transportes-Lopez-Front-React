@@ -30,6 +30,7 @@ import type { Columna, PestanaTabla, TonoPastilla } from "../../componentes/Tabl
 import MenuMas from "../../componentes/MenuMas";
 import { fechaCorta, hoyColombia } from "./estadosCuadro";
 import { deInput, enInput, placaConGuion } from "./facturacion";
+import BotonCruceManual from "./BotonCruceManual";
 import { agruparPorTanqueo, coloresBombas, DIFERENCIA_MINIMA, diferenciaTramo, faltaCruzar, posiblesVueltas } from "./tanqueos";
 import type { EstadoCruce, Tanqueo } from "./tanqueos";
 import ImportarAnticipos from "./ImportarAnticipos";
@@ -230,6 +231,7 @@ export default function CuadroAnticipos() {
         <>
           <Pastilla tono={CRUCE[g.cruce].tono}>{CRUCE[g.cruce].etiqueta}</Pastilla>
           {g.cruce === "DIFERENCIA" && <span className="dato-sec texto-vencido">{moneda(g.diferencia)}</span>}
+          <BotonCruceManual tramos={g.tramos} estado={g.cruce} guardar={guardar} />
         </>
       ),
     },
