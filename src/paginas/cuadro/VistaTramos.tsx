@@ -124,7 +124,24 @@ export default function VistaTramos({ tramos, tanqueos, cruce, Bomba, flotaTexto
             <LinksViaje remisionUrl={t.remisionUrl} facturaUrl={t.facturaUrl} />
           </>
         ) : (
-          <span className="texto-vencido">Sin viaje (vuelta pendiente)</span>
+          <span onClick={(e) => e.stopPropagation()}>
+            <span className="texto-vencido">Sin viaje (vuelta pendiente)</span>
+            {t.viajeSugerido ? (
+              <span className="dato-sec">
+                Sugerido: {t.viajeSugerido.empresa}
+                {t.viajeSugerido.manifiesto ? ` · Manif. ${t.viajeSugerido.manifiesto}` : ""} · {fechaCorta(t.viajeSugerido.fecha)}{" "}
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={() => guardar(() => apiCuadro.actualizarTramo(t.id, { cuadroViajeId: t.viajeSugerido!.id }))}
+                >
+                  Asignar
+                </button>
+              </span>
+            ) : (
+              <span className="dato-sec">Aun no hay otro viaje de {placaConGuion(t.placa ?? "")} despues de la ida.</span>
+            )}
+          </span>
         ),
     },
     { id: "efectivo", prioridad: 35, sumar: "pesos", titulo: "Efectivo", alinear: "derecha", valor: (t) => t.efectivo, celda: (t) => moneda(t.efectivo) },
@@ -205,7 +222,7 @@ export default function VistaTramos({ tramos, tanqueos, cruce, Bomba, flotaTexto
     { id: "idas", etiqueta: "Idas", incluye: (t) => t.tramo !== "VUELTA" },
     { id: "vueltas", etiqueta: "Vueltas", incluye: (t) => t.tramo === "VUELTA" },
     { id: "sinPareja", etiqueta: "Posible ida / vuelta", incluye: (t) => sugerenciasTramo(t, tramos)[0]?.tipo === "POSIBLE" },
-    { id: "sinViaje", etiqueta: "Sin viaje", incluye: (t) => !t.cuadroViajeId },
+    { id: "sinViaje", etiqueta: "Vuelta sin viaje", incluye: (t) => !t.cuadroViajeId },
   ];
 
   return (

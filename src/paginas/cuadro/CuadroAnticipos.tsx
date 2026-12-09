@@ -478,7 +478,7 @@ function DetalleTanqueo({
                       </button>
                     </td>
                     <td>
-                      <Viaje t={t} />
+                      <Viaje t={t} alAsignar={(tramoId, viajeId) => guardar(() => apiCuadro.actualizarTramo(tramoId, { cuadroViajeId: viajeId }))} />
                       {t.cuadroViajeId && (
                         <Link className="btn-link" style={{ display: "block" }} to={`/cuadro?viaje=${t.cuadroViajeId}&anticipos=1`}>
                           Ir al viaje en Cuadro pagos
