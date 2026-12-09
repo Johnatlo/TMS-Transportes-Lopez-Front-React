@@ -371,7 +371,6 @@ export function armarCuadroCarro(
 
   // Al final, los viajes.
   let v = Math.max(i, j) + 1;
-  seccion(hoja, v++, 1, ancho, `Viajes del mes (${carro.viajes.length}) · el detalle de descuentos y del conductor se abre con el "+" de arriba`);
+  seccion(hoja, v++, 1, ancho, `Viajes del mes (${carro.viajes.length}) · el detalle de descuentos y del conductor se abre con el "+" de arriba a la derecha`);
   tabla(hoja, v, columnas, carro.viajes);
-  hoja.properties.outlineProperties = { summaryRight: false, summaryBelow: false };
 }
