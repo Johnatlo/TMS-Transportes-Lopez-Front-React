@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1023 funciones, componentes, métodos y rutas en 153 archivos._
+_1028 funciones, componentes, métodos y rutas en 154 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (315)
+- [`src/api/cliente.ts`](#srcapiclientets) (317)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -245,6 +245,7 @@ _1023 funciones, componentes, métodos y rutas en 153 archivos._
 - [`src/paginas/cuadro/PastillasEstado.tsx`](#srcpaginascuadropastillasestadotsx) (1)
 - [`src/paginas/cuadro/ReporteBomba.tsx`](#srcpaginascuadroreportebombatsx) (2)
 - [`src/paginas/cuadro/VentanaCruceBomba.tsx`](#srcpaginascuadroventanacrucebombatsx) (9)
+- [`src/paginas/cuadro/VentanaRevisionAnticipos.tsx`](#srcpaginascuadroventanarevisionanticipostsx) (3)
 - [`src/paginas/cuadro/VentanasCuadro.tsx`](#srcpaginascuadroventanascuadrotsx) (3)
 - [`src/paginas/cuadro/VistaTramos.tsx`](#srcpaginascuadrovistatramostsx) (2)
 - [`src/paginas/cuadro/estadosCuadro.ts`](#srcpaginascuadroestadoscuadrots) (7)
@@ -740,6 +741,12 @@ _1023 funciones, componentes, métodos y rutas en 153 archivos._
 
   - **`apiCuadro.cuadroAnticipos()`** · _método_
     Cuadro de anticipos: todos los tramos (ida y vuelta), lo mas reciente primero.
+
+  - **`apiCuadro.revisionAnticipos()`** · _método_
+    Anticipos para revisar (vueltas viejas o lejanas, sin ida, duplicados...).
+
+  - **`apiCuadro.casoRevisadoOk(clave)`** · _método_
+    Marca un caso de la revision "esta bien asi". Devuelve los casos.
 
   - **`apiCuadro.actualizarTramo(anticipoId, datos)`** · _método_
     Cambia fecha de pago, nota o viaje de un tramo; devuelve el cuadro de anticipos.
@@ -3025,6 +3032,28 @@ _1023 funciones, componentes, métodos y rutas en 153 archivos._
   Corregir un vale que no coincide: el tipo y el valor del vale (si se leyo
   mal del archivo) o lo registrado en el TMS en su tanqueo (si se registro
   mal); esto ultimo se guarda de una vez en el tanqueo.
+
+### `src/paginas/cuadro/VentanaRevisionAnticipos.tsx`
+
+> Revisar anticipos: los que probablemente estan en el viaje equivocado
+> (vueltas de mas de 15 dias sin viaje, vueltas lejos de su ida, vueltas sin
+> ida, idas lejos de su tanqueo, viajes anulados, viajes con 3 o mas
+> anticipos y posibles duplicados), con el viaje donde se registro y los
+> viajes que podrian ser los correctos.
+>
+> Cada caso se arregla aqui mismo: asignar o mover a otro viaje (avisa si ese
+> viaje ya tiene anticipos), pasar una vuelta a ida, quitar el viaje de una
+> vuelta, borrar un anticipo repetido, o "Esta bien asi" para que no vuelva a
+> salir. Nada se cambia solo.
+
+- **`textoViaje(v)`** · _función_
+  Viaje en una linea: empresa, manifiesto y fecha.
+
+- **`yaTiene(c)`** · _función_
+  Lo que ya tiene un viaje candidato.
+
+- **`VentanaRevisionAnticipos({...})`** · _componente React_
+  Ventana "Revisar anticipos": los casos por tipo, cada uno con sus botones para arreglarlo.
 
 ### `src/paginas/cuadro/VentanasCuadro.tsx`
 

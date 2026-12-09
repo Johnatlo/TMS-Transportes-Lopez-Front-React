@@ -18,7 +18,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiCuadro, moneda } from "../../api/cliente";
-import type { AbonoSocio, AnticipoBomba, ResumenBomba } from "../../api/cliente";
+import type { AbonoSocio, AnticipoBomba, CasoRevision, ResumenBomba } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
 import CampoFecha from "../../componentes/CampoFecha";
@@ -31,6 +31,7 @@ import MenuMas from "../../componentes/MenuMas";
 import { fechaCorta, hoyColombia } from "./estadosCuadro";
 import { deInput, enInput, placaConGuion } from "./facturacion";
 import BotonCruceManual from "./BotonCruceManual";
+import VentanaRevisionAnticipos from "./VentanaRevisionAnticipos";
 import { agruparPorTanqueo, coloresBombas, DIFERENCIA_MINIMA, diferenciaTramo, faltaCruzar, posiblesVueltas } from "./tanqueos";
 import type { EstadoCruce, Tanqueo } from "./tanqueos";
 import ImportarAnticipos from "./ImportarAnticipos";
@@ -82,7 +83,14 @@ function Viaje({ t, alAsignar }: { t: AnticipoBomba | null; alAsignar?: (tramoId
             Sugerido: {s.empresa}
             {s.manifiesto ? ` · Manifiesto ${s.manifiesto}` : ""} · {fechaCorta(s.fecha)}{" "}
             {alAsignar && (
-              <button type="button" className="btn-link" onClick={() => alAsignar(t.id, s.id)}>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() =>
+                  (!s.anticiposViaje || window.confirm(`Ese viaje ya tiene ${moneda(s.anticiposViaje)} de anticipos. ¿Asignarle también esta vuelta?`)) &&
+                  alAsignar(t.id, s.id)
+                }
+              >
                 Asignar
               </button>
             )}
@@ -106,7 +114,7 @@ function Viaje({ t, alAsignar }: { t: AnticipoBomba | null; alAsignar?: (tramoId
 }
 
 /** Ventana abierta desde la barra. */
-type Ventana = "cruce" | "abonos" | "empresas" | "importar" | "cupo" | "reportes" | null;
+type Ventana = "cruce" | "abonos" | "empresas" | "importar" | "cupo" | "reportes" | "revisar" | null;
 
 /**
  * Pantalla Anticipos. Los anticipos se registran en cada viaje del Cuadro
@@ -158,6 +166,20 @@ export default function CuadroAnticipos() {
   const colores = useMemo(() => coloresBombas((tramos ?? []).map((t) => t.bomba)), [tramos]);
 
   /** Guarda un cambio de un tramo o tanqueo y refresca el cuadro y las cuentas. */
+  /** Anticipos para revisar (ver VentanaRevisionAnticipos); se recalculan cuando cambia el cuadro. */
+  const [revision, setRevision] = useState<CasoRevision[]>([]);
+  useEffect(() => {
+    if (!tramos) return;
+    let vivo = true;
+    apiCuadro
+      .revisionAnticipos()
+      .then((c) => vivo && setRevision(c))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [tramos]);
+
   async function guardar(accion: () => Promise<AnticipoBomba[]>) {
     setError(null);
     try {
@@ -287,6 +309,9 @@ export default function CuadroAnticipos() {
         <button className="boton-barra" onClick={() => setVentana("abonos")}>
           Abonos a la bomba ({abonos.length})
         </button>
+        <button className={revision.length ? "boton-barra texto-vencido" : "boton-barra"} onClick={() => setVentana("revisar")}>
+          Revisar ({revision.length})
+        </button>
         <button className="boton-barra" onClick={() => setVentana("reportes")}>
           Reportes
         </button>
@@ -342,6 +367,19 @@ export default function CuadroAnticipos() {
       </div>
 
       {ventana === "reportes" && <ReporteBomba alCerrar={() => setVentana(null)} />}
+      {ventana === "revisar" && (
+        <VentanaRevisionAnticipos
+          casos={revision}
+          alCerrar={() => setVentana(null)}
+          alCambiar={async () => {
+            const [lista, casos, res] = await Promise.all([apiCuadro.cuadroAnticipos(), apiCuadro.revisionAnticipos(), apiCuadro.resumenBomba()]);
+            setTramos(lista);
+            setResumen(res);
+            setRevision(casos);
+            return casos;
+          }}
+        />
+      )}
       {ventana === "cruce" && <VentanaCruceBomba tramos={tramos} alCerrar={() => setVentana(null)} alCambiar={() => carga.recargar()} />}
       {ventana === "abonos" && (
         <VentanaAbonos

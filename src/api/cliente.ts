@@ -891,10 +891,59 @@ export interface FilaCuadro {
  * Un tramo de anticipo (ida o vuelta) con su efectivo y su combustible. Es
  * una fila del cuadro de anticipos y del detalle del viaje.
  */
+/** Viaje propuesto para mover o asignar un anticipo en la revision. */
+export interface ViajeCandidato {
+  id: number;
+  fecha: string;
+  empresa: string;
+  manifiesto: string | null;
+  remision: string | null;
+  /** Suma de los anticipos que ya tiene. */
+  anticipos: number;
+  tramos: number;
+  /** Tanqueo del que ya es la vuelta, o null. */
+  esVueltaDe: number | null;
+  /** El que SOFI cree correcto. */
+  recomendado: boolean;
+}
+
+/** Tramo de un caso de la revision, con su viaje. */
+export interface TramoCaso {
+  id: number;
+  tanqueoId: number | null;
+  tramo: "IDA" | "VUELTA";
+  valor: number;
+  /** Fecha del tanqueo. */
+  fecha: string;
+  bomba: string | null;
+  deExcel: boolean;
+  conVale: boolean;
+  viaje: { id: number; fecha: string; empresa: string; manifiesto: string | null; anulado: boolean } | null;
+  /** Otro tramo del caso con el mismo valor, o null. */
+  igualA: number | null;
+}
+
+export type TipoCasoRevision =
+  "VUELTA_PENDIENTE_VIEJA" | "VUELTA_LEJANA" | "VUELTA_SIN_IDA" | "IDA_LEJANA" | "VIAJE_ANULADO" | "VIAJE_CON_VARIOS" | "POSIBLE_DUPLICADO";
+
+/** Anticipo que probablemente esta en el viaje equivocado (GET /cuadro/anticipos/revisar). */
+export interface CasoRevision {
+  clave: string;
+  tipo: TipoCasoRevision;
+  placa: string;
+  fecha: string;
+  detalle: string;
+  /** El primero es el que se corrige. */
+  tramos: TramoCaso[];
+  /** Viaje donde se registro la ida. */
+  ida: { id: number; fecha: string; empresa: string; manifiesto: string | null } | null;
+  candidatos: ViajeCandidato[];
+}
+
 export interface AnticipoBomba {
   id: number;
   /** Vuelta pendiente: el viaje que SOFI sugiere (solo sugerencia; se asigna con un clic). */
-  viajeSugerido?: { id: number; fecha: string; empresa: string; manifiesto: string | null } | null;
+  viajeSugerido?: { id: number; fecha: string; empresa: string; manifiesto: string | null; anticiposViaje: number } | null;
   /** Tanqueo del que sale (una sola factura de la bomba para ida y vuelta). */
   tanqueoId: number | null;
   tramo: "IDA" | "VUELTA";
@@ -1311,6 +1360,10 @@ export const apiCuadro = {
   borrarAnticipo: (id: number, anticipoId: number) => del<DetalleCuadro>(`/cuadro/${id}/anticipos/${anticipoId}`),
   /** Cuadro de anticipos: todos los tramos (ida y vuelta), lo mas reciente primero. */
   cuadroAnticipos: () => get<AnticipoBomba[]>("/cuadro/anticipos"),
+  /** Anticipos para revisar (vueltas viejas o lejanas, sin ida, duplicados...). */
+  revisionAnticipos: () => get<CasoRevision[]>("/cuadro/anticipos/revisar"),
+  /** Marca un caso de la revision "esta bien asi". Devuelve los casos. */
+  casoRevisadoOk: (clave: string) => post<CasoRevision[]>("/cuadro/anticipos/revisar/ok", { clave }),
   /** Cambia fecha de pago, nota o viaje de un tramo; devuelve el cuadro de anticipos. */
   actualizarTramo: (anticipoId: number, datos: Record<string, unknown>) => put<AnticipoBomba[]>(`/cuadro/anticipos/${anticipoId}`, datos),
   /** Borra un tramo de anticipo (sale tambien del Cuadro pagos y de Rentabilidad); devuelve el cuadro de anticipos. */

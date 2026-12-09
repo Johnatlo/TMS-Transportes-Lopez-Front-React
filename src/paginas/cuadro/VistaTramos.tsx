@@ -134,7 +134,11 @@ export default function VistaTramos({ tramos, tanqueos, cruce, Bomba, flotaTexto
                 <button
                   type="button"
                   className="btn-link"
-                  onClick={() => guardar(() => apiCuadro.actualizarTramo(t.id, { cuadroViajeId: t.viajeSugerido!.id }))}
+                  onClick={() =>
+                    (!t.viajeSugerido!.anticiposViaje ||
+                      window.confirm(`Ese viaje ya tiene ${moneda(t.viajeSugerido!.anticiposViaje)} de anticipos. ¿Asignarle también esta vuelta?`)) &&
+                    guardar(() => apiCuadro.actualizarTramo(t.id, { cuadroViajeId: t.viajeSugerido!.id }))
+                  }
                 >
                   Asignar
                 </button>
