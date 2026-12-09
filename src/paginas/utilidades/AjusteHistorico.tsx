@@ -60,11 +60,11 @@ const COLUMNAS_ANIO: Array<[keyof AnioAjuste, string, string]> = [
   ["vacaciones", "Vacaciones %", "4rem"],
   ["yaCargado", "Ya cargado % del basico", "4rem"],
   ["arlOficina", "ARL oficina %", "4rem"],
-  ["oficinaAnual", "Otros gastos de oficina del ano", "9rem"],
+  ["oficinaAnual", "Otros gastos de oficina del año", "9rem"],
   ["oficinaYaRepartida", "Oficina ya repartida %", "4rem"],
 ];
 
-/** Descarga el ajuste en Excel: por carro, por socio, por carro y ano, y los parametros. */
+/** Descarga el ajuste en Excel: por carro, por socio, por carro y año, y los parametros. */
 async function exportar(a: Ajuste, r: ResultadoAjuste) {
   const { descargarLibro } = await import("../../componentes/excelTabla");
   const detalle = r.carros.flatMap((c) => c.anios.map((y) => ({ c, y })));
@@ -74,7 +74,7 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
         nombre: "Por carro",
         columnas: [
           { titulo: "Carro", valores: r.carros.map((c) => c.placa) },
-          { titulo: "Duenos", valores: a.carros.map((c) => c.socios) },
+          { titulo: "Dueños", valores: a.carros.map((c) => c.socios) },
           { titulo: "Se cobra", valores: r.carros.map((c) => (c.cobrar ? "Si" : "No (lo asume la empresa)")) },
           { titulo: "Meses", valores: r.carros.map((c) => c.meses), derecha: true },
           { titulo: "Aportes y prestaciones", valores: r.carros.map((c) => c.aportes), derecha: true },
@@ -93,10 +93,10 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
         ],
       },
       {
-        nombre: "Por carro y ano",
+        nombre: "Por carro y año",
         columnas: [
           { titulo: "Carro", valores: detalle.map((d) => d.c.placa) },
-          { titulo: "Ano", valores: detalle.map((d) => String(d.y.anio)) },
+          { titulo: "Año", valores: detalle.map((d) => String(d.y.anio)) },
           { titulo: "Meses", valores: detalle.map((d) => d.y.meses), derecha: true },
           { titulo: "Meses con aportes", valores: detalle.map((d) => d.y.mesesAportes), derecha: true },
           { titulo: "Aportes y prestaciones", valores: detalle.map((d) => d.y.aportes), derecha: true },
@@ -131,7 +131,7 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
       {
         nombre: "Parametros",
         columnas: [
-          { titulo: "Ano", valores: a.anios.map((y) => String(y.anio)) },
+          { titulo: "Año", valores: a.anios.map((y) => String(y.anio)) },
           ...COLUMNAS_ANIO.map(([k, t]) => ({ titulo: t, valores: a.anios.map((y) => Number(y[k])), derecha: true })),
         ],
       },
@@ -149,7 +149,7 @@ export default function AjusteHistorico() {
   const [guardando, setGuardando] = useState(false);
   const [abierto, setAbierto] = useState<string | null>(null);
 
-  /** La flota actual con sus duenos, para arrancar. */
+  /** La flota actual con sus dueños, para arrancar. */
   const desdeFlota = async () => {
     const ps = await apiUtilidades.participaciones();
     return ajusteInicial(ps.map((p) => carroNuevo(p.placa, p.vigentes.map((v) => `${v.socio} ${v.porcentaje}%`).join("; "))));
@@ -200,14 +200,15 @@ export default function AjusteHistorico() {
 
   return (
     <>
-      <div className="section-desc" style={{ marginBottom: "0.6rem" }}>
+      <details className="ajuste-nota ajuste-ayuda">
+        <summary>¿Que calcula esta herramienta?</summary>
         Calculo promediado de lo que no se les cobro a los carros antes de SOFI: los aportes y prestaciones de la empresa por sus conductores (pension, ARL,
         caja, prima, cesantias e intereses, vacaciones; los cuadros solo llevaban salud y pension 4 + 4, que son del conductor) y su parte de los gastos de la
         oficina (su personal y los otros gastos), mas otros cargos que quedaron sin repartir (gastos, creditos, liquidaciones extra). Todo se puede cambiar: las
-        fechas generales y las de cada carro (vacias = las generales), los valores de cada ano, a quien se le cobra. Lo que no se le cobra a un carro lo asume
+        fechas generales y las de cada carro (vacias = las generales), los valores de cada año, a quien se le cobra. Lo que no se le cobra a un carro lo asume
         la empresa. Las liquidaciones de los conductores y del personal que salio ya van incluidas: la prima, las cesantias, sus intereses y las vacaciones se
         cuentan mes a mes; lo extra (indemnizaciones, dias pendientes) va en otros cargos.
-      </div>
+      </details>
       <div className="barra-envio" style={{ marginBottom: "0.8rem", flexWrap: "wrap", gap: "0.5rem" }}>
         <button className="btn-primary" disabled={guardando || !cambiado} onClick={guardar}>
           {guardando ? "Guardando..." : "Guardar"}
@@ -229,8 +230,8 @@ export default function AjusteHistorico() {
         {error && <span className="alert danger">{error}</span>}
       </div>
 
-      <div className="panel" style={{ marginBottom: "0.8rem" }}>
-        <h3 style={{ marginTop: 0 }}>Resultado</h3>
+      <div className="panel ajuste-panel" style={{ marginBottom: "0.8rem" }}>
+        <h3>Resultado</h3>
         <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap", marginBottom: "0.6rem" }}>
           <div>
             <div className="dato-sec">Total que no se cobro</div>
@@ -247,7 +248,7 @@ export default function AjusteHistorico() {
         </div>
         {r.faltanAnios.length > 0 && (
           <div className="alert warning" style={{ marginBottom: "0.6rem" }}>
-            Faltan los valores de {r.faltanAnios.join(", ")}: esos meses no suman. Agregalos en "Valores por ano".
+            Faltan los valores de {r.faltanAnios.join(", ")}: esos meses no suman. Agregalos en "Valores por año".
           </div>
         )}
         {r.sinRepartir > 0 && (
@@ -256,75 +257,79 @@ export default function AjusteHistorico() {
           </div>
         )}
         <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", alignItems: "flex-start" }}>
-          <table className="tabla tabla-compacta">
-            <thead>
-              <tr>
-                <th>Socio</th>
-                <th>Carros</th>
-                <th className="num">A cobrar</th>
-              </tr>
-            </thead>
-            <tbody>
-              {r.socios.map((s) => (
-                <tr key={s.socio}>
-                  <td>{s.socio}</td>
-                  <td className="dato-sec">{s.carros.map(placaConGuion).join(", ")}</td>
-                  <td className="num">{moneda(s.total)}</td>
+          <div className="ajuste-scroll">
+            <table className="tabla tabla-compacta">
+              <thead>
+                <tr>
+                  <th>Socio</th>
+                  <th>Carros</th>
+                  <th className="num">A cobrar</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <table className="tabla tabla-compacta">
-            <thead>
-              <tr>
-                <th>Carro</th>
-                <th className="num">Meses</th>
-                <th className="num">Aportes y prestaciones</th>
-                <th className="num">Oficina</th>
-                <th className="num">Otros cargos</th>
-                <th className="num">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {r.carros.map((c) => (
-                <Fragment key={c.id}>
-                  <tr style={{ cursor: "pointer", opacity: c.cobrar ? 1 : 0.6 }} onClick={() => setAbierto(abierto === c.id ? null : c.id)}>
-                    <td>
-                      {abierto === c.id ? "▾" : "▸"} {placaConGuion(c.placa)}
-                      {!c.cobrar && <span className="dato-sec"> (no se cobra)</span>}
-                    </td>
-                    <td className="num">{c.meses}</td>
-                    <td className="num">{moneda(c.aportes)}</td>
-                    <td className="num">{moneda(c.oficina)}</td>
-                    <td className="num">{moneda(c.otros)}</td>
-                    <td className="num">
-                      <strong>{moneda(c.total)}</strong>
-                    </td>
+              </thead>
+              <tbody>
+                {r.socios.map((s) => (
+                  <tr key={s.socio}>
+                    <td>{s.socio}</td>
+                    <td className="dato-sec">{s.carros.map(placaConGuion).join(", ")}</td>
+                    <td className="num">{moneda(s.total)}</td>
                   </tr>
-                  {abierto === c.id &&
-                    c.anios.map((y) => (
-                      <tr key={`${c.id}-${y.anio}`} className="dato-sec">
-                        <td style={{ paddingLeft: "1.5rem" }}>{y.anio}</td>
-                        <td className="num">{y.meses}</td>
-                        <td className="num">
-                          {moneda(y.aportes)} ({y.mesesAportes} m)
-                        </td>
-                        <td className="num">
-                          {moneda(y.oficina)} ({y.mesesOficina} m)
-                        </td>
-                        <td className="num">{moneda(y.otros)}</td>
-                        <td className="num">{moneda(y.aportes + y.oficina + y.otros)}</td>
-                      </tr>
-                    ))}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="ajuste-scroll">
+            <table className="tabla tabla-compacta">
+              <thead>
+                <tr>
+                  <th>Carro</th>
+                  <th className="num">Meses</th>
+                  <th className="num">Aportes y prestaciones</th>
+                  <th className="num">Oficina</th>
+                  <th className="num">Otros cargos</th>
+                  <th className="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.carros.map((c) => (
+                  <Fragment key={c.id}>
+                    <tr style={{ cursor: "pointer", opacity: c.cobrar ? 1 : 0.6 }} onClick={() => setAbierto(abierto === c.id ? null : c.id)}>
+                      <td>
+                        {abierto === c.id ? "▾" : "▸"} {placaConGuion(c.placa)}
+                        {!c.cobrar && <span className="dato-sec"> (no se cobra)</span>}
+                      </td>
+                      <td className="num">{c.meses}</td>
+                      <td className="num">{moneda(c.aportes)}</td>
+                      <td className="num">{moneda(c.oficina)}</td>
+                      <td className="num">{moneda(c.otros)}</td>
+                      <td className="num">
+                        <strong>{moneda(c.total)}</strong>
+                      </td>
+                    </tr>
+                    {abierto === c.id &&
+                      c.anios.map((y) => (
+                        <tr key={`${c.id}-${y.anio}`} className="dato-sec">
+                          <td style={{ paddingLeft: "1.5rem" }}>{y.anio}</td>
+                          <td className="num">{y.meses}</td>
+                          <td className="num">
+                            {moneda(y.aportes)} ({y.mesesAportes} m)
+                          </td>
+                          <td className="num">
+                            {moneda(y.oficina)} ({y.mesesOficina} m)
+                          </td>
+                          <td className="num">{moneda(y.otros)}</td>
+                          <td className="num">{moneda(y.aportes + y.oficina + y.otros)}</td>
+                        </tr>
+                      ))}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div className="panel" style={{ marginBottom: "0.8rem" }}>
-        <h3 style={{ marginTop: 0 }}>Fechas generales</h3>
+      <div className="panel ajuste-panel" style={{ marginBottom: "0.8rem" }}>
+        <h3>Fechas generales</h3>
         <div style={{ display: "flex", gap: "1.2rem", flexWrap: "wrap" }}>
           <label>
             Periodo del ajuste <Mes valor={a.desde} alCambiar={(v) => cambiar({ desde: v })} /> a{" "}
@@ -342,52 +347,54 @@ export default function AjusteHistorico() {
             % salarial del producido <Numero valor={a.pctSalarial} alCambiar={(v) => cambiar({ pctSalarial: v ?? 0 })} ancho="4rem" />
           </label>
         </div>
-        <div className="dato-sec" style={{ marginTop: "0.4rem" }}>
+        <div className="ajuste-nota" style={{ marginTop: "0.6rem", marginBottom: 0 }}>
           Un "a" vacio es hasta el final del periodo. Cada carro puede tener sus propias fechas abajo.
         </div>
       </div>
 
-      <div className="panel" style={{ marginBottom: "0.8rem", overflowX: "auto" }}>
-        <h3 style={{ marginTop: 0 }}>Valores por ano</h3>
-        <div className="dato-sec" style={{ marginBottom: "0.4rem" }}>
-          Minimo y auxilio de ley de cada ano; basico conductor: lo que se les pagaba si no era el minimo (0 = el minimo); porcentajes de la empresa (salud de
+      <div className="panel ajuste-panel" style={{ marginBottom: "0.8rem" }}>
+        <h3>Valores por año</h3>
+        <div className="ajuste-nota">
+          Minimo y auxilio de ley de cada año; basico conductor: lo que se les pagaba si no era el minimo (0 = el minimo); porcentajes de la empresa (salud de
           la empresa en 0 por la exoneracion; ARL de los conductores riesgo 4 y de la oficina riesgo 1). "Ya cargado": lo que el cuadro ya le cobraba al carro,
-          en % del basico (salud y pension 4 + 4 = 8). Otros gastos de oficina del ano: arriendo, servicios, contador... (el personal va en su propia lista);
-          "ya repartida": lo que ya se les cobraba a los carros. Vienen precargados con los de ley: minimo y auxilio de los decretos de cada ano (2015 a 2026);
+          en % del basico (salud y pension 4 + 4 = 8). Otros gastos de oficina del año: arriendo, servicios, contador... (el personal va en su propia lista);
+          "ya repartida": lo que ya se les cobraba a los carros. Vienen precargados con los de ley: minimo y auxilio de los decretos de cada año (2015 a 2026);
           pension 12 % (Ley 797 de 2003), ARL riesgo IV 4,35 % y riesgo I 0,522 % (Decreto 1772 de 1994), caja 4 %, prima y cesantias 8,33 %, intereses 12 %,
           vacaciones 4,17 %; salud de la empresa, SENA e ICBF en 0 por la exoneracion de las sociedades (art. 114-1 del Estatuto Tributario, desde 2013). Si la
-          empresa no tenia la exoneracion algun ano (por ejemplo, si era persona natural), pon salud de la empresa en 8,5.
+          empresa no tenia la exoneracion algun año (por ejemplo, si era persona natural), pon salud de la empresa en 8,5.
         </div>
-        <table className="tabla tabla-compacta">
-          <thead>
-            <tr>
-              <th>Ano</th>
-              {COLUMNAS_ANIO.map(([k, t]) => (
-                <th key={k} className="num">
-                  {t}
-                </th>
-              ))}
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {a.anios.map((y) => (
-              <tr key={y.anio}>
-                <td>{y.anio}</td>
-                {COLUMNAS_ANIO.map(([k, , ancho]) => (
-                  <td key={k} className="num">
-                    <Numero valor={Number(y[k])} alCambiar={(v) => cambiarAnio(y.anio, { [k]: v ?? 0 })} ancho={ancho} />
-                  </td>
+        <div className="ajuste-scroll">
+          <table className="tabla tabla-compacta">
+            <thead>
+              <tr>
+                <th>Año</th>
+                {COLUMNAS_ANIO.map(([k, t]) => (
+                  <th key={k} className="num">
+                    {t}
+                  </th>
                 ))}
-                <td>
-                  <button className="btn-link" onClick={() => cambiar({ anios: a.anios.filter((x) => x.anio !== y.anio) })}>
-                    Quitar
-                  </button>
-                </td>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {a.anios.map((y) => (
+                <tr key={y.anio}>
+                  <td>{y.anio}</td>
+                  {COLUMNAS_ANIO.map(([k, , ancho]) => (
+                    <td key={k} className="num">
+                      <Numero valor={Number(y[k])} alCambiar={(v) => cambiarAnio(y.anio, { [k]: v ?? 0 })} ancho={ancho} />
+                    </td>
+                  ))}
+                  <td>
+                    <button className="btn-link" onClick={() => cambiar({ anios: a.anios.filter((x) => x.anio !== y.anio) })}>
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <button
           className="btn-link"
           onClick={() => {
@@ -396,7 +403,7 @@ export default function AjusteHistorico() {
             cambiar({ anios: [anioDeLey(nuevo), ...a.anios].sort((x, y) => x.anio - y.anio) });
           }}
         >
-          Agregar un ano antes
+          Agregar un año antes
         </button>{" "}
         <button
           className="btn-link"
@@ -406,153 +413,157 @@ export default function AjusteHistorico() {
             cambiar({ anios: [...a.anios, anioDeLey(nuevo)].sort((x, y) => x.anio - y.anio) });
           }}
         >
-          Agregar un ano despues
+          Agregar un año despues
         </button>
       </div>
 
-      <div className="panel" style={{ overflowX: "auto" }}>
-        <h3 style={{ marginTop: 0 }}>Carros</h3>
-        <div className="dato-sec" style={{ marginBottom: "0.4rem" }}>
-          Duenos: "Nombre 50%; Otro 50%" (sin % se parte igual). Fechas vacias = las generales. Producido: lo que producia el carro en un mes promedio de ese
-          ano (vacio = solo el basico). Peso: su parte de la oficina (1 = igual a los demas, 0 = nada). Sin "Cobrar", su parte la asume la empresa.
+      <div className="panel ajuste-panel" style={{ overflowX: "auto" }}>
+        <h3>Carros</h3>
+        <div className="ajuste-nota">
+          Dueños: "Nombre 50%; Otro 50%" (sin % se parte igual). Fechas vacias = las generales. Producido: lo que producia el carro en un mes promedio de ese
+          año (vacio = solo el basico). Peso: su parte de la oficina (1 = igual a los demas, 0 = nada). Sin "Cobrar", su parte la asume la empresa.
         </div>
-        <table className="tabla tabla-compacta">
-          <thead>
-            <tr>
-              <th>Cobrar</th>
-              <th>Carro</th>
-              <th>Duenos</th>
-              <th>En la empresa de / a</th>
-              <th className="num">Conductores</th>
-              <th>Aportes de / a</th>
-              <th>Oficina de / a</th>
-              <th className="num">Peso oficina</th>
-              {aniosRango.map((y) => (
-                <th key={y} className="num">
-                  Producido {y}
-                </th>
-              ))}
-              <th className="num">Total</th>
-              <th>Nota</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {a.carros.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <input type="checkbox" checked={c.cobrar} onChange={(e) => cambiarCarro(c.id, { cobrar: e.target.checked })} />
-                </td>
-                <td>
-                  <input value={c.placa} onChange={(e) => cambiarCarro(c.id, { placa: e.target.value.toUpperCase() })} style={{ width: "6rem" }} />
-                </td>
-                <td>
-                  <input value={c.socios} onChange={(e) => cambiarCarro(c.id, { socios: e.target.value })} style={{ width: "14rem" }} />
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  <Mes valor={c.desde} alCambiar={(v) => cambiarCarro(c.id, { desde: v })} />{" "}
-                  <Mes valor={c.hasta} alCambiar={(v) => cambiarCarro(c.id, { hasta: v })} />
-                </td>
-                <td className="num">
-                  <Numero valor={c.conductores} alCambiar={(v) => cambiarCarro(c.id, { conductores: v ?? 0 })} ancho="3rem" />
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  <Mes valor={c.aportesDesde} alCambiar={(v) => cambiarCarro(c.id, { aportesDesde: v })} />{" "}
-                  <Mes valor={c.aportesHasta} alCambiar={(v) => cambiarCarro(c.id, { aportesHasta: v })} />
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  <Mes valor={c.oficinaDesde} alCambiar={(v) => cambiarCarro(c.id, { oficinaDesde: v })} />{" "}
-                  <Mes valor={c.oficinaHasta} alCambiar={(v) => cambiarCarro(c.id, { oficinaHasta: v })} />
-                </td>
-                <td className="num">
-                  <Numero valor={c.peso} alCambiar={(v) => cambiarCarro(c.id, { peso: v ?? 0 })} ancho="3rem" />
-                </td>
+        <div className="ajuste-scroll">
+          <table className="tabla tabla-compacta">
+            <thead>
+              <tr>
+                <th>Cobrar</th>
+                <th>Carro</th>
+                <th>Dueños</th>
+                <th>En la empresa de / a</th>
+                <th className="num">Conductores</th>
+                <th>Aportes de / a</th>
+                <th>Oficina de / a</th>
+                <th className="num">Peso oficina</th>
                 {aniosRango.map((y) => (
-                  <td key={y} className="num">
-                    <Numero
-                      valor={c.producido[y]}
-                      vacio
-                      ancho="8rem"
-                      alCambiar={(v) => {
-                        const producido = { ...c.producido };
-                        if (v === undefined) delete producido[y];
-                        else producido[y] = v;
-                        cambiarCarro(c.id, { producido });
-                      }}
-                    />
-                  </td>
+                  <th key={y} className="num">
+                    Producido {y}
+                  </th>
                 ))}
-                <td className="num">{moneda(carroDe.get(c.id)?.total ?? 0)}</td>
-                <td>
-                  <input value={c.nota} onChange={(e) => cambiarCarro(c.id, { nota: e.target.value })} style={{ width: "12rem" }} />
-                </td>
-                <td>
-                  <button
-                    className="btn-link"
-                    onClick={() => window.confirm(`¿Quitar ${c.placa || "este carro"}?`) && cambiar({ carros: a.carros.filter((x) => x.id !== c.id) })}
-                  >
-                    Quitar
-                  </button>
-                </td>
+                <th className="num">Total</th>
+                <th>Nota</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {a.carros.map((c) => (
+                <tr key={c.id}>
+                  <td>
+                    <input type="checkbox" checked={c.cobrar} onChange={(e) => cambiarCarro(c.id, { cobrar: e.target.checked })} />
+                  </td>
+                  <td>
+                    <input value={c.placa} onChange={(e) => cambiarCarro(c.id, { placa: e.target.value.toUpperCase() })} style={{ width: "6rem" }} />
+                  </td>
+                  <td>
+                    <input value={c.socios} onChange={(e) => cambiarCarro(c.id, { socios: e.target.value })} style={{ width: "14rem" }} />
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <Mes valor={c.desde} alCambiar={(v) => cambiarCarro(c.id, { desde: v })} />{" "}
+                    <Mes valor={c.hasta} alCambiar={(v) => cambiarCarro(c.id, { hasta: v })} />
+                  </td>
+                  <td className="num">
+                    <Numero valor={c.conductores} alCambiar={(v) => cambiarCarro(c.id, { conductores: v ?? 0 })} ancho="3rem" />
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <Mes valor={c.aportesDesde} alCambiar={(v) => cambiarCarro(c.id, { aportesDesde: v })} />{" "}
+                    <Mes valor={c.aportesHasta} alCambiar={(v) => cambiarCarro(c.id, { aportesHasta: v })} />
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <Mes valor={c.oficinaDesde} alCambiar={(v) => cambiarCarro(c.id, { oficinaDesde: v })} />{" "}
+                    <Mes valor={c.oficinaHasta} alCambiar={(v) => cambiarCarro(c.id, { oficinaHasta: v })} />
+                  </td>
+                  <td className="num">
+                    <Numero valor={c.peso} alCambiar={(v) => cambiarCarro(c.id, { peso: v ?? 0 })} ancho="3rem" />
+                  </td>
+                  {aniosRango.map((y) => (
+                    <td key={y} className="num">
+                      <Numero
+                        valor={c.producido[y]}
+                        vacio
+                        ancho="8rem"
+                        alCambiar={(v) => {
+                          const producido = { ...c.producido };
+                          if (v === undefined) delete producido[y];
+                          else producido[y] = v;
+                          cambiarCarro(c.id, { producido });
+                        }}
+                      />
+                    </td>
+                  ))}
+                  <td className="num">{moneda(carroDe.get(c.id)?.total ?? 0)}</td>
+                  <td>
+                    <input value={c.nota} onChange={(e) => cambiarCarro(c.id, { nota: e.target.value })} style={{ width: "12rem" }} />
+                  </td>
+                  <td>
+                    <button
+                      className="btn-link"
+                      onClick={() => window.confirm(`¿Quitar ${c.placa || "este carro"}?`) && cambiar({ carros: a.carros.filter((x) => x.id !== c.id) })}
+                    >
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <button className="btn-link" onClick={() => cambiar({ carros: [...a.carros, carroNuevo()] })}>
           Agregar carro
         </button>
       </div>
 
-      <div className="panel" style={{ marginTop: "0.8rem", overflowX: "auto" }}>
-        <h3 style={{ marginTop: 0 }}>Personal de oficina</h3>
-        <div className="dato-sec" style={{ marginBottom: "0.4rem" }}>
+      <div className="panel ajuste-panel" style={{ marginTop: "0.8rem" }}>
+        <h3>Personal de oficina</h3>
+        <div className="ajuste-nota">
           Cada persona que trabajo en la oficina, con su sueldo y desde/hasta cuando (si le cambio el sueldo, otra fila desde ese mes). Con prestaciones: se le
-          suman auxilio (si gana hasta 2 minimos y se marca), aportes y prestaciones con los valores de cada ano; sin ellas (por servicios), solo el sueldo. Su
+          suman auxilio (si gana hasta 2 minimos y se marca), aportes y prestaciones con los valores de cada año; sin ellas (por servicios), solo el sueldo. Su
           costo va a la oficina de cada mes y se reparte entre los carros.
         </div>
-        <table className="tabla tabla-compacta">
-          <thead>
-            <tr>
-              <th>Nombre o cargo</th>
-              <th className="num">Sueldo mensual</th>
-              <th>Desde / hasta</th>
-              <th>Auxilio</th>
-              <th>Con prestaciones</th>
-              <th className="num">Meses</th>
-              <th className="num">Costo en el periodo</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {personal.map((x) => (
-              <tr key={x.id}>
-                <td>
-                  <input value={x.nombre} onChange={(e) => cambiarPersona(x.id, { nombre: e.target.value })} style={{ width: "14rem" }} />
-                </td>
-                <td className="num">
-                  <Numero valor={x.sueldo} alCambiar={(v) => cambiarPersona(x.id, { sueldo: v ?? 0 })} ancho="8rem" />
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  <Mes valor={x.desde} alCambiar={(v) => cambiarPersona(x.id, { desde: v })} />{" "}
-                  <Mes valor={x.hasta} alCambiar={(v) => cambiarPersona(x.id, { hasta: v })} />
-                </td>
-                <td>
-                  <input type="checkbox" checked={x.auxilio} onChange={(e) => cambiarPersona(x.id, { auxilio: e.target.checked })} />
-                </td>
-                <td>
-                  <input type="checkbox" checked={x.prestaciones} onChange={(e) => cambiarPersona(x.id, { prestaciones: e.target.checked })} />
-                </td>
-                <td className="num">{costoPersona.get(x.id)?.meses ?? 0}</td>
-                <td className="num">{moneda(costoPersona.get(x.id)?.costo ?? 0)}</td>
-                <td>
-                  <button className="btn-link" onClick={() => cambiar({ personal: personal.filter((y) => y.id !== x.id) })}>
-                    Quitar
-                  </button>
-                </td>
+        <div className="ajuste-scroll">
+          <table className="tabla tabla-compacta">
+            <thead>
+              <tr>
+                <th>Nombre o cargo</th>
+                <th className="num">Sueldo mensual</th>
+                <th>Desde / hasta</th>
+                <th>Auxilio</th>
+                <th>Con prestaciones</th>
+                <th className="num">Meses</th>
+                <th className="num">Costo en el periodo</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {personal.map((x) => (
+                <tr key={x.id}>
+                  <td>
+                    <input value={x.nombre} onChange={(e) => cambiarPersona(x.id, { nombre: e.target.value })} style={{ width: "14rem" }} />
+                  </td>
+                  <td className="num">
+                    <Numero valor={x.sueldo} alCambiar={(v) => cambiarPersona(x.id, { sueldo: v ?? 0 })} ancho="8rem" />
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <Mes valor={x.desde} alCambiar={(v) => cambiarPersona(x.id, { desde: v })} />{" "}
+                    <Mes valor={x.hasta} alCambiar={(v) => cambiarPersona(x.id, { hasta: v })} />
+                  </td>
+                  <td>
+                    <input type="checkbox" checked={x.auxilio} onChange={(e) => cambiarPersona(x.id, { auxilio: e.target.checked })} />
+                  </td>
+                  <td>
+                    <input type="checkbox" checked={x.prestaciones} onChange={(e) => cambiarPersona(x.id, { prestaciones: e.target.checked })} />
+                  </td>
+                  <td className="num">{costoPersona.get(x.id)?.meses ?? 0}</td>
+                  <td className="num">{moneda(costoPersona.get(x.id)?.costo ?? 0)}</td>
+                  <td>
+                    <button className="btn-link" onClick={() => cambiar({ personal: personal.filter((y) => y.id !== x.id) })}>
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <button
           className="btn-link"
           onClick={() =>
@@ -568,48 +579,50 @@ export default function AjusteHistorico() {
         </button>
       </div>
 
-      <div className="panel" style={{ marginTop: "0.8rem", overflowX: "auto" }}>
-        <h3 style={{ marginTop: 0 }}>Otros cargos sin repartir</h3>
-        <div className="dato-sec" style={{ marginBottom: "0.4rem" }}>
+      <div className="panel ajuste-panel" style={{ marginTop: "0.8rem" }}>
+        <h3>Otros cargos sin repartir</h3>
+        <div className="ajuste-nota">
           Gastos o creditos que quedaron volando, liquidaciones o indemnizaciones extra, meses sin conductor que se pagaron... El valor total se reparte en
           partes iguales en sus meses (hasta vacio = solo el mes desde), entre los carros que escribas (placas separadas por coma) o, sin carros, entre todos
           los de cada mes segun su peso.
         </div>
-        <table className="tabla tabla-compacta">
-          <thead>
-            <tr>
-              <th>Concepto</th>
-              <th>Desde / hasta</th>
-              <th className="num">Valor total</th>
-              <th>Carros (vacio = todos)</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {otros.map((x) => (
-              <tr key={x.id}>
-                <td>
-                  <input value={x.concepto} onChange={(e) => cambiarOtro(x.id, { concepto: e.target.value })} style={{ width: "18rem" }} />
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  <Mes valor={x.desde} alCambiar={(v) => cambiarOtro(x.id, { desde: v })} />{" "}
-                  <Mes valor={x.hasta} alCambiar={(v) => cambiarOtro(x.id, { hasta: v })} />
-                </td>
-                <td className="num">
-                  <Numero valor={x.valor} alCambiar={(v) => cambiarOtro(x.id, { valor: v ?? 0 })} ancho="9rem" />
-                </td>
-                <td>
-                  <input value={x.placas} onChange={(e) => cambiarOtro(x.id, { placas: e.target.value.toUpperCase() })} style={{ width: "14rem" }} />
-                </td>
-                <td>
-                  <button className="btn-link" onClick={() => cambiar({ otros: otros.filter((y) => y.id !== x.id) })}>
-                    Quitar
-                  </button>
-                </td>
+        <div className="ajuste-scroll">
+          <table className="tabla tabla-compacta">
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>Desde / hasta</th>
+                <th className="num">Valor total</th>
+                <th>Carros (vacio = todos)</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {otros.map((x) => (
+                <tr key={x.id}>
+                  <td>
+                    <input value={x.concepto} onChange={(e) => cambiarOtro(x.id, { concepto: e.target.value })} style={{ width: "18rem" }} />
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <Mes valor={x.desde} alCambiar={(v) => cambiarOtro(x.id, { desde: v })} />{" "}
+                    <Mes valor={x.hasta} alCambiar={(v) => cambiarOtro(x.id, { hasta: v })} />
+                  </td>
+                  <td className="num">
+                    <Numero valor={x.valor} alCambiar={(v) => cambiarOtro(x.id, { valor: v ?? 0 })} ancho="9rem" />
+                  </td>
+                  <td>
+                    <input value={x.placas} onChange={(e) => cambiarOtro(x.id, { placas: e.target.value.toUpperCase() })} style={{ width: "14rem" }} />
+                  </td>
+                  <td>
+                    <button className="btn-link" onClick={() => cambiar({ otros: otros.filter((y) => y.id !== x.id) })}>
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <button
           className="btn-link"
           onClick={() =>

@@ -895,3 +895,12 @@ button.avatar-usuario { border: none; cursor: pointer; font: inherit; font-size:
 }
 a.link-viaje:hover { background: var(--color-accent); color: var(--color-sobre-acento); }
 .link-viaje.apagado { border-color: var(--color-border); color: var(--color-text-muted); cursor: default; }
+
+/* Ajuste historico: fichas con relleno (las tablas no tocan las esquinas) y notas discretas. */
+.ajuste-panel { padding: 1.1rem 1.3rem; }
+.ajuste-panel h3 { margin: 0 0 0.35rem; }
+.ajuste-panel .tabla { margin-top: 0.4rem; }
+.ajuste-scroll { overflow-x: auto; max-width: 100%; }
+.ajuste-nota { font-size: 0.78rem; line-height: 1.65; color: var(--color-text-muted); max-width: 95ch; margin: 0 0 0.9rem; }
+.ajuste-ayuda { margin-bottom: 1rem; }
+.ajuste-ayuda summary { cursor: pointer; font-weight: 600; margin-bottom: 0.35rem; }

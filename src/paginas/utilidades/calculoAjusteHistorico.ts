@@ -303,12 +303,12 @@ export function partirSocios(texto: string): Array<[string, number]> {
       const m = s.match(/^(.*?)\s*(\d+(?:[.,]\d+)?)\s*%\s*$/);
       return m ? { nombre: m[1].trim(), pct: Number(m[2].replace(",", ".")) } : { nombre: s, pct: null as number | null };
     });
-  if (!partes.length) return [["Sin dueno", 1]];
+  if (!partes.length) return [["Sin dueño", 1]];
   const conPct = partes.reduce((s, x) => s + (x.pct ?? 0), 0);
   const sinPct = partes.filter((x) => x.pct === null).length;
   const resto = Math.max(0, 100 - conPct);
   const total = conPct + (sinPct ? resto : 0) || 1;
-  return partes.map((x) => [x.nombre || "Sin dueno", (x.pct ?? (sinPct ? resto / sinPct : 0)) / total]);
+  return partes.map((x) => [x.nombre || "Sin dueño", (x.pct ?? (sinPct ? resto / sinPct : 0)) / total]);
 }
 
 /** Calcula el ajuste mes a mes. */

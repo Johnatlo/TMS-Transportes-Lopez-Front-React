@@ -4793,7 +4793,7 @@ _1021 funciones, componentes, métodos y rutas en 152 archivos._
   Campo de mes (AAAA-MM); vacio = lo general.
 
 - **`exportar(a, r)`** · _función_
-  Descarga el ajuste en Excel: por carro, por socio, por carro y ano, y los parametros.
+  Descarga el ajuste en Excel: por carro, por socio, por carro y año, y los parametros.
 
 - **`AjusteHistorico()`** · _componente React_
   Pantalla del ajuste historico.

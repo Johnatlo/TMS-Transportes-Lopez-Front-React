@@ -31,7 +31,7 @@ describe("ajuste historico", () => {
       ["Ana", 0.5],
       ["Luis", 0.5],
     ]);
-    expect(partirSocios("")).toEqual([["Sin dueno", 1]]);
+    expect(partirSocios("")).toEqual([["Sin dueño", 1]]);
   });
 
   test("oficina entre los carros por peso, tambien los que no se cobran; aportes solo desde su fecha", () => {
