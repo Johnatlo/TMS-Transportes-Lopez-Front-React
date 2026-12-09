@@ -9,10 +9,9 @@
  * - El reparto del mes: su parte de lo repartido - 4 x 1000 + su parte de lo
  *   liquidado - lo que el recibio - sus gastos propios = neto.
  * - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
- * - El Excel trae una hoja por carro con la forma del cuadro de antes
- *   (SWK-973): viajes, arreglos, "producido - anticipos - sueldo (% + rojo +
- *   sueldo) - aportes y prestaciones - arreglos - gastos generales = queda" y
- *   el bloque de cada conductor (ver excelCuadroCarro.ts).
+ * - El Excel abre con una hoja Resumen (lo que le toca, sus carros y su
+ *   cuenta) y trae una hoja por carro: resumen con signos, fondo, conductor,
+ *   arreglos, gastos generales y los viajes (ver excelReporteSocio.ts).
  * Todo sale de Rentabilidad y del reparto (si el mes esta aprobado, la foto).
  */
 import { useState } from "react";

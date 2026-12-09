@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1028 funciones, componentes, métodos y rutas en 154 archivos._
+_1036 funciones, componentes, métodos y rutas en 154 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (317)
@@ -321,7 +321,7 @@ _1028 funciones, componentes, métodos y rutas en 154 archivos._
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
 - [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (11)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
-- [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (5)
+- [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (13)
 - [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
@@ -5031,10 +5031,9 @@ _1028 funciones, componentes, métodos y rutas en 154 archivos._
 > - El reparto del mes: su parte de lo repartido - 4 x 1000 + su parte de lo
 >   liquidado - lo que el recibio - sus gastos propios = neto.
 > - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
-> - El Excel trae una hoja por carro con la forma del cuadro de antes
->   (SWK-973): viajes, arreglos, "producido - anticipos - sueldo (% + rojo +
->   sueldo) - aportes y prestaciones - arreglos - gastos generales = queda" y
->   el bloque de cada conductor (ver excelCuadroCarro.ts).
+> - El Excel abre con una hoja Resumen (lo que le toca, sus carros y su
+>   cuenta) y trae una hoja por carro: resumen con signos, fondo, conductor,
+>   arreglos, gastos generales y los viajes (ver excelReporteSocio.ts).
 > Todo sale de Rentabilidad y del reparto (si el mes esta aprobado, la foto).
 
 - **`Renglon({...})`** · _componente React_
@@ -5174,42 +5173,90 @@ _1028 funciones, componentes, métodos y rutas en 154 archivos._
 
 ### `src/paginas/utilidades/excelCuadroCarro.ts`
 
-> Hoja de Excel del cuadro de un carro en el mes, con la forma de la hoja
-> SWK-973 de antes: arriba la placa; la tabla de viajes (flete, descuentos,
-> producido, anticipo, saldo, lo del conductor y su rojo) con su total; abajo
-> a la izquierda los arreglos y los gastos generales; a la derecha el resumen
-> "producido - anticipos - sueldo - aportes y prestaciones - arreglos - gastos
-> generales = queda" (ver cuadroCarro.ts) y debajo el bloque de cada
-> conductor (%, rojo, sueldo, seguro, prestamo y total), como el de LUIS.
+> Hoja de Excel del cuadro de un carro en el mes (reporte del socio):
+>
+> - Arriba: la placa, el mes y el dueno; si el mes no esta aprobado, que es
+>   preliminar.
+> - A la izquierda, el resumen con signos: producido - anticipos - sueldo del
+>   conductor (y "de los cuales" % / rojo / basico) - prestaciones - arreglos
+>   - gastos generales = utilidad del carro, y su parte. A la derecha, el
+>   fondo del carro en palabras: utilidad + mes anterior - liquidado =
+>   disponible; - se reparte = queda para el mes siguiente; debajo el bloque
+>   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
+> - Los arreglos y los gastos generales del carro, con su total.
+> - Al final los viajes con las columnas que importan; el detalle de los
+>   descuentos y lo del conductor por viaje quedan agrupados y plegados (se
+>   abren con el "+" de Excel). Las columnas del detalle que salen en cero
+>   no se ponen.
+>
+> Todo va con valores (no formulas), para que se vea igual en el celular.
+> Los estilos (estiloReporte, tituloHoja, seccion, renglon, tabla) los usa
+> tambien la hoja Resumen del socio (excelReporteSocio.ts).
 
-- **`fecha(f)`** · _función_
+- **`fechaExcel(f)`** · _función_
   "2026-10-05" -> Date a mediodia (Excel no la corre de dia).
 
 - **`p(v)`** · _función_
   Pesos enteros.
 
-- **`letra(n)`** · _función_
-  Letra de la columna n (1 = A).
-
 - **`normal(s)`** · _función_
   Nombre sin tildes en mayusculas (para cruzar el conductor del viaje con el de la liquidacion).
 
+- **`conTildes(s)`** · _función_
+  Tildes de los textos que vienen del calculo (viaticos, basico, nomina...).
+
+- **`mayuscula(s)`** · _función_
+  Primera letra en mayuscula.
+
+- **`placaGuion(placa)`** · _función_
+  Placa con guion (SWK973 -> SWK-973).
+
+- **`tituloHoja(hoja, titulo, subtitulo, hasta)`** · _función_
+  Titulo de la hoja (fila 1, de la columna 1 a `hasta`) y subtitulo (fila 2); se repiten al imprimir.
+
+- **`seccion(hoja, fila, desde, hasta, texto)`** · _función_
+  Encabezado de una seccion (fila, de la columna `desde` a `hasta`).
+
+- **`renglon(hoja, fila, desde, hasta, texto, valor, tipo)`** · _función_
+  Un renglon "texto ... valor": el texto unido de `desde` a `hasta - 1` y el
+  valor en `hasta`. info: gris y en cursiva (no suma); total: en negrilla con
+  fondo; neto: verde (a favor) o rojo (en contra).
+
+- **`nota(hoja, fila, desde, hasta, texto)`** · _función_
+  Una nota en gris unida de `desde` a `hasta`.
+
+- **`tabla(hoja, fila, columnas, filas, total)`** · _función_
+  Tabla con encabezado, filas en cebra y fila de total (valores, sin
+  formulas), desde la fila `fila` y la columna 1. Pone el ancho de cada
+  columna y pliega las de detalle. Devuelve la fila siguiente a la tabla.
+
+- **`columnasViajes(viajes)`** · _función_
+  Columnas de los viajes: las principales y, plegadas, el detalle de descuentos y lo del conductor (sin las que salen en cero).
+
 - **`armarCuadroCarro(hoja, d)`** · _función_
-  Arma en la hoja el cuadro del carro. parte: % del socio en el carro (para su utilidad); liquidaciones: las del mes de los conductores.
+  Arma en la hoja el cuadro del carro. parte: % del socio en el carro; liquidaciones: las del mes de los conductores.
 
 ### `src/paginas/utilidades/excelReporteSocio.ts`
 
 > Excel del reporte de un socio en el mes (Reparto a socios > Reporte por
-> socio): una hoja con el resumen de sus carros, una hoja por carro con la
-> forma del cuadro de antes (SWK-973: viajes, arreglos, "producido - anticipos
-> - sueldo - ... = queda" y el bloque del conductor), ahora con los aportes,
-> las prestaciones y los gastos generales; su reparto y su cuenta mes a mes.
+> socio):
+>
+> - Hoja "Resumen" (lo primero que se abre): si el mes es definitivo o
+>   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 + lo
+>   liquidado - lo que recibio - sus gastos propios = neto, en verde si se le
+>   debe o en rojo si lo debe el); sus carros (su %, viajes, producido,
+>   gastos, utilidad, su parte, lo repartido y lo que queda en el fondo) y
+>   su cuenta de los ultimos 6 meses.
+> - Una hoja por carro (ver excelCuadroCarro.ts): resumen con signos, fondo,
+>   conductor, arreglos, gastos generales y los viajes.
+>
+> Todo con valores (no formulas), para que se vea bien en el celular.
 
-- **`col(titulo, valores, derecha)`** · _función_
-  Una columna del Excel.
+- **`hoy()`** · _función_
+  Hoy en Colombia, dd/mm/aaaa.
 
-- **`pesos(v)`** · _función_
-  Pesos enteros (el Excel les pone separador de miles y total).
+- **`armarResumenSocio(hoja, d)`** · _función_
+  Arma la hoja Resumen del socio.
 
 - **`exportarReporteSocio(d)`** · _función_
   Descarga el reporte del socio en el mes.
