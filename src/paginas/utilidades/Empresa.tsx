@@ -11,7 +11,10 @@
  * cruza en la declaracion (el de terceros y reconocidos lo asume la empresa;
  * el de los carros de socios se les descuenta a ellos).
  * Transportes M&C no ve lo de los terceros (se lo quita el servidor).
+ * "Generar reporte" descarga el Excel completo, con cada descuento de los
+ * viajes de terceros y de los reconocidos (ver excelReporteEmpresa.ts).
  */
+import { useState } from "react";
 import { moneda } from "../../api/cliente";
 import type { UtilidadesMes } from "../../api/cliente";
 import Indicador from "../../componentes/Indicador";
@@ -46,6 +49,21 @@ const Titulo = ({ t }: { t: string }) => (
 /** Estado de resultados de la empresa del mes. */
 export default function Empresa({ u, verTerceros }: { u: UtilidadesMes; verTerceros: boolean }) {
   const e = u.empresa;
+  const [generando, setGenerando] = useState(false);
+  const [errorReporte, setErrorReporte] = useState<string | null>(null);
+  /** Arma y descarga el Excel del reporte de la empresa. */
+  async function generarReporte() {
+    setGenerando(true);
+    setErrorReporte(null);
+    try {
+      const { exportarReporteEmpresa } = await import("./excelReporteEmpresa");
+      await exportarReporteEmpresa(u, verTerceros);
+    } catch (exc) {
+      setErrorReporte(exc instanceof Error ? exc.message : "No se pudo armar el Excel.");
+    } finally {
+      setGenerando(false);
+    }
+  }
   const columnas: Columna<ViajeTercero>[] = [
     { id: "fecha", titulo: "Fecha", valor: (v) => v.fecha, celda: (v) => fechaCorta(v.fecha) },
     {
@@ -112,6 +130,16 @@ export default function Empresa({ u, verTerceros }: { u: UtilidadesMes; verTerce
   const sinPactar = e.detalleTerceros.filter((v) => v.sinPactar);
   return (
     <>
+      <div className="barra-envio" style={{ marginBottom: "0.75rem" }}>
+        <span className="dato-sec">
+          Estado de resultados de la empresa en {nombreMes(u.mes)}
+          {u.desde && u.hasta ? ` (del ${fechaCorta(u.desde)} al ${fechaCorta(u.hasta)})` : ""}.
+        </span>
+        <button className="btn-primary" style={{ marginLeft: "auto" }} onClick={generarReporte} disabled={generando}>
+          {generando ? "Armando el Excel..." : "Generar reporte"}
+        </button>
+      </div>
+      {errorReporte && <div className="alert danger">{errorReporte}</div>}
       {verTerceros && sinPactar.length > 0 && (
         <div className="alert warning" style={{ marginBottom: "0.75rem" }}>
           {sinPactar.length} viaje(s) de terceros sin valor pactado en Pago a terceros: su rentabilidad no es real (sale todo el flete como si fuera de la

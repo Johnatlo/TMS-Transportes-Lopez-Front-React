@@ -2920,6 +2920,27 @@ export interface ViajeTerceroUtilidad {
   ganancia: number;
   /** Sin valor pactado con el tercero: su rentabilidad no es real. */
   sinPactar?: boolean;
+  /**
+   * Los descuentos uno por uno. Saldo empresa = flete - retencion - reteIca -
+   * supertransporte - comision - tLopez - despachos. Saldo tercero =
+   * fletePactado - retencionTercero - reteIcaTercero - bancaria -
+   * supertransporteTercero - poliza - otrosDescuentos. Rentabilidad = saldo
+   * empresa - saldo tercero - otros descuentos. Sin ellos en las fotos viejas.
+   */
+  retencion?: number;
+  reteIca?: number;
+  supertransporte?: number;
+  comision?: number;
+  tLopez?: number;
+  despachos?: number;
+  fletePactado?: number;
+  retencionTercero?: number;
+  reteIcaTercero?: number;
+  bancaria?: number;
+  supertransporteTercero?: number;
+  poliza?: number;
+  otrosDescuentos?: number;
+  otrosConcepto?: string | null;
 }
 
 /** Cascada, fondos, reparto y empresa de un mes. */
@@ -2985,6 +3006,12 @@ export interface UtilidadesMes {
       descuentos: number;
       ingreso: number;
       anticipoRenta: number;
+      /** Los descuentos uno por uno: ingreso = flete - retencion - reteIca - supertransporte - otros. Sin ellos en las fotos viejas. */
+      retencion?: number;
+      reteIca?: number;
+      supertransporte?: number;
+      otrosDescuentos?: number;
+      otrosConcepto?: string | null;
     }>;
     detalleTLopez: Array<{ placa: string; propio: boolean; viajes: number; total: number }>;
     detallePctEmpresa?: Array<{ placa: string; propio: boolean; viajes: number; total: number }>;

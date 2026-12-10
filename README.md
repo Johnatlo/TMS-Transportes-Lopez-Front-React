@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1042 funciones, componentes, métodos y rutas en 155 archivos._
+_1053 funciones, componentes, métodos y rutas en 156 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (318)
@@ -323,6 +323,7 @@ _1042 funciones, componentes, métodos y rutas en 155 archivos._
 - [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (11)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
 - [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (14)
+- [`src/paginas/utilidades/excelReporteEmpresa.ts`](#srcpaginasutilidadesexcelreporteempresats) (11)
 - [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
@@ -4938,6 +4939,8 @@ _1042 funciones, componentes, métodos y rutas en 155 archivos._
 > cruza en la declaracion (el de terceros y reconocidos lo asume la empresa;
 > el de los carros de socios se les descuenta a ellos).
 > Transportes M&C no ve lo de los terceros (se lo quita el servidor).
+> "Generar reporte" descarga el Excel completo, con cada descuento de los
+> viajes de terceros y de los reconocidos (ver excelReporteEmpresa.ts).
 
 - **`Renglon({...})`** · _componente React_
   Un renglon del estado de resultados: "+" suma, "-" resta, "=" total.
@@ -5270,6 +5273,62 @@ _1042 funciones, componentes, métodos y rutas en 155 archivos._
 
 - **`armarCuadroCarro(hoja, d)`** · _función_
   Arma en la hoja el cuadro del carro. parte: % del socio en el carro; liquidaciones: las del mes de los conductores.
+
+### `src/paginas/utilidades/excelReporteEmpresa.ts`
+
+> Excel del reporte de la empresa en el mes (Rentabilidad > Empresa >
+> Generar reporte), con el mismo estilo del reporte por socio:
+>
+> - Hoja "Resumen": el estado de resultados con signos (+ rentabilidad de
+>   los viajes de terceros, + reconocidos, + T. Lopez, + % empresa = total
+>   ingresos; - gastos de la empresa por categoria = total gastos; = utilidad
+>   en verde o rojo), el anticipo de renta aparte y lo que le queda a la
+>   empresa; luego el T. Lopez y el % empresa por vehiculo.
+> - "Viajes de terceros": cada descuento en su columna. Flete - retencion -
+>   ReteICA - Supertransporte - comision - T. Lopez - despachos = saldo
+>   empresa; flete pactado - sus descuentos = saldo tercero; saldo empresa -
+>   saldo tercero - otros descuentos = rentabilidad; - anticipo de renta =
+>   ganancia.
+> - "Reconocidos": flete - retencion - ReteICA - Supertransporte - otros =
+>   para la empresa, y su anticipo de renta.
+> - "Gastos de la empresa": cada gasto (los ingresos en negativo).
+>
+> Las columnas que salen en cero en todo el mes no se ponen. Todo con
+> valores (no formulas). Los meses aprobados antes de guardar el detalle de
+> los descuentos solo traen los totales: se avisa en la hoja.
+
+- **`hoy()`** · _función_
+  Hoy en Colombia, dd/mm/aaaa.
+
+- **`fecha(f)`** · _función_
+  "2026-11-27" -> "27/11/2026".
+
+- **`n(v)`** · _función_
+  Un valor opcional (las fotos viejas no lo traen) como numero.
+
+- **`gastosPorCategoria(gastos)`** · _función_
+  Gastos de la empresa sumados por categoria (los ingresos restan), de mayor a menor.
+
+- **`sinCeros(columnas, filas)`** · _función_
+  Solo las columnas con algun dato: sin las de pesos en cero ni las de texto vacias en todo el mes (las "siempre" van siempre).
+
+- **`conDetalle(v)`** · _función_
+  El viaje trae los descuentos uno por uno (las fotos de meses aprobados antes no).
+
+- **`columnasTerceros(viajes)`** · _función_
+  Columnas de los viajes de terceros.
+
+- **`columnasReconocidos(filas)`** · _función_
+  Columnas de los reconocidos.
+
+- **`armarResumenEmpresa(hoja, u, verTerceros)`** · _función_
+  Arma la hoja Resumen de la empresa.
+
+- **`hojaDetalle(hoja, titulo, subtitulo, columnas, filas, avisos, vacio)`** · _función_
+  Hoja con una tabla de detalle: titulo, una nota y la tabla.
+
+- **`exportarReporteEmpresa(u, verTerceros)`** · _función_
+  Descarga el reporte de la empresa del mes. verTerceros: false para quien no ve los viajes de terceros.
 
 ### `src/paginas/utilidades/excelReporteSocio.ts`
 
