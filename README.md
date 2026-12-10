@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1053 funciones, componentes, métodos y rutas en 156 archivos._
+_1055 funciones, componentes, métodos y rutas en 156 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (318)
@@ -320,7 +320,7 @@ _1053 funciones, componentes, métodos y rutas en 156 archivos._
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
-- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (11)
+- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (13)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
 - [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (14)
 - [`src/paginas/utilidades/excelReporteEmpresa.ts`](#srcpaginasutilidadesexcelreporteempresats) (11)
@@ -5147,8 +5147,14 @@ _1053 funciones, componentes, métodos y rutas en 156 archivos._
 - **`n(v)`** · _función_
   Un numero (lo que no lo sea, 0).
 
-- **`costoConductorMes(p, producido, pctSalarial)`** · _función_
+- **`basicoConductor(p, basicoFijo)`** · _función_
+  Basico de un conductor en un año: el fijo del carro o, sin el, el del año (0 = el minimo).
+
+- **`costoConductorMes(p, producido, pctSalarial, basicoFijo)`** · _función_
   Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba).
+
+- **`sueldoPersona(p, x)`** · _función_
+  Sueldo de una persona de la oficina en un año: el minimo de ese año si gana el minimo, si no su sueldo.
 
 - **`costoPersonaMes(p, x)`** · _función_
   Lo que costaba al mes una persona de la oficina: su sueldo y, si tenia contrato, auxilio, aportes y prestaciones.

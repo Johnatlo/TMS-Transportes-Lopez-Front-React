@@ -75,6 +75,8 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
         columnas: [
           { titulo: "Carro", valores: r.carros.map((c) => c.placa) },
           { titulo: "Dueños", valores: a.carros.map((c) => c.socios) },
+          { titulo: "Conductores", valores: a.carros.map((c) => c.conductores), derecha: true },
+          { titulo: "Basico conductores", valores: a.carros.map((c) => (c.basicoFijo ? c.basicoFijo : "El del año (minimo)")), derecha: true },
           { titulo: "Se cobra", valores: r.carros.map((c) => (c.cobrar ? "Si" : "No (lo asume la empresa)")) },
           { titulo: "Meses", valores: r.carros.map((c) => c.meses), derecha: true },
           { titulo: "Aportes y prestaciones", valores: r.carros.map((c) => c.aportes), derecha: true },
@@ -110,7 +112,7 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
         nombre: "Personal de oficina",
         columnas: [
           { titulo: "Nombre o cargo", valores: (a.personal ?? []).map((x) => x.nombre) },
-          { titulo: "Sueldo", valores: (a.personal ?? []).map((x) => x.sueldo), derecha: true },
+          { titulo: "Sueldo", valores: (a.personal ?? []).map((x) => (x.minimo ? "Minimo de cada año" : x.sueldo)), derecha: true },
           { titulo: "Desde", valores: (a.personal ?? []).map((x) => x.desde) },
           { titulo: "Hasta", valores: (a.personal ?? []).map((x) => x.hasta) },
           { titulo: "Con prestaciones", valores: (a.personal ?? []).map((x) => (x.prestaciones ? "Si" : "No")) },
@@ -197,6 +199,8 @@ export default function AjusteHistorico() {
     }
   };
   const carroDe = new Map(r.carros.map((c) => [c.id, c]));
+  /** Minimo del ultimo año con parametros (para arrancar un valor fijo). */
+  const minimoUltimo = [...a.anios].sort((x, y) => y.anio - x.anio)[0]?.smmlv ?? 0;
 
   return (
     <>
@@ -420,8 +424,9 @@ export default function AjusteHistorico() {
       <div className="panel ajuste-panel" style={{ overflowX: "auto" }}>
         <h3>Carros</h3>
         <div className="ajuste-nota">
-          Dueños: "Nombre 50%; Otro 50%" (sin % se parte igual). Fechas vacias = las generales. Producido: lo que producia el carro en un mes promedio de ese
-          año (vacio = solo el basico). Peso: su parte de la oficina (1 = igual a los demas, 0 = nada). Sin "Cobrar", su parte la asume la empresa.
+          Dueños: "Nombre 50%; Otro 50%" (sin % se parte igual). Fechas vacias = las generales. Basico: el de cada año (el minimo, o el "basico conductor" de
+          los parametros) o un valor fijo para ese carro. Producido: lo que producia el carro en un mes promedio de ese año (vacio = solo el basico). Peso: su
+          parte de la oficina (1 = igual a los demas, 0 = nada). Sin "Cobrar", su parte la asume la empresa.
         </div>
         <div className="ajuste-scroll">
           <table className="tabla tabla-compacta">
@@ -432,6 +437,7 @@ export default function AjusteHistorico() {
                 <th>Dueños</th>
                 <th>En la empresa de / a</th>
                 <th className="num">Conductores</th>
+                <th>Basico conductores</th>
                 <th>Aportes de / a</th>
                 <th>Oficina de / a</th>
                 <th className="num">Peso oficina</th>
@@ -463,6 +469,17 @@ export default function AjusteHistorico() {
                   </td>
                   <td className="num">
                     <Numero valor={c.conductores} alCambiar={(v) => cambiarCarro(c.id, { conductores: v ?? 0 })} ancho="3rem" />
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <select
+                      value={c.basicoFijo ? "FIJO" : "MINIMO"}
+                      style={{ width: "11.5rem" }}
+                      onChange={(e) => cambiarCarro(c.id, { basicoFijo: e.target.value === "FIJO" ? minimoUltimo : 0 })}
+                    >
+                      <option value="MINIMO">Minimo de cada año</option>
+                      <option value="FIJO">Valor fijo</option>
+                    </select>{" "}
+                    {!!c.basicoFijo && <Numero valor={c.basicoFijo} alCambiar={(v) => cambiarCarro(c.id, { basicoFijo: v ?? 0 })} ancho="7rem" />}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     <Mes valor={c.aportesDesde} alCambiar={(v) => cambiarCarro(c.id, { aportesDesde: v })} />{" "}
@@ -515,19 +532,20 @@ export default function AjusteHistorico() {
       <div className="panel ajuste-panel" style={{ marginTop: "0.8rem" }}>
         <h3>Personal de oficina</h3>
         <div className="ajuste-nota">
-          Cada persona que trabajo en la oficina, con su sueldo y desde/hasta cuando (si le cambio el sueldo, otra fila desde ese mes). Con prestaciones: se le
-          suman auxilio (si gana hasta 2 minimos y se marca), aportes y prestaciones con los valores de cada año; sin ellas (por servicios), solo el sueldo. Su
-          costo va a la oficina de cada mes y se reparte entre los carros.
+          Cada persona que trabajo en la oficina y desde/hasta cuando. Sueldo: "Minimo de cada año" toma el minimo de los parametros de cada año (no hay que
+          cambiarlo a mano); "Valor fijo" para quien ganaba otro sueldo (si le cambio, otra fila desde ese mes). Con contrato: se le suman auxilio (si gana
+          hasta 2 minimos y se marca), aportes y prestaciones con los valores de cada año; por servicios, solo el pago. Su costo va a la oficina de cada mes y
+          se reparte entre los carros.
         </div>
         <div className="ajuste-scroll">
           <table className="tabla tabla-compacta">
             <thead>
               <tr>
                 <th>Nombre o cargo</th>
-                <th className="num">Sueldo mensual</th>
+                <th>Sueldo mensual</th>
                 <th>Desde / hasta</th>
                 <th>Auxilio</th>
-                <th>Con prestaciones</th>
+                <th>Contrato</th>
                 <th className="num">Meses</th>
                 <th className="num">Costo en el periodo</th>
                 <th />
@@ -539,8 +557,18 @@ export default function AjusteHistorico() {
                   <td>
                     <input value={x.nombre} onChange={(e) => cambiarPersona(x.id, { nombre: e.target.value })} style={{ width: "14rem" }} />
                   </td>
-                  <td className="num">
-                    <Numero valor={x.sueldo} alCambiar={(v) => cambiarPersona(x.id, { sueldo: v ?? 0 })} ancho="8rem" />
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <select
+                      value={x.minimo ? "MINIMO" : "FIJO"}
+                      style={{ width: "11.5rem" }}
+                      onChange={(e) =>
+                        cambiarPersona(x.id, e.target.value === "MINIMO" ? { minimo: true } : { minimo: false, sueldo: x.sueldo || minimoUltimo })
+                      }
+                    >
+                      <option value="MINIMO">Minimo de cada año</option>
+                      <option value="FIJO">Valor fijo</option>
+                    </select>{" "}
+                    {!x.minimo && <Numero valor={x.sueldo} alCambiar={(v) => cambiarPersona(x.id, { sueldo: v ?? 0 })} ancho="8rem" />}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     <Mes valor={x.desde} alCambiar={(v) => cambiarPersona(x.id, { desde: v })} />{" "}
@@ -550,7 +578,14 @@ export default function AjusteHistorico() {
                     <input type="checkbox" checked={x.auxilio} onChange={(e) => cambiarPersona(x.id, { auxilio: e.target.checked })} />
                   </td>
                   <td>
-                    <input type="checkbox" checked={x.prestaciones} onChange={(e) => cambiarPersona(x.id, { prestaciones: e.target.checked })} />
+                    <select
+                      value={x.prestaciones ? "SI" : "NO"}
+                      style={{ width: "15rem" }}
+                      onChange={(e) => cambiarPersona(x.id, { prestaciones: e.target.value === "SI" })}
+                    >
+                      <option value="SI">Con prestaciones</option>
+                      <option value="NO">Por servicios (solo el pago)</option>
+                    </select>
                   </td>
                   <td className="num">{costoPersona.get(x.id)?.meses ?? 0}</td>
                   <td className="num">{moneda(costoPersona.get(x.id)?.costo ?? 0)}</td>
@@ -570,7 +605,16 @@ export default function AjusteHistorico() {
             cambiar({
               personal: [
                 ...personal,
-                { id: Math.random().toString(36).slice(2, 10), nombre: "", sueldo: 0, desde: a.desde, hasta: "", auxilio: true, prestaciones: true },
+                {
+                  id: Math.random().toString(36).slice(2, 10),
+                  nombre: "",
+                  minimo: true,
+                  sueldo: 0,
+                  desde: a.desde,
+                  hasta: "",
+                  auxilio: true,
+                  prestaciones: true,
+                },
               ],
             })
           }

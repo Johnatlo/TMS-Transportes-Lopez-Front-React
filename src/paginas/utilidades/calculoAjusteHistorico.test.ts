@@ -1,5 +1,15 @@
 import { describe, expect, test } from "vitest";
-import { ajusteInicial, anioDeLey, calcularAjuste, carroNuevo, costoConductorMes, costoPersonaMes, mesesEntre, partirSocios } from "./calculoAjusteHistorico";
+import {
+  ajusteInicial,
+  anioDeLey,
+  calcularAjuste,
+  carroNuevo,
+  basicoConductor,
+  costoConductorMes,
+  costoPersonaMes,
+  mesesEntre,
+  partirSocios,
+} from "./calculoAjusteHistorico";
 
 const p2026 = { ...anioDeLey(2026, 1_750_905, 249_095), yaCargado: 0 };
 
@@ -100,5 +110,28 @@ describe("ajuste historico: oficina con su personal y otros cargos", () => {
     expect(r.carros[1].otros).toBe(4_000_000 + 500_000);
     expect(r.carros[0].otros).toBe(500_000);
     expect(r.sinRepartir).toBe(0);
+  });
+});
+
+describe("minimo de cada año", () => {
+  test("una persona con el minimo toma el minimo de cada año, sin escribir el sueldo", () => {
+    const a = ajusteInicial([carroNuevo("AAA111", "Ana")]);
+    a.desde = "2023-07";
+    a.hasta = "2024-06";
+    a.aportesDesde = "2030-01";
+    a.personal = [{ id: "1", nombre: "Auxiliar", minimo: true, sueldo: 0, desde: "", hasta: "", auxilio: false, prestaciones: false }];
+    // Seis meses de 2023 (1.160.000) y seis de 2024 (1.300.000).
+    expect(calcularAjuste(a).personal[0].costo).toBe(1_160_000 * 6 + 1_300_000 * 6);
+    const p = anioDeLey(2024, 1_300_000, 162_000);
+    expect(costoPersonaMes(p, { ...a.personal[0], prestaciones: true })).toBe(
+      costoPersonaMes(p, { ...a.personal[0], minimo: false, sueldo: 1_300_000, prestaciones: true }),
+    );
+  });
+  test("el basico de los conductores: el fijo del carro, si no el del año, si no el minimo", () => {
+    const p = anioDeLey(2024, 1_300_000, 162_000);
+    expect(basicoConductor(p)).toBe(1_300_000);
+    expect(basicoConductor({ ...p, basicoConductor: 1_500_000 })).toBe(1_500_000);
+    expect(basicoConductor({ ...p, basicoConductor: 1_500_000 }, 2_000_000)).toBe(2_000_000);
+    expect(costoConductorMes(p, 0, 4, 2_000_000)).toBeGreaterThan(costoConductorMes(p, 0, 4));
   });
 });

@@ -62,6 +62,11 @@ export interface CarroAjuste {
   desde: string;
   hasta: string;
   conductores: number;
+  /**
+   * Basico de sus conductores: vacio o 0 = el del año (el minimo de cada año o
+   * el "basico conductor" de ese año); un valor = ese basico fijo en todos los años.
+   */
+  basicoFijo?: number;
   /** Producido mensual promedio del carro en cada ano (vacio = solo el basico). */
   producido: Record<string, number>;
   aportesDesde: string;
@@ -79,6 +84,9 @@ export interface CarroAjuste {
 export interface PersonaOficina {
   id: string;
   nombre: string;
+  /** true = gana el minimo de cada año (el sueldo se toma de los parametros del año). */
+  minimo?: boolean;
+  /** Sueldo fijo (cuando no gana el minimo). */
   sueldo: number;
   desde: string;
   hasta: string;
@@ -217,6 +225,7 @@ export function carroNuevo(placa = "", socios = ""): CarroAjuste {
     desde: "",
     hasta: "",
     conductores: 1,
+    basicoFijo: 0,
     producido: {},
     aportesDesde: "",
     aportesHasta: "",
@@ -271,9 +280,14 @@ const c0 = (v: number) => Math.round(v);
 /** Un numero (lo que no lo sea, 0). */
 const n = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+/** Basico de un conductor en un año: el fijo del carro o, sin el, el del año (0 = el minimo). */
+export function basicoConductor(p: AnioAjuste, basicoFijo?: number): number {
+  return n(basicoFijo) || n(p.basicoConductor) || n(p.smmlv);
+}
+
 /** Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba). */
-export function costoConductorMes(p: AnioAjuste, producido: number, pctSalarial: number): number {
-  const basico = n(p.basicoConductor) || n(p.smmlv);
+export function costoConductorMes(p: AnioAjuste, producido: number, pctSalarial: number, basicoFijo?: number): number {
+  const basico = basicoConductor(p, basicoFijo);
   const ibc = basico + (n(producido) * n(pctSalarial)) / 100;
   const auxilio = ibc <= 2 * n(p.smmlv) ? n(p.auxilio) : 0;
   const aportes = (ibc * (n(p.pension) + n(p.saludEmpresa) + n(p.arl) + n(p.caja))) / 100;
@@ -282,9 +296,14 @@ export function costoConductorMes(p: AnioAjuste, producido: number, pctSalarial:
   return Math.max(0, aportes + prestaciones - (basico * n(p.yaCargado)) / 100);
 }
 
+/** Sueldo de una persona de la oficina en un año: el minimo de ese año si gana el minimo, si no su sueldo. */
+export function sueldoPersona(p: AnioAjuste, x: PersonaOficina): number {
+  return x.minimo ? n(p.smmlv) : n(x.sueldo);
+}
+
 /** Lo que costaba al mes una persona de la oficina: su sueldo y, si tenia contrato, auxilio, aportes y prestaciones. */
 export function costoPersonaMes(p: AnioAjuste, x: PersonaOficina): number {
-  const sueldo = n(x.sueldo);
+  const sueldo = sueldoPersona(p, x);
   if (!x.prestaciones) return sueldo;
   const auxilio = x.auxilio && sueldo <= 2 * n(p.smmlv) ? n(p.auxilio) : 0;
   const aportes = (sueldo * (n(p.pension) + n(p.saludEmpresa) + n(p.arlOficina ?? 0.522) + n(p.caja))) / 100;
@@ -400,7 +419,7 @@ export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
       }
       if (conAportes(c, mes)) {
         fila.mesesAportes += 1;
-        fila.aportes += costoConductorMes(p, n(c.producido[anio]), a.pctSalarial) * Math.max(0, n(c.conductores));
+        fila.aportes += costoConductorMes(p, n(c.producido[anio]), a.pctSalarial, c.basicoFijo) * Math.max(0, n(c.conductores));
       }
       if (conOficina(c, mes)) {
         fila.mesesOficina += 1;

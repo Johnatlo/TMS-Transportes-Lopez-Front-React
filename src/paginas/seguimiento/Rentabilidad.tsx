@@ -1097,7 +1097,7 @@ function VentanaParametros({ alCerrar, alGuardar }: { alCerrar: () => void; alGu
         <div>
           <label>Despachos Cartones America (por tonelada)</label>
           <input type="number" min={0} step="any" value={valorDespachos} onChange={(e) => setDespachos(e.target.value)} />
-          <span className="dato-sec">Pesos por tonelada de cada viaje de Cartones America (el flete se toma a 168.000 y queda en 165.000).</span>
+          <span className="dato-sec">Pesos por tonelada de cada viaje de Cartones America, salvo los urbanos (el flete se toma a 168.000 y queda en 165.000).</span>
         </div>
         <div>
           <label>Desde (fecha del viaje)</label>
