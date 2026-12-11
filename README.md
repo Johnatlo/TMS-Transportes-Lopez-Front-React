@@ -3302,7 +3302,9 @@ _1055 funciones, componentes, métodos y rutas en 156 archivos._
 
 - **`filaInicial(f, tarifas)`** · _función_
   Fila inicial del cuadro de envio:
-  - ya enviado, o con el flete escrito a mano en el cuadro: parte de lo guardado;
+  - ya enviado, o con el flete escrito a mano en el cuadro (aunque tenga tarifa:
+    el flete se corrigio a mano porque tuvo variacion): parte de lo guardado,
+    para no volver a poner el valor de la matriz;
   - con tarifa de la matriz en el cuadro (deducida sola o elegida): esa tarifa;
   - sin flete: sin tarifa, para elegirla (las posibles vienen en f.tarifasPosibles).
   No se adivina: un flete que no es exacto se elige a mano.

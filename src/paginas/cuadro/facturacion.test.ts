@@ -132,6 +132,15 @@ describe("fila del cuadro de envio", () => {
     const e = filaInicial(viaje({ tipoFlete: "FIJO", valorFijo: 4000000 }), MATRIZ);
     expect([e.tarifaId, e.tipo, totalDe(e)]).toEqual([null, "FIJO", 4000000]);
   });
+  test("flete corregido a mano con tarifa de la matriz: se respeta el de a mano, no el de la matriz", () => {
+    const fijo = filaInicial(viaje({ tarifaFleteId: MATRIZ[3].id, fleteManual: true, tipoFlete: "FIJO", valorFijo: 3750000 }), MATRIZ);
+    expect([fijo.tarifaId, fijo.tipo, totalDe(fijo)]).toEqual([MATRIZ[3].id, "FIJO", 3750000]);
+    const porKilo = filaInicial(viaje({ tarifaFleteId: MATRIZ[3].id, fleteManual: true, tarifaKilo: 85.294117, pesoFacturadoKg: 34000 }), MATRIZ);
+    expect(porKilo.valorTon).toBe(85294.117);
+    expect(totalDe(porKilo)).toBe(Math.round(34 * 85294.117));
+    // Sin tocar a mano (deducida por SOFI): la de la matriz.
+    expect(filaInicial(viaje({ tarifaFleteId: MATRIZ[3].id, fleteManual: false, tarifaKilo: 100 }), MATRIZ).valorTon).toBe(130000);
+  });
   test("tarifa fija: total fijo y sin valor por tonelada", () => {
     const e = aplicarTarifa(filaInicial(viaje(), MATRIZ), MATRIZ[4]);
     expect(e.tipo).toBe("FIJO");

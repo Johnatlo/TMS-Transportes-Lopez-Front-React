@@ -206,7 +206,9 @@ export function aplicarTarifa(e: FilaEnvio, tarifa: TarifaFlete | null): FilaEnv
 
 /**
  * Fila inicial del cuadro de envio:
- * - ya enviado, o con el flete escrito a mano en el cuadro: parte de lo guardado;
+ * - ya enviado, o con el flete escrito a mano en el cuadro (aunque tenga tarifa:
+ *   el flete se corrigio a mano porque tuvo variacion): parte de lo guardado,
+ *   para no volver a poner el valor de la matriz;
  * - con tarifa de la matriz en el cuadro (deducida sola o elegida): esa tarifa;
  * - sin flete: sin tarifa, para elegirla (las posibles vienen en f.tarifasPosibles).
  * No se adivina: un flete que no es exacto se elige a mano.
@@ -227,7 +229,7 @@ export function filaInicial(f: FilaPorFacturar, tarifas: TarifaFlete[]): FilaEnv
     notaFactura: "",
     notaEditada: false,
   };
-  const conFleteAMano = f.tarifaFleteId === null && (f.tarifaKilo !== null || f.valorFijo !== null);
+  const conFleteAMano = (f.fleteManual || f.tarifaFleteId === null) && (f.tarifaKilo !== null || f.valorFijo !== null);
   if (f.enviadoFacturarEn || conFleteAMano) {
     const tarifa = tarifas.find((t) => t.id === f.tarifaFleteId) ?? null;
     const guardada: FilaEnvio = {
@@ -235,7 +237,8 @@ export function filaInicial(f: FilaPorFacturar, tarifas: TarifaFlete[]): FilaEnv
       tarifaId: tarifa?.id ?? null,
       razonSocial: tarifa?.razonSocial?.trim() || f.empresa,
       tipo: f.tipoFlete === "FIJO" ? "FIJO" : "TON",
-      valorTon: f.tarifaKilo === null ? null : Math.round(f.tarifaKilo * 1000 * 100) / 100,
+      // Con todos los decimales del $/kg guardado (redondear a centavos por tonelada cambiaba el total por unos pesos).
+      valorTon: f.tarifaKilo === null ? null : Math.round(f.tarifaKilo * 1000 * 1000) / 1000,
       adicional: f.fleteAdicional,
       pesoFacturadoKg: f.pesoFacturadoKg ?? f.pesoKg,
       totalFijo: f.valorFijo,
