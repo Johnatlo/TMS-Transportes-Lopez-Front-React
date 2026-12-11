@@ -3057,6 +3057,32 @@ export interface SocioUtilidad {
 export type DatosSocio = Pick<SocioUtilidad, "nombre" | "externo" | "documento" | "nota" | "saldoInicial">;
 
 /** La cuenta de un socio mes a mes. */
+/** De donde salio la plata que saco un socio (ver backend/src/plataSacada.ts). */
+export type TipoSalida = "VIAJE" | "LIQUIDACION" | "PAGO_CUENTA" | "PRESTAMO" | "GASTO_PROPIO";
+
+/** Un movimiento de la plata que saco un socio o los duenos de un carro. */
+export interface SalidaSocio {
+  fecha: string;
+  tipo: TipoSalida;
+  placa: string | null;
+  detalle: string;
+  /** Lo que le toca (con su participacion si es por socio). */
+  valor: number;
+  /** El valor completo del movimiento si se aplico una participacion menor al 100 %. */
+  valorCompleto: number | null;
+  porcentaje: number | null;
+  soporteUrl: string | null;
+}
+
+/** La plata que saco un socio o los duenos de un carro en un rango de fechas. */
+export interface PlataSacada {
+  desde: string;
+  hasta: string;
+  movimientos: SalidaSocio[];
+  totales: Array<{ tipo: TipoSalida; nombre: string; cantidad: number; valor: number }>;
+  total: number;
+}
+
 export interface CuentaSocio extends SocioUtilidad {
   meses: Array<{
     mes: string;
@@ -3138,6 +3164,11 @@ export const apiUtilidades = {
   activarSocio: (id: number, activo: boolean) => put<SocioUtilidad[]>(`/utilidades/socios/${id}`, { activo }),
   /** Cuenta de cada socio mes a mes. */
   cuentas: () => get<CuentaSocio[]>("/utilidades/cuentas"),
+  /** Todo lo que le salio a un socio o a los duenos de un carro entre dos fechas (viajes pagados, liquidaciones, pagos, prestamos y gastos propios). */
+  plataSacada: (filtro: { socioId?: number; vehiculoId?: number }, desde: string, hasta: string) =>
+    get<PlataSacada>(
+      `/utilidades/plata-sacada?${filtro.socioId ? `socioId=${filtro.socioId}` : `vehiculoId=${filtro.vehiculoId}`}&desde=${desde}&hasta=${hasta}`,
+    ),
   /** Registra un pago a un socio (negativo = lo que el socio devolvio). */
   registrarPago: (socioId: number, d: { fecha: string; monto: number; nota: string | null; soporteUrl: string | null }) =>
     post<CuentaSocio[]>(`/utilidades/socios/${socioId}/pagos`, d),

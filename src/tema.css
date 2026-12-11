@@ -661,12 +661,20 @@ table.modern th,
 /* Desglose de la cascada de un vehiculo: dos columnas (pasos 1 a 3 y 4 a 6). */
 .desglose-cascada {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  /* Cada tabla necesita unos 460px: con menos se montan una sobre otra. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
   gap: 0.8rem;
   align-items: start;
 }
+.desglose-cascada > * {
+  min-width: 0;
+}
 .desglose-cascada table.desglose {
   width: 100%;
+}
+/* En la cuenta del vehiculo el resumen va al lado de los conductores: siempre una columna. */
+.cuenta-vehiculo-pie .desglose-cascada {
+  grid-template-columns: minmax(0, 1fr);
 }
 .desglose-cascada .pastilla {
   margin-right: 0.3rem;
@@ -1333,6 +1341,13 @@ table.tabla tr.fila-detalle td td.num {
   padding: 0.26rem 0.45rem;
   font-size: var(--texto-xs);
   width: auto;
+}
+/* Los formularios dentro de un detalle angosto (pago a un socio): cada campo cabe en su columna. */
+.detalle-tanqueo .campos-cuadro > * {
+  min-width: 0;
+}
+.detalle-tanqueo .campos-cuadro input {
+  width: 100%;
 }
 .detalle-tanqueo-pie {
   display: flex;

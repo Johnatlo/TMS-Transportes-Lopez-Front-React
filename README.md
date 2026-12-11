@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1055 funciones, componentes, métodos y rutas en 156 archivos._
+_1059 funciones, componentes, métodos y rutas en 157 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (318)
+- [`src/api/cliente.ts`](#srcapiclientets) (319)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -316,6 +316,7 @@ _1055 funciones, componentes, métodos y rutas en 156 archivos._
 - [`src/paginas/utilidades/FondosReparto.tsx`](#srcpaginasutilidadesfondosrepartotsx) (2)
 - [`src/paginas/utilidades/Participaciones.tsx`](#srcpaginasutilidadesparticipacionestsx) (2)
 - [`src/paginas/utilidades/PeriodoReparto.tsx`](#srcpaginasutilidadesperiodorepartotsx) (1)
+- [`src/paginas/utilidades/PlataSacada.tsx`](#srcpaginasutilidadesplatasacadatsx) (3)
 - [`src/paginas/utilidades/Rentabilidad.tsx`](#srcpaginasutilidadesrentabilidadtsx) (5)
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
@@ -1226,6 +1227,9 @@ _1055 funciones, componentes, métodos y rutas en 156 archivos._
 
   - **`apiUtilidades.cuentas()`** · _método_
     Cuenta de cada socio mes a mes.
+
+  - **`apiUtilidades.plataSacada(filtro, desde, hasta)`** · _método_
+    Todo lo que le salio a un socio o a los duenos de un carro entre dos fechas (viajes pagados, liquidaciones, pagos, prestamos y gastos propios).
 
   - **`apiUtilidades.registrarPago(socioId, d)`** · _método_
     Registra un pago a un socio (negativo = lo que el socio devolvio).
@@ -4998,6 +5002,24 @@ _1055 funciones, componentes, métodos y rutas en 156 archivos._
 
 - **`PeriodoReparto({...})`** · _componente React_
   Linea con el periodo del mes y, para el rol total, el cambio del cierre.
+
+### `src/paginas/utilidades/PlataSacada.tsx`
+
+> "Plata que saco": ventana con todo lo que le salio a un socio (Reparto a
+> socios > Socios) o a los duenos de un carro (Rentabilidad > Cuenta del
+> vehiculo) en un rango de fechas: viajes pagados al dueno, liquidaciones a
+> duenos, pagos de su cuenta, prestamos y gastos propios, en orden de fecha,
+> con el total por tipo y en Excel. El calculo es del servidor (ver
+> backend/src/plataSacada.ts).
+
+- **`inicioDeMes(f)`** · _función_
+  Primer dia del mes de una fecha "AAAA-MM-DD".
+
+- **`exportar(d, titulo, nombreArchivo, porSocio)`** · _función_
+  Descarga el Excel: los movimientos y los totales por tipo.
+
+- **`PlataSacada({...})`** · _componente React_
+  La ventana. Por socio (socioId) o por carro (vehiculoId).
 
 ### `src/paginas/utilidades/Rentabilidad.tsx`
 

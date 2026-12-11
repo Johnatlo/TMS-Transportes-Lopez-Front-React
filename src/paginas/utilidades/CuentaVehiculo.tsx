@@ -25,6 +25,7 @@ import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna } from "../../componentes/TablaDatos";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { placaConGuion } from "../cuadro/facturacion";
+import PlataSacada from "./PlataSacada";
 import DesgloseVehiculo from "./DesgloseVehiculo";
 import { DESCUENTOS } from "./pasos";
 import { Saldo } from "../conductores/CuentasViaje";
@@ -36,6 +37,7 @@ const gastosDe = (c: Cuenta) => c.cascada.totalDirectos + c.cascada.totalConduct
 export default function CuentaVehiculo({ mes, empresa }: { mes: string; empresa: FiltroEmpresa }) {
   const carga = useDatos(() => apiUtilidades.cuentasVehiculos(mes), [mes]);
   const [placa, setPlaca] = useState<string | null>(null);
+  const [verPlata, setVerPlata] = useState(false);
   if (carga.cargando && !carga.datos) return <Cargando que="las cuentas de los vehiculos" />;
   if (carga.error || !carga.datos) return <ErrorCarga mensaje={carga.error ?? "Sin datos"} alReintentar={carga.recargar} />;
   const lista = carga.datos.vehiculos.filter((v) => empresa === "TODAS" || v.empresa === empresa);
@@ -176,10 +178,16 @@ export default function CuentaVehiculo({ mes, empresa }: { mes: string; empresa:
           columnas={columnas}
           clave={(t) => t.id}
           nombreArchivo={`cuenta-${v.placa}-${mes}`}
+          acciones={
+            <button className="btn-secondary boton-con-texto" onClick={() => setVerPlata(true)}>
+              Plata que sacaron los dueños
+            </button>
+          }
           placeholderBusqueda="Buscar remision, empresa, conductor..."
           vacio="Ese vehiculo no tiene viajes en el mes."
         />
       </div>
+      {verPlata && <PlataSacada vehiculoId={v.vehiculoId} nombre={v.placa} alCerrar={() => setVerPlata(false)} />}
       <div className="cuenta-vehiculo-pie">
         <div className="panel">
           <h4 style={{ marginTop: 0 }}>Resumen del mes</h4>

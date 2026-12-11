@@ -18,6 +18,7 @@ import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna, PestanaTabla } from "../../componentes/TablaDatos";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { nombreMes } from "./pasos";
+import PlataSacada from "./PlataSacada";
 
 /** Lista de socios con su cuenta. */
 export default function Socios({ editable }: { editable: boolean }) {
@@ -166,8 +167,14 @@ function DetalleSocio({
   const [monto, setMonto] = useState("");
   const [nota, setNota] = useState("");
   const [soporte, setSoporte] = useState("");
+  const [verPlata, setVerPlata] = useState(false);
   return (
     <div className="detalle-tanqueo" onClick={(e) => e.stopPropagation()}>
+      <div className="detalle-tanqueo-pie" style={{ marginTop: 0, marginBottom: "0.4rem" }}>
+        <button className="btn-secondary" onClick={() => setVerPlata(true)}>
+          Plata que sacó
+        </button>
+      </div>
       <div className="detalle-nomina">
         <div>
           <h5>Cuenta mes a mes</h5>
@@ -232,7 +239,7 @@ function DetalleSocio({
         {editable && (
           <div>
             <h5>Registrar un pago</h5>
-            <div className="campos-cuadro" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <div className="campos-cuadro" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
               <div>
                 <label>Fecha</label>
                 <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
@@ -276,6 +283,7 @@ function DetalleSocio({
           </button>
         </div>
       )}
+      {verPlata && <PlataSacada socioId={s.id} nombre={s.nombre} alCerrar={() => setVerPlata(false)} />}
     </div>
   );
 }
