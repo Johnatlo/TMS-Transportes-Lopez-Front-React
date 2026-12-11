@@ -831,8 +831,10 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
     try {
       const m = await leerMatrices(archivo);
       if (!m.comisiones.length && !m.retenciones.length) throw new Error('No se encontraron las hojas "Matriz Comisiones" ni "Matriz Retenciones".');
-      if (m.comisiones.length) setComisiones(m.comisiones);
-      if (m.retenciones.length) setRetenciones(m.retenciones);
+      // En orden alfabetico, como salen las guardadas.
+      const abc = (a: string, b: string) => a.trim().localeCompare(b.trim(), "es", { sensitivity: "base", numeric: true });
+      if (m.comisiones.length) setComisiones([...m.comisiones].sort((a, b) => abc(a.cliente, b.cliente)));
+      if (m.retenciones.length) setRetenciones([...m.retenciones].sort((a, b) => abc(a.cliente, b.cliente) || abc(a.ciudad ?? "", b.ciudad ?? "")));
       setAviso(`Leidas ${m.comisiones.length} comisiones y ${m.retenciones.length} retenciones. Revisalas y guarda.`);
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "No se pudo leer el archivo.");
@@ -1097,7 +1099,9 @@ function VentanaParametros({ alCerrar, alGuardar }: { alCerrar: () => void; alGu
         <div>
           <label>Despachos Cartones America (por tonelada)</label>
           <input type="number" min={0} step="any" value={valorDespachos} onChange={(e) => setDespachos(e.target.value)} />
-          <span className="dato-sec">Pesos por tonelada de cada viaje de Cartones America, salvo los urbanos (el flete se toma a 168.000 y queda en 165.000).</span>
+          <span className="dato-sec">
+            Pesos por tonelada de cada viaje de Cartones America, salvo los urbanos (el flete se toma a 168.000 y queda en 165.000).
+          </span>
         </div>
         <div>
           <label>Desde (fecha del viaje)</label>
