@@ -802,14 +802,12 @@ function EditarRentabilidad({ fila, alCerrar, alGuardar }: { fila: FilaRentabili
   );
 }
 
-/** Clientes con comision por origen y destino (igual que el backend: CLIENTES_POR_RUTA). */
-const POR_RUTA = /PORCELATIN/i;
-
 /**
  * Matrices de la rentabilidad: comision y T. Lopez por cliente, y ReteICA por
  * cliente. Se pueden cargar del Excel (hojas "Matriz Comisiones" y "Matriz
  * Retenciones") y corregir aqui. El nombre del cliente se busca dentro del de
- * la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA).
+ * la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA). Cada
+ * comision puede llevar municipio de cargue y/o de descargue (por sitio o ruta).
  */
 function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuardar: () => void }) {
   /** Desde que fecha rigen los cambios: se ve la matriz de ese dia y los viajes anteriores no cambian. */
@@ -913,8 +911,8 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
               <thead>
                 <tr>
                   <th>Cliente</th>
-                  <th title="Solo Porcelatino: una comision por cada combinacion de origen y destino">Origen</th>
-                  <th title="Solo Porcelatino: una comision por cada combinacion de origen y destino">Destino</th>
+                  <th title="Municipio de origen del manifiesto. Vacio = cualquiera">Cargue</th>
+                  <th title="Municipio de destino del manifiesto. Vacio = cualquiera">Descargue</th>
                   <th className="num">Comision</th>
                   <th className="num">T. Lopez</th>
                   <th />
@@ -926,20 +924,12 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
                     <td>
                       <input value={c.cliente} onChange={(e) => cambiarC(i, { cliente: e.target.value })} />
                     </td>
-                    {/* Origen y destino: solo Porcelatino (varias sedes y destinos). */}
+                    {/* Municipio de cargue y de descargue: opcionales, para cualquier cliente. */}
                     <td>
-                      {POR_RUTA.test(c.cliente) ? (
-                        <input value={c.origen ?? ""} placeholder="Cualquiera" onChange={(e) => cambiarC(i, { origen: e.target.value || null })} />
-                      ) : (
-                        <span className="dato-sec">-</span>
-                      )}
+                      <input value={c.origen ?? ""} placeholder="Cualquiera" onChange={(e) => cambiarC(i, { origen: e.target.value || null })} />
                     </td>
                     <td>
-                      {POR_RUTA.test(c.cliente) ? (
-                        <input value={c.destino ?? ""} placeholder="Cualquiera" onChange={(e) => cambiarC(i, { destino: e.target.value || null })} />
-                      ) : (
-                        <span className="dato-sec">-</span>
-                      )}
+                      <input value={c.destino ?? ""} placeholder="Cualquiera" onChange={(e) => cambiarC(i, { destino: e.target.value || null })} />
                     </td>
                     <td>
                       <input type="number" min={0} value={c.comision} onChange={(e) => cambiarC(i, { comision: numero(e.target.value) })} />
@@ -959,13 +949,11 @@ function VentanaMatrices({ alCerrar, alGuardar }: { alCerrar: () => void; alGuar
           </div>
           <button className="btn-link" onClick={() => setComisiones([...listaC, { cliente: "", comision: 0, tLopez: 0 }])}>
             + Agregar cliente
-          </button>{" "}
-          <button className="btn-link" onClick={() => setComisiones([...listaC, { cliente: "PORCELATINO", comision: 0, tLopez: 0, origen: "", destino: "" }])}>
-            + Combinacion de Porcelatino (origen y destino)
           </button>
           <p className="dato-sec" style={{ margin: "0.3rem 0 0" }}>
-            Porcelatino: una fila por cada combinacion de municipio de origen y de destino (Buenaventura → Yumbo, Yumbo → Medellin...). El viaje toma la de su
-            ruta; si ninguna coincide, la fila de Porcelatino sin origen ni destino.
+            Si la comision cambia segun el sitio, pon una fila por cada municipio de cargue y/o descargue (Tolua: descargue Girardota, descargue Duitama;
+            Porcelatino: Buenaventura → Yumbo...). El viaje toma la de la ruta de su manifiesto (sin manifiesto, el municipio escrito en el cliente, como
+            TOLUA-GIRARDOTA); si hay varias, la mas especifica, y si ninguna coincide, la fila del cliente sin municipios.
           </p>
         </div>
         <div>

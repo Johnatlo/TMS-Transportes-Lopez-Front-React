@@ -4614,7 +4614,8 @@ _1055 funciones, componentes, métodos y rutas en 156 archivos._
   Matrices de la rentabilidad: comision y T. Lopez por cliente, y ReteICA por
   cliente. Se pueden cargar del Excel (hojas "Matriz Comisiones" y "Matriz
   Retenciones") y corregir aqui. El nombre del cliente se busca dentro del de
-  la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA).
+  la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA). Cada
+  comision puede llevar municipio de cargue y/o de descargue (por sitio o ruta).
 
 - **`VentanaParametros({...})`** · _componente React_
   El "% empresa" (lo que Transportes Lopez le descuenta a cada viaje de sus
