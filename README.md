@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1059 funciones, componentes, métodos y rutas en 157 archivos._
+_1060 funciones, componentes, métodos y rutas en 157 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (319)
@@ -239,7 +239,7 @@ _1059 funciones, componentes, métodos y rutas en 157 archivos._
 - [`src/paginas/cuadro/CampoValorAnticipo.tsx`](#srcpaginascuadrocampovaloranticipotsx) (1)
 - [`src/paginas/cuadro/CuadroAnticipos.tsx`](#srcpaginascuadrocuadroanticipostsx) (10)
 - [`src/paginas/cuadro/CuadroCentral.tsx`](#srcpaginascuadrocuadrocentraltsx) (4)
-- [`src/paginas/cuadro/DetalleCuadro.tsx`](#srcpaginascuadrodetallecuadrotsx) (6)
+- [`src/paginas/cuadro/DetalleCuadro.tsx`](#srcpaginascuadrodetallecuadrotsx) (7)
 - [`src/paginas/cuadro/EnvioFacturacion.tsx`](#srcpaginascuadroenviofacturaciontsx) (3)
 - [`src/paginas/cuadro/ImportarAnticipos.tsx`](#srcpaginascuadroimportaranticipostsx) (2)
 - [`src/paginas/cuadro/ImportarPagos.tsx`](#srcpaginascuadroimportarpagostsx) (2)
@@ -721,7 +721,7 @@ _1059 funciones, componentes, métodos y rutas en 157 archivos._
   - **`apiCuadro.borrar(id)`** · _método_
     Borra un viaje creado a mano.
 
-  - **`apiCuadro.revisar(id, quien, revisado)`** · _método_
+  - **`apiCuadro.revisar(id, quien, revisado, fecha)`** · _método_
     Marca o quita la revision de contabilidad, de gerencia o de Rentabilidad.
 
   - **`apiCuadro.facturar(ids, facturaNumero, facturaFecha, facturaVence, facturaUrl)`** · _método_
@@ -2910,6 +2910,9 @@ _1059 funciones, componentes, métodos y rutas en 157 archivos._
 
 > Ventana de un viaje del cuadro pagos: papeles, datos, flete, factura, pago
 > al dueno, revisiones, anticipos (efectivo y combustible) y notas.
+
+- **`diaColombia(instante)`** · _función_
+  El dia (AAAA-MM-DD) de un instante, en hora de Colombia.
 
 - **`aFormulario(d)`** · _función_
   Viaje -> valores del formulario, todos como texto (asi trabajan los inputs).

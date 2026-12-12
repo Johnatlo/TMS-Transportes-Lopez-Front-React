@@ -784,6 +784,18 @@ table.desglose tr.desglose-total strong:not(.texto-vencido) {
   color: var(--color-sobre-acento);
   font-weight: 600;
 }
+.revision-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+}
+.revision-fecha input {
+  width: auto;
+  margin: 0;
+  padding: 0.26rem 0.45rem;
+  font-size: var(--texto-xs);
+}
 .revisiones {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

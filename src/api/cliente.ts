@@ -1344,8 +1344,8 @@ export const apiCuadro = {
   /** Borra un viaje creado a mano. */
   borrar: (id: number) => del<{ ok: true }>(`/cuadro/${id}`),
   /** Marca o quita la revision de contabilidad, de gerencia o de Rentabilidad. */
-  revisar: (id: number, quien: "CONTABILIDAD" | "GERENCIA" | "RENTABILIDAD", revisado: boolean) =>
-    post<DetalleCuadro>(`/cuadro/${id}/revision`, { quien, revisado }),
+  revisar: (id: number, quien: "CONTABILIDAD" | "GERENCIA" | "RENTABILIDAD", revisado: boolean, fecha?: string) =>
+    post<DetalleCuadro>(`/cuadro/${id}/revision`, { quien, revisado, ...(fecha ? { fecha } : {}) }),
   /** Asigna una factura (numero y fecha) a varios viajes. */
   facturar: (ids: number[], facturaNumero: string, facturaFecha: string, facturaVence = "", facturaUrl = "") =>
     post<{ actualizados: number }>("/cuadro/facturar", { ids, facturaNumero, facturaFecha, facturaVence, facturaUrl }),

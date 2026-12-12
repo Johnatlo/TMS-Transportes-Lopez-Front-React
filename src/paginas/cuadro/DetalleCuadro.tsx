@@ -19,6 +19,9 @@ import CampoValorAnticipo from "./CampoValorAnticipo";
 import { combustibleDelTramo } from "./tanqueos";
 import type { TramoCombustible } from "./tanqueos";
 
+/** El dia (AAAA-MM-DD) de un instante, en hora de Colombia. */
+const diaColombia = (instante: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date(instante));
+
 /** Campos del formulario: todo como texto, igual que los inputs. */
 const CAMPOS = [
   "fecha",
@@ -76,6 +79,8 @@ export default function DetalleCuadro({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // La fecha con la que se marca revisado (si se les olvido marcarlo ese dia).
+  const [fechaRevision, setFechaRevision] = useState({ CONTABILIDAD: hoyColombia(), GERENCIA: hoyColombia() });
 
   useEffect(() => {
     if (carga.datos) {
@@ -430,14 +435,42 @@ export default function DetalleCuadro({
                           Revisado por {por}
                           {en ? ` · ${fechaHora(en)}` : ""}
                         </span>
+                        <label className="dato-sec revision-fecha">
+                          Fecha de revision
+                          <input
+                            type="date"
+                            max={hoyColombia()}
+                            value={en ? diaColombia(en) : ""}
+                            onChange={(e) => e.target.value >= "2000" && aplicar(() => apiCuadro.revisar(id, quien, true, e.target.value))}
+                          />
+                        </label>
                         <button type="button" className="btn-link" onClick={() => aplicar(() => apiCuadro.revisar(id, quien, false))}>
                           Quitar
                         </button>
                       </>
                     ) : (
-                      <button type="button" className="btn-secondary" onClick={() => aplicar(() => apiCuadro.revisar(id, quien, true))}>
-                        Marcar revisado
-                      </button>
+                      <>
+                        <label className="dato-sec revision-fecha">
+                          Fecha de revision
+                          <input
+                            type="date"
+                            max={hoyColombia()}
+                            value={fechaRevision[quien]}
+                            onChange={(e) => setFechaRevision({ ...fechaRevision, [quien]: e.target.value })}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() =>
+                            aplicar(() =>
+                              apiCuadro.revisar(id, quien, true, fechaRevision[quien] && fechaRevision[quien] !== hoyColombia() ? fechaRevision[quien] : undefined),
+                            )
+                          }
+                        >
+                          Marcar revisado
+                        </button>
+                      </>
                     )}
                   </div>
                 );
