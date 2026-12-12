@@ -1,14 +1,14 @@
 /**
  * Fondos y reparto del mes (como la hoja de la SWK-973): por vehiculo, el
- * saldo del mes anterior + la utilidad - lo que se le pago al dueno por los
- * viajes = lo que hay antes de repartir; menos la base (lo que se deja por si
+ * saldo del mes anterior + la utilidad = lo que hay antes de repartir (lo que
+ * se le pago al dueno por los viajes se muestra como dato: no resta); menos la base (lo que se deja por si
  * el carro se accidenta o necesita un arreglo mayor) = disponible. El rol
  * total escribe cuanto se reparte de cada carro ("Repartimos"; se sugiere el
  * disponible), recalcula y aprueba carro por carro (o todos los que falten).
  * Un carro sin aprobar no repartio nada: su saldo pasa completo al mes
  * siguiente. Debajo, lo que le toca a cada socio:
- * su parte de lo repartido menos el 4 x 1000, su parte de lo liquidado menos
- * lo que el recibio, menos sus gastos propios = neto del mes.
+ * su parte de lo repartido menos el 4 x 1000, menos sus gastos propios = neto
+ * del mes (lo pagado por los viajes y lo que el recibio, solo como dato).
  */
 import { useEffect, useState } from "react";
 import { apiUtilidades, moneda } from "../../api/cliente";
@@ -97,7 +97,7 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
     },
     num("Saldo anterior", (f) => f.saldoAnterior),
     num("+ Utilidad", (f) => f.utilidad),
-    num("- Pagado al dueno", (f) => f.liquidado),
+    num("Pagado al dueno (dato)", (f) => f.liquidado),
     // Deudas de los socios (Gastos > Deudas de socios): solo si las hay en el mes.
     ...(hayDeudas ? [num("+ Aplazado (deuda)", (f) => f.aplazado ?? 0), num("- Descontado de deudas", (f) => f.descontado ?? 0)] : []),
     num("= Antes de repartir", (f) => f.antesDeRepartir, true),
@@ -197,14 +197,14 @@ export default function FondosReparto({ datos, total, alCambiar }: { datos: Util
     { id: "gmf", titulo: `- ${u.gmfPorMil} x 1000`, alinear: "derecha", valor: (s) => Math.round(s.gmf), celda: (s) => (s.gmf ? moneda(s.gmf) : "-") },
     {
       id: "liquidado",
-      titulo: "+ Su parte de lo pagado por viajes",
+      titulo: "Su parte de lo pagado por viajes (dato)",
       alinear: "derecha",
       valor: (s) => Math.round(s.liquidado),
       celda: (s) => (s.liquidado ? moneda(s.liquidado) : "-"),
     },
     {
       id: "recibido",
-      titulo: "- Lo que el recibio",
+      titulo: "Lo que el recibio (dato)",
       alinear: "derecha",
       valor: (s) => Math.round(s.recibido),
       celda: (s) => (s.recibido ? moneda(s.recibido) : "-"),

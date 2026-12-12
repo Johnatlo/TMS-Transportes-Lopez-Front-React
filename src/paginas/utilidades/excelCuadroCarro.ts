@@ -6,8 +6,8 @@
  * - A la izquierda, el resumen con signos: producido - anticipos - sueldo del
  *   conductor (y "de los cuales" % / rojo / basico) - prestaciones - arreglos
  *   - gastos generales = utilidad del carro, y su parte. A la derecha, el
- *   fondo del carro en palabras: utilidad + mes anterior - liquidado =
- *   disponible; - se reparte = queda para el mes siguiente; debajo el bloque
+ *   fondo del carro en palabras: utilidad + mes anterior = disponible (lo
+ *   liquidado al dueno, solo como dato); - se reparte = queda para el mes siguiente; debajo el bloque
  *   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
  * - Los arreglos y los gastos generales del carro, con su total.
  * - Al final los viajes: flete, cada descuento en su columna (retencion,
@@ -332,12 +332,12 @@ export function armarCuadroCarro(
     seccion(hoja, g++, DER[0], DER[1], "Fondo del carro");
     renglon(hoja, g++, DER[0], DER[1], "Utilidad del carro este mes", fo.utilidad);
     renglon(hoja, g++, DER[0], DER[1], "+ Saldo del fondo del mes anterior", fo.saldoAnterior);
-    renglon(hoja, g++, DER[0], DER[1], "− Liquidado al dueño por los viajes", fo.liquidado);
     if (fo.aplazado) renglon(hoja, g++, DER[0], DER[1], "+ Gastos aplazados (deuda del socio)", fo.aplazado);
     if (fo.descontado) renglon(hoja, g++, DER[0], DER[1], "− Descontado de deudas de socios", fo.descontado);
     renglon(hoja, g++, DER[0], DER[1], "= Disponible antes de repartir", fo.antesDeRepartir, "total");
     renglon(hoja, g++, DER[0], DER[1], "− Se reparte entre los socios", fo.repartimos);
     renglon(hoja, g++, DER[0], DER[1], "= Queda en el fondo para el mes siguiente", fo.saldoFinal, "total");
+    if (fo.liquidado) renglon(hoja, g++, DER[0], DER[1], "Dato: pagado al dueño por los viajes (no resta)", fo.liquidado, "info");
     nota(hoja, g++, DER[0], DER[1], `En el carro se deja una base de $${Math.round(fo.base).toLocaleString("es-CO")} para sus gastos.`);
     g++;
   }

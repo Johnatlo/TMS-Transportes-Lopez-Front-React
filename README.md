@@ -4916,8 +4916,8 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 >    cesantias, intereses, vacaciones...), uno por uno.
 > 3. Arreglos y gastos del carro, y 4. gastos generales, por tipo de gasto.
 > 5. Queda: producido - todo lo anterior (la utilidad del carro).
-> 6. El fondo: + mes anterior - lo liquidado al dueno = antes de repartir;
->    la base que se deja en el carro; - repartimos = lo que queda.
+> 6. El fondo: + mes anterior = antes de repartir; la base que se deja en el
+>    carro; - repartimos = lo que queda. Lo pagado al dueno es solo dato.
 > Los colores son los del desglose de Rentabilidad.
 
 - **`Renglon({...})`** · _componente React_
@@ -4964,15 +4964,15 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 ### `src/paginas/utilidades/FondosReparto.tsx`
 
 > Fondos y reparto del mes (como la hoja de la SWK-973): por vehiculo, el
-> saldo del mes anterior + la utilidad - lo que se le pago al dueno por los
-> viajes = lo que hay antes de repartir; menos la base (lo que se deja por si
+> saldo del mes anterior + la utilidad = lo que hay antes de repartir (lo que
+> se le pago al dueno por los viajes se muestra como dato: no resta); menos la base (lo que se deja por si
 > el carro se accidenta o necesita un arreglo mayor) = disponible. El rol
 > total escribe cuanto se reparte de cada carro ("Repartimos"; se sugiere el
 > disponible), recalcula y aprueba carro por carro (o todos los que falten).
 > Un carro sin aprobar no repartio nada: su saldo pasa completo al mes
 > siguiente. Debajo, lo que le toca a cada socio:
-> su parte de lo repartido menos el 4 x 1000, su parte de lo liquidado menos
-> lo que el recibio, menos sus gastos propios = neto del mes.
+> su parte de lo repartido menos el 4 x 1000, menos sus gastos propios = neto
+> del mes (lo pagado por los viajes y lo que el recibio, solo como dato).
 
 - **`FondosReparto({...})`** · _componente React_
   Fondos, "Repartimos", aprobacion y reparto por socio del mes.
@@ -5088,8 +5088,8 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 > - Sus carros: los que tiene en Participaciones en el mes, con su parte
 >   (ponderada por los dias), la cascada de cada uno (fletes, descuentos,
 >   gastos, utilidad) y su parte de la utilidad, y el fondo del carro.
-> - El reparto del mes: su parte de lo repartido - 4 x 1000 + su parte de lo
->   liquidado - lo que el recibio - sus gastos propios = neto.
+> - El reparto del mes: su parte de lo repartido - 4 x 1000 - sus gastos
+>   propios = neto (lo liquidado por los viajes, solo como dato).
 > - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
 > - El Excel abre con una hoja Resumen (lo que le toca, sus carros y su
 >   cuenta) y trae una hoja por carro: resumen con signos, fondo, conductor,
@@ -5233,8 +5233,8 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 
 - **`lineasFondo(f)`** · _función_
   Lo del fondo del carro despues de "queda", como en el Excel: + mes anterior
-  - lo liquidado al dueno por los viajes = antes de repartir; - repartimos =
-  lo que queda en el fondo. La base (lo que se deja en el carro) no se resta:
+  = antes de repartir; - repartimos = lo que queda en el fondo. Lo liquidado
+  al dueno por los viajes va al final, solo como dato (no resta). La base (lo que se deja en el carro) no se resta:
   dice cuanto se puede repartir (disponible = antes de repartir - base).
 
 ### `src/paginas/utilidades/excelCuadroCarro.ts`
@@ -5246,8 +5246,8 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 > - A la izquierda, el resumen con signos: producido - anticipos - sueldo del
 >   conductor (y "de los cuales" % / rojo / basico) - prestaciones - arreglos
 >   - gastos generales = utilidad del carro, y su parte. A la derecha, el
->   fondo del carro en palabras: utilidad + mes anterior - liquidado =
->   disponible; - se reparte = queda para el mes siguiente; debajo el bloque
+>   fondo del carro en palabras: utilidad + mes anterior = disponible (lo
+>   liquidado al dueno, solo como dato); - se reparte = queda para el mes siguiente; debajo el bloque
 >   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
 > - Los arreglos y los gastos generales del carro, con su total.
 > - Al final los viajes: flete, cada descuento en su columna (retencion,
@@ -5370,8 +5370,8 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 > socio):
 >
 > - Hoja "Resumen" (lo primero que se abre): si el mes es definitivo o
->   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 + lo
->   liquidado - lo que recibio - sus gastos propios = neto, en verde si se le
+>   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 - sus
+>   gastos propios = neto; lo liquidado por los viajes va como dato; en verde si se le
 >   debe o en rojo si lo debe el); sus carros (su %, viajes, producido,
 >   gastos, utilidad, su parte, lo repartido y lo que queda en el fondo) y
 >   su cuenta de los ultimos 6 meses.

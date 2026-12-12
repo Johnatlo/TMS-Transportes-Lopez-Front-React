@@ -3,8 +3,8 @@
  * socio):
  *
  * - Hoja "Resumen" (lo primero que se abre): si el mes es definitivo o
- *   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 + lo
- *   liquidado - lo que recibio - sus gastos propios = neto, en verde si se le
+ *   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 - sus
+ *   gastos propios = neto; lo liquidado por los viajes va como dato; en verde si se le
  *   debe o en rojo si lo debe el); sus carros (su %, viajes, producido,
  *   gastos, utilidad, su parte, lo repartido y lo que queda en el fondo) y
  *   su cuenta de los ultimos 6 meses.
@@ -80,8 +80,8 @@ export function armarResumenSocio(hoja: Worksheet, d: DatosReporteSocio): void {
   if (reparto) {
     renglon(hoja, f++, A, B, "+ Su parte de lo que se reparte", reparto.repartido);
     renglon(hoja, f++, A, B, "− 4×1000 de la transferencia", reparto.gmf);
-    if (reparto.liquidado) renglon(hoja, f++, A, B, "+ Su parte de lo liquidado por los viajes", reparto.liquidado);
-    if (reparto.recibido) renglon(hoja, f++, A, B, "− Lo que ya recibió de los viajes", reparto.recibido);
+    if (reparto.liquidado) renglon(hoja, f++, A, B, "Dato: su parte de lo pagado por los viajes (no suma)", reparto.liquidado, "info");
+    if (reparto.recibido) renglon(hoja, f++, A, B, "Dato: lo que ya recibió de los viajes (no resta)", reparto.recibido, "info");
     for (const g of reparto.gastosPropios) renglon(hoja, f++, A, B, `− Gasto propio: ${g.descripcion}`, g.monto);
     renglon(
       hoja,

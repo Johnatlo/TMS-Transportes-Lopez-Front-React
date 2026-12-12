@@ -6,8 +6,8 @@
  * - Sus carros: los que tiene en Participaciones en el mes, con su parte
  *   (ponderada por los dias), la cascada de cada uno (fletes, descuentos,
  *   gastos, utilidad) y su parte de la utilidad, y el fondo del carro.
- * - El reparto del mes: su parte de lo repartido - 4 x 1000 + su parte de lo
- *   liquidado - lo que el recibio - sus gastos propios = neto.
+ * - El reparto del mes: su parte de lo repartido - 4 x 1000 - sus gastos
+ *   propios = neto (lo liquidado por los viajes, solo como dato).
  * - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
  * - El Excel abre con una hoja Resumen (lo que le toca, sus carros y su
  *   cuenta) y trae una hoja por carro: resumen con signos, fondo, conductor,
@@ -189,13 +189,17 @@ export default function ReporteSocio({ u }: { u: UtilidadesMes }) {
                 </tr>
                 <Renglon t="Su parte de lo repartido" v={reparto.repartido} signo="+" />
                 <Renglon t="4 x 1000 de la transferencia" v={reparto.gmf} signo="-" />
-                <Renglon t="Su parte de lo liquidado por los viajes" v={reparto.liquidado} signo="+" />
-                <Renglon t="Lo que el recibio de los viajes" v={reparto.recibido} signo="-" />
                 <Renglon t="Sus gastos propios" v={reparto.totalGastosPropios} signo="-" />
               </tbody>
               <tbody className="desglose-resultado">
                 <Renglon t={reparto.neto < 0 ? "Neto del mes (lo debe el)" : "Neto del mes (se le debe)"} v={reparto.neto} signo="=" />
               </tbody>
+              {(reparto.liquidado !== 0 || reparto.recibido !== 0) && (
+                <tbody>
+                  <Renglon t="Dato: su parte de lo pagado por los viajes (no suma)" v={reparto.liquidado} signo="" />
+                  <Renglon t="Dato: lo que el recibio de los viajes (no resta)" v={reparto.recibido} signo="" />
+                </tbody>
+              )}
             </table>
           ) : (
             <div className="dato-sec">Sin reparto en este mes (antes del inicio de los fondos o sin carros).</div>

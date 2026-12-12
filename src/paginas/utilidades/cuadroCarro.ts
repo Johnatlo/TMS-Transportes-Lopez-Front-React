@@ -103,15 +103,14 @@ export function resumenCarro(carro: CarroResumen): ResumenCarro {
 
 /**
  * Lo del fondo del carro despues de "queda", como en el Excel: + mes anterior
- * - lo liquidado al dueno por los viajes = antes de repartir; - repartimos =
- * lo que queda en el fondo. La base (lo que se deja en el carro) no se resta:
+ * = antes de repartir; - repartimos = lo que queda en el fondo. Lo liquidado
+ * al dueno por los viajes va al final, solo como dato (no resta). La base (lo que se deja en el carro) no se resta:
  * dice cuanto se puede repartir (disponible = antes de repartir - base).
  */
 export function lineasFondo(f: FondoVehiculo): Array<{ texto: string; valor: number; total?: boolean; signo: "+" | "-" | "=" | "" }> {
   return [
     { texto: "queda (utilidad del carro)", valor: f.utilidad, signo: "" },
     { texto: "mes anterior (saldo del fondo)", valor: f.saldoAnterior, signo: "+" },
-    { texto: "liquidado al dueno por los viajes", valor: f.liquidado, signo: "-" },
     // Deudas de los socios (Gastos > Deudas de socios): solo si las hay en el mes.
     ...(f.aplazado ? [{ texto: "gastos aplazados (deuda del socio con la empresa)", valor: f.aplazado, signo: "+" as const }] : []),
     ...(f.descontado ? [{ texto: "descontado de deudas de socios", valor: f.descontado, signo: "-" as const }] : []),
@@ -119,5 +118,6 @@ export function lineasFondo(f: FondoVehiculo): Array<{ texto: string; valor: num
     { texto: `   base que se deja en el carro: ${Math.round(f.base).toLocaleString("es-CO")} -> disponible`, valor: f.disponible, signo: "" },
     { texto: "repartimos", valor: f.repartimos, signo: "-" },
     { texto: "queda en el fondo (pasa al mes siguiente)", valor: f.saldoFinal, signo: "=", total: true },
+    ...(f.liquidado ? [{ texto: "dato: pagado al dueno por los viajes (no resta)", valor: f.liquidado, signo: "" as const }] : []),
   ];
 }

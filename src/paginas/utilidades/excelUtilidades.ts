@@ -179,7 +179,7 @@ export async function exportarFondos(u: UtilidadesMes): Promise<void> {
       ),
       col("Saldo anterior (mes anterior)", f("saldoAnterior"), true),
       col("Utilidad del mes", f("utilidad"), true),
-      col("Pagado al dueno por los viajes", f("liquidado"), true),
+      col("Pagado al dueno por los viajes (dato, no resta)", f("liquidado"), true),
       col("Gastos aplazados (deuda del socio)", f("aplazado"), true),
       col("Descontado de deudas de socios", f("descontado"), true),
       col("Antes de repartir", f("antesDeRepartir"), true),
@@ -224,12 +224,12 @@ export async function exportarReparto(u: UtilidadesMes): Promise<void> {
         true,
       ),
       col(
-        "Su parte de lo pagado por viajes",
+        "Su parte de lo pagado por viajes (dato)",
         s.map((x) => x.liquidado),
         true,
       ),
       col(
-        "Lo que el recibio de los viajes",
+        "Lo que el recibio de los viajes (dato)",
         s.map((x) => x.recibido),
         true,
       ),

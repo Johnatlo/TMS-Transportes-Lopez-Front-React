@@ -13,7 +13,8 @@
  * lo que esta en pantalla (pestana, busqueda y filtros), una hoja por grupo. "Liquidar dueno" arma las cuentas de un
  * dueno (ver LiquidarDueno.tsx).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useSesion } from "../../ganchos/useSesion";
 import { puede } from "../../permisos";
 import { apiCuadro, apiSeguimiento, fechaHora, moneda } from "../../api/cliente";
@@ -318,6 +319,20 @@ export default function Rentabilidad() {
   const [parametros, setParametros] = useState(false);
   const [liquidando, setLiquidando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busqueda, setBusqueda] = useSearchParams();
+
+  // ?viaje=<id del cuadro>: abre ese viaje (desde el detalle del cuadro de pagos).
+  const filasCargadas = datos.datos;
+  useEffect(() => {
+    const id = Number(busqueda.get("viaje"));
+    if (!id || !filasCargadas) return;
+    const fila = filasCargadas.find((f) => f.id === id);
+    if (fila) {
+      setGrupo(fila.grupo);
+      setEditando(fila);
+    } else setError("Ese viaje no esta en Liquidacion de viajes.");
+    setBusqueda({}, { replace: true });
+  }, [busqueda, setBusqueda, filasCargadas]);
 
   if (datos.cargando && !datos.datos) return <Cargando que="la liquidacion de los viajes" />;
   if (datos.error || !datos.datos) return <ErrorCarga mensaje={datos.error ?? "Sin datos"} alReintentar={datos.recargar} />;

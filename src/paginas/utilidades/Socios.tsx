@@ -192,7 +192,7 @@ function DetalleSocio({
                 <span className="dato-sec">
                   Venia {moneda(m.saldoAnterior)} · reparto {moneda(m.neto)}
                   {m.detalle &&
-                    ` (repartido ${moneda(m.detalle.repartido)}, 4x1000 ${moneda(m.detalle.gmf)}, viajes ${moneda(m.detalle.liquidado - m.detalle.recibido)}, gastos propios ${moneda(m.detalle.totalGastosPropios)})`}
+                    ` (repartido ${moneda(m.detalle.repartido)}, 4x1000 ${moneda(m.detalle.gmf)}, gastos propios ${moneda(m.detalle.totalGastosPropios)})`}
                   {m.pagos ? ` · pagos ${moneda(m.pagos)}` : ""}
                 </span>
               </div>

@@ -8,8 +8,8 @@
  *    cesantias, intereses, vacaciones...), uno por uno.
  * 3. Arreglos y gastos del carro, y 4. gastos generales, por tipo de gasto.
  * 5. Queda: producido - todo lo anterior (la utilidad del carro).
- * 6. El fondo: + mes anterior - lo liquidado al dueno = antes de repartir;
- *    la base que se deja en el carro; - repartimos = lo que queda.
+ * 6. El fondo: + mes anterior = antes de repartir; la base que se deja en el
+ *    carro; - repartimos = lo que queda. Lo pagado al dueno es solo dato.
  * Los colores son los del desglose de Rentabilidad.
  */
 import { useState } from "react";
