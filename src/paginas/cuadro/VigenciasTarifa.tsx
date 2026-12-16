@@ -42,7 +42,9 @@ export default function VigenciasTarifa({
   /** Se guardo o borro un valor (la matriz ya cambio). */
   alCambiar: () => void;
 }) {
-  const total = useSesion().usuario?.rol === "TOTAL";
+  // El valor acordado lo cambian el rol total y el administrativo.
+  const rol = useSesion().usuario?.rol;
+  const total = rol === "TOTAL" || rol === "ADMINISTRATIVO";
   const [vigencias, setVigencias] = useState(tarifa.vigencias);
   const hoy = hoyColombia();
   const vigenteEn = (fecha: string) => vigencias.find((v) => v.desde <= fecha) ?? null;
@@ -202,7 +204,7 @@ export default function VigenciasTarifa({
                 placeholder="Sin acuerdo"
                 style={{ width: "9rem", flex: "1 1 9rem" }}
                 disabled={!total}
-                title={total ? undefined : "Solo el rol de acceso total cambia lo acordado"}
+                title={total ? undefined : "Solo los roles total y administrativo cambian lo acordado"}
               />
               <select style={{ width: "auto" }} value={tipoAcordado} onChange={(e) => setTipoAcordado(e.target.value as TipoAcordado)} disabled={!total}>
                 <option value="TON">por tonelada</option>
