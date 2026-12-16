@@ -4,6 +4,7 @@
  */
 import HistorialCambios from "../../componentes/HistorialCambios";
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { apiCuadro, fechaHora, moneda } from "../../api/cliente";
 import type { DetalleCuadro as Detalle, EstadoPapeles } from "../../api/cliente";
@@ -40,6 +41,7 @@ const CAMPOS = [
   "tarifaKilo",
   "valorFijo",
   "fleteAdicional",
+  "valorAcordadoManual",
   "anticipoEmpresa",
   "anticipoEmpresaFechaPago",
   "facturaNumero",
@@ -355,6 +357,7 @@ export default function DetalleCuadro({
               <textarea rows={2} style={{ width: "100%" }} value={f.notaFactura} onChange={(e) => setF({ ...f, notaFactura: e.target.value })} />
               {d.enviadoFacturarEn && <div className="dato-sec">Enviado a facturacion el {fechaHora(d.enviadoFacturarEn)}.</div>}
             </div>
+            <AcuerdoExcedente d={d} campo={campo} alMarcarCruce={(cruce) => aplicar(() => apiCuadro.actualizar(id, { cruceExcedente: cruce }))} />
           </Seccion>
 
           <Seccion titulo="Factura">
@@ -806,5 +809,52 @@ function Notas({ d, aplicar }: { d: Detalle; aplicar: Aplicar }) {
         </ul>
       )}
     </Seccion>
+  );
+}
+
+/**
+ * Acuerdo de excedente (Liquidacion de viajes > Control de excedentes): con
+ * algunos clientes se factura el SICETAC pero el viaje vale lo acordado (eso
+ * es lo que se liquida al vehiculo y cuenta en la rentabilidad); y los viajes
+ * de cruce no se facturan: se pagan con el excedente. Sin acuerdo, se abre con
+ * un clic (para escribir el valor a mano o marcar un cruce).
+ */
+function AcuerdoExcedente({
+  d,
+  campo,
+  alMarcarCruce,
+}: {
+  d: Detalle;
+  campo: (c: Campo, etiqueta: string, tipo?: "text" | "number" | "date" | "url", props?: Record<string, unknown>) => ReactNode;
+  alMarcarCruce: (cruce: boolean) => void;
+}) {
+  const conAcuerdo = d.valorAcordado !== null || d.cruceExcedente;
+  const [abierto, setAbierto] = useState(conAcuerdo);
+  if (!abierto)
+    return (
+      <button type="button" className="btn-link" style={{ marginTop: "0.5rem" }} onClick={() => setAbierto(true)}>
+        Acuerdo de excedente o viaje de cruce...
+      </button>
+    );
+  const facturado = d.cruceExcedente ? 0 : (d.valorFlete ?? 0);
+  return (
+    <div style={{ marginTop: "0.75rem", paddingTop: "0.6rem", borderTop: "1px solid var(--gris-200)" }}>
+      <strong>Acuerdo de excedente</strong>
+      {d.valorAcordado !== null && (
+        <div className="dato-sec">
+          El viaje vale {moneda(d.valorAcordado)} (eso se liquida al vehiculo y cuenta en la rentabilidad). Facturado {moneda(facturado)}:{" "}
+          {facturado - d.valorAcordado >= 0
+            ? `excedente de ${moneda(facturado - d.valorAcordado)} a favor del cliente.`
+            : `devuelve ${moneda(d.valorAcordado - facturado)} del excedente.`}
+        </div>
+      )}
+      <label className="check-linea">
+        <input type="checkbox" checked={d.cruceExcedente} onChange={(e) => alMarcarCruce(e.target.checked)} />
+        Viaje de cruce: no se factura; se le paga al vehiculo con el excedente del acuerdo
+      </label>
+      <div className="campos-cuadro">
+        {campo("valorAcordadoManual", "Valor del viaje a mano (si no, el acordado de la tarifa)", "number", { min: 0 })}
+      </div>
+    </div>
   );
 }

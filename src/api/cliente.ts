@@ -810,7 +810,14 @@ export interface FilaCuadro {
   urbano: boolean;
   /** El anticipo de la empresa se abona a la bomba (clientes del Zorro); si no, nos lo pagan a nosotros. */
   anticipoEmpresaABomba: boolean;
+  /** Lo que se factura y se cobra. */
   valorFlete: number | null;
+  /** Acuerdo de excedente: lo que vale el viaje para liquidar (null = sin acuerdo: vale lo de la factura). */
+  valorAcordado: number | null;
+  /** Valor acordado escrito a mano (manda sobre el de la tarifa). */
+  valorAcordadoManual: number | null;
+  /** Viaje de cruce: no se factura; se le paga al vehiculo con el excedente del acuerdo. */
+  cruceExcedente: boolean;
   /** Peso que se factura (el real o el minimo pactado). */
   pesoFacturadoKg: number | null;
   /** Tarifa de la matriz de fletes con que se facturo. */
@@ -1630,6 +1637,57 @@ export interface LiquidacionDueno {
   saldoPendiente: number;
 }
 
+/** Como se cobra lo acordado: por tonelada (del peso de la remision) o fijo por viaje. */
+export type TipoAcordado = "TON" | "FIJO";
+
+/** Una tarifa del cliente con sus valores acordados (el mas reciente primero). */
+export interface TarifaAcordada {
+  tarifaFleteId: number;
+  nombre: string;
+  valorFactura: number | null;
+  tipoFactura: string;
+  valores: Array<{ id: number; valor: number; tipo: TipoAcordado; desde: string }>;
+}
+
+/** Un viaje en el control del excedente. */
+export interface ViajeExcedente {
+  id: number;
+  fecha: string;
+  placa: string;
+  empresa: string;
+  manifiesto: string | null;
+  remision: string | null;
+  pesoKg: number | null;
+  facturaNumero: string | null;
+  facturaFecha: string | null;
+  valorFactura: number;
+  valorAcordado: number;
+  /** Factura - acordado; en un cruce, menos lo acordado. */
+  diferencia: number;
+  /** Lo que se le debe al cliente despues de este viaje. */
+  saldo: number;
+  cruce: boolean;
+}
+
+/** Acuerdo de excedente de un cliente con su control (ver src/excedentes.ts del servidor). */
+export interface ControlExcedente {
+  id: number;
+  cliente: string;
+  desde: string;
+  saldoInicial: number;
+  nota: string | null;
+  tarifas: TarifaAcordada[];
+  viajes: ViajeExcedente[];
+  saldo: number;
+  valorViaje: number | null;
+  alcanzaCruce: boolean;
+}
+
+export interface DatosExcedentes {
+  acuerdos: ControlExcedente[];
+  tarifas: Array<{ id: number; nombre: string; razonSocial: string | null }>;
+}
+
 export interface FilaRentabilidad {
   id: number;
   /** TERCEROS, CELSO, MAURICIO, MILLER, SOCIEDAD, JTY-221, SWK-973, XGJ-197 o PROPIOS. */
@@ -1669,6 +1727,9 @@ export interface FilaRentabilidad {
   anticipoEmpresa: number | null;
   anticipoEmpresaFechaPago: string | null;
   estadoAnticipoEmpresa: EstadoAnticipoEmpresa;
+  /** Acuerdo de excedente: lo facturado (0 en un cruce) cuando el viaje vale lo acordado (valorEmpresa); null sin acuerdo. */
+  valorFactura: number | null;
+  cruceExcedente: boolean;
   rentComision: number | null;
   rentTLopez: number | null;
   rentDescargue: number | null;
@@ -1940,6 +2001,16 @@ export const apiSeguimiento = {
     post<LiquidacionDueno>("/seguimiento/rentabilidad/liquidaciones", d),
   /** Anula la ultima liquidacion de un grupo: sus viajes vuelven a sin pagar. */
   anularLiquidacionDueno: (id: number) => del<{ ok: boolean }>(`/seguimiento/rentabilidad/liquidaciones/${id}`),
+  /** Acuerdos de excedente con su control y las tarifas de la matriz. */
+  excedentes: () => get<DatosExcedentes>("/seguimiento/rentabilidad/excedentes"),
+  /** Crea o cambia el acuerdo de un cliente. */
+  guardarAcuerdoExcedente: (d: { id?: number; cliente: string; desde: string; saldoInicial: number; nota?: string | null }) =>
+    put<DatosExcedentes>("/seguimiento/rentabilidad/excedentes/acuerdos", d),
+  /** Valor acordado de una tarifa desde una fecha (TON por tonelada, FIJO por viaje). */
+  guardarValorAcordado: (d: { tarifaFleteId: number; valor: number; tipo: TipoAcordado; desde: string }) =>
+    put<DatosExcedentes>("/seguimiento/rentabilidad/excedentes/acordados", d),
+  /** Borra un valor acordado (la tarifa vuelve al anterior o a lo facturado). */
+  borrarValorAcordado: (id: number) => del<DatosExcedentes>(`/seguimiento/rentabilidad/excedentes/acordados/${id}`),
   /** Matrices de la rentabilidad (comisiones y retenciones por cliente). */
   matricesRentabilidad: (fecha?: string) =>
     get<{ comisiones: ComisionCliente[]; retenciones: RetencionCliente[] }>(`/seguimiento/rentabilidad/matrices${fecha ? `?fecha=${fecha}` : ""}`),

@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1074 funciones, componentes, métodos y rutas en 161 archivos._
+_1085 funciones, componentes, métodos y rutas en 162 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (319)
+- [`src/api/cliente.ts`](#srcapiclientets) (323)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -242,7 +242,7 @@ _1074 funciones, componentes, métodos y rutas en 161 archivos._
 - [`src/paginas/cuadro/CampoValorAnticipo.tsx`](#srcpaginascuadrocampovaloranticipotsx) (1)
 - [`src/paginas/cuadro/CuadroAnticipos.tsx`](#srcpaginascuadrocuadroanticipostsx) (10)
 - [`src/paginas/cuadro/CuadroCentral.tsx`](#srcpaginascuadrocuadrocentraltsx) (4)
-- [`src/paginas/cuadro/DetalleCuadro.tsx`](#srcpaginascuadrodetallecuadrotsx) (7)
+- [`src/paginas/cuadro/DetalleCuadro.tsx`](#srcpaginascuadrodetallecuadrotsx) (8)
 - [`src/paginas/cuadro/EnvioFacturacion.tsx`](#srcpaginascuadroenviofacturaciontsx) (3)
 - [`src/paginas/cuadro/ImportarAnticipos.tsx`](#srcpaginascuadroimportaranticipostsx) (2)
 - [`src/paginas/cuadro/ImportarPagos.tsx`](#srcpaginascuadroimportarpagostsx) (2)
@@ -299,6 +299,7 @@ _1074 funciones, componentes, métodos y rutas en 161 archivos._
 - [`src/paginas/preoperacional/preguntasPreoperacional.ts`](#srcpaginaspreoperacionalpreguntaspreoperacionalts) (8)
 - [`src/paginas/seguimiento/AnticiposEmpresas.tsx`](#srcpaginasseguimientoanticiposempresastsx) (4)
 - [`src/paginas/seguimiento/Cartera.tsx`](#srcpaginasseguimientocarteratsx) (5)
+- [`src/paginas/seguimiento/ControlExcedentes.tsx`](#srcpaginasseguimientocontrolexcedentestsx) (6)
 - [`src/paginas/seguimiento/ImportarCartera.tsx`](#srcpaginasseguimientoimportarcarteratsx) (3)
 - [`src/paginas/seguimiento/ImportarNombresTerceros.tsx`](#srcpaginasseguimientoimportarnombrestercerostsx) (1)
 - [`src/paginas/seguimiento/LiquidarDueno.tsx`](#srcpaginasseguimientoliquidarduenotsx) (6)
@@ -904,6 +905,18 @@ _1074 funciones, componentes, métodos y rutas en 161 archivos._
 
   - **`apiSeguimiento.anularLiquidacionDueno(id)`** · _método_
     Anula la ultima liquidacion de un grupo: sus viajes vuelven a sin pagar.
+
+  - **`apiSeguimiento.excedentes()`** · _método_
+    Acuerdos de excedente con su control y las tarifas de la matriz.
+
+  - **`apiSeguimiento.guardarAcuerdoExcedente(d)`** · _método_
+    Crea o cambia el acuerdo de un cliente.
+
+  - **`apiSeguimiento.guardarValorAcordado(d)`** · _método_
+    Valor acordado de una tarifa desde una fecha (TON por tonelada, FIJO por viaje).
+
+  - **`apiSeguimiento.borrarValorAcordado(id)`** · _método_
+    Borra un valor acordado (la tarifa vuelve al anterior o a lo facturado).
 
   - **`apiSeguimiento.matricesRentabilidad(fecha)`** · _método_
     Matrices de la rentabilidad (comisiones y retenciones por cliente).
@@ -2983,6 +2996,13 @@ _1074 funciones, componentes, métodos y rutas en 161 archivos._
 - **`Notas({...})`** · _componente React_
   Notas con autor y fecha, la mas reciente arriba.
 
+- **`AcuerdoExcedente({...})`** · _componente React_
+  Acuerdo de excedente (Liquidacion de viajes > Control de excedentes): con
+  algunos clientes se factura el SICETAC pero el viaje vale lo acordado (eso
+  es lo que se liquida al vehiculo y cuenta en la rentabilidad); y los viajes
+  de cruce no se facturan: se pagan con el excedente. Sin acuerdo, se abre con
+  un clic (para escribir el valor a mano o marcar un cruce).
+
 ### `src/paginas/cuadro/EnvioFacturacion.tsx`
 
 > Envio a facturacion: arma el cuadro que se le manda a la contadora (factura
@@ -4504,6 +4524,34 @@ _1074 funciones, componentes, métodos y rutas en 161 archivos._
   Plazo de credito y contacto de cobro de cada cliente. Se listan los
   clientes con plazo guardado y los que tienen facturas por cobrar; los que no
   tienen plazo usan 30 dias.
+
+### `src/paginas/seguimiento/ControlExcedentes.tsx`
+
+> Control de excedentes (Liquidacion de viajes): con algunos clientes (Aburra
+> Limpio) se factura el SICETAC pero el viaje vale lo ACORDADO; la diferencia
+> se le debe al cliente y se devuelve con viajes de CRUCE (sin factura). Como
+> el Excel "Control fletes Aburra": cada viaje con su factura, lo acordado, la
+> diferencia y el saldo a favor del cliente, y aviso cuando alcanza para un
+> cruce. El rol total arma el acuerdo (desde cuando, saldo inicial) y los
+> valores acordados de cada tarifa con su vigencia.
+
+- **`toneladas(kg)`** · _función_
+  Toneladas con dos decimales ("32,70").
+
+- **`leerNumero(t)`** · _función_
+  Numero escrito ("120.000" o "120000") o null.
+
+- **`ControlExcedentes({...})`** · _componente React_
+  La ventana: un acuerdo por cliente (pestanas si hay varios).
+
+- **`Acuerdo({...})`** · _componente React_
+  Un acuerdo: saldo, tabla de viajes y (rol total) su configuracion.
+
+- **`Configuracion({...})`** · _componente React_
+  El acuerdo (desde, saldo inicial) y los valores acordados de cada tarifa del cliente.
+
+- **`NuevoAcuerdo({...})`** · _componente React_
+  Crear el acuerdo de otro cliente (rol total): la razon social de sus tarifas, desde cuando y el saldo inicial.
 
 ### `src/paginas/seguimiento/ImportarCartera.tsx`
 

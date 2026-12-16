@@ -30,6 +30,7 @@ import { fechaCorta, hoyColombia } from "../cuadro/estadosCuadro";
 import { numeroONulo } from "./liquidacionTerceros";
 import { descargarRentabilidad, leerMatrices } from "./excelRentabilidad";
 import LiquidarDueno from "./LiquidarDueno";
+import ControlExcedentes from "./ControlExcedentes";
 import LinksViaje from "../../componentes/LinksViaje";
 import LeyendaColores from "../../componentes/LeyendaColores";
 import { columnasAnticipoEmpresa } from "../../componentes/AnticipoEmpresa";
@@ -165,7 +166,20 @@ const columnasInicio = (terceros: boolean): Columna<FilaRentabilidad>[] => [
     titulo: "Valor empresa",
     alinear: "derecha",
     valor: (f) => f.valorEmpresa,
-    celda: (f) => (f.valorEmpresa ? moneda(f.valorEmpresa) : <span className="texto-vencido">Sin flete</span>),
+    celda: (f) =>
+      f.valorEmpresa ? (
+        <>
+          {moneda(f.valorEmpresa)}
+          {/* Acuerdo de excedente: el viaje vale lo acordado; lo facturado de mas se le debe al cliente (Control de excedentes). */}
+          {f.cruceExcedente ? (
+            <span className="dato-sec">Cruce (sin factura)</span>
+          ) : (
+            f.valorFactura !== null && <span className="dato-sec">Facturado {moneda(f.valorFactura)}</span>
+          )}
+        </>
+      ) : (
+        <span className="texto-vencido">Sin flete</span>
+      ),
   },
   {
     id: "descuentos",
@@ -321,6 +335,7 @@ export default function Rentabilidad() {
   const [grupo, setGrupo] = useState(TODOS);
   const [editando, setEditando] = useState<FilaRentabilidad | null>(null);
   const [matrices, setMatrices] = useState(false);
+  const [excedentes, setExcedentes] = useState(false);
   const [parametros, setParametros] = useState(false);
   const [liquidando, setLiquidando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -446,6 +461,9 @@ export default function Rentabilidad() {
           alExportar={exportar}
           acciones={
             <>
+              <button className="boton-barra" onClick={() => setExcedentes(true)}>
+                Control de excedentes
+              </button>
               {usuario?.rol === "TOTAL" && (
                 <MenuMas
                   opciones={[
@@ -494,6 +512,7 @@ export default function Rentabilidad() {
           }}
         />
       )}
+      {excedentes && <ControlExcedentes alCerrar={() => setExcedentes(false)} />}
       {matrices && (
         <VentanaMatrices
           alCerrar={() => setMatrices(false)}
