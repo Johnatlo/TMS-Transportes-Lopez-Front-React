@@ -175,13 +175,14 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1069 funciones, componentes, métodos y rutas en 159 archivos._
+_1072 funciones, componentes, métodos y rutas en 160 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (319)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
+- [`src/componentes/AnticipoEmpresa.tsx`](#srccomponentesanticipoempresatsx) (3)
 - [`src/componentes/AnularViaje.tsx`](#srccomponentesanularviajetsx) (3)
 - [`src/componentes/CambiarClave.tsx`](#srccomponentescambiarclavetsx) (1)
 - [`src/componentes/CampoFecha.tsx`](#srccomponentescampofechatsx) (2)
@@ -1418,6 +1419,21 @@ _1069 funciones, componentes, métodos y rutas en 159 archivos._
 - **`AlertasSeguimiento({...})`** · _componente React_
   Lista de alertas por grupo. Abre en el grupo pedido (el boton de la barra
   que se toco) o en el primero que tenga algo.
+
+### `src/componentes/AnticipoEmpresa.tsx`
+
+> Anticipo de la empresa (cliente) en un viaje, como dato para contabilidad en
+> Liquidacion de viajes y en la Cuenta del vehiculo: el valor y su estado
+> (pagado, por cobrar o falta registrar) y la fecha en que lo pago, igual que en el Cuadro pagos.
+
+- **`textoAnticipoEmpresa(v)`** · _función_
+  El estado en texto (para filtrar y exportar).
+
+- **`EstadoAnticipoEmpresaCelda({...})`** · _componente React_
+  Celda del estado: pastilla; "-" si el viaje no lleva anticipo de la empresa.
+
+- **`columnasAnticipoEmpresa()`** · _función_
+  Las tres columnas (valor que suma, estado filtrable y fecha de pago), para cualquier tabla de viajes.
 
 ### `src/componentes/AnularViaje.tsx`
 

@@ -32,6 +32,7 @@ import { descargarRentabilidad, leerMatrices } from "./excelRentabilidad";
 import LiquidarDueno from "./LiquidarDueno";
 import LinksViaje from "../../componentes/LinksViaje";
 import LeyendaColores from "../../componentes/LeyendaColores";
+import { columnasAnticipoEmpresa } from "../../componentes/AnticipoEmpresa";
 import { claseColor, colorLiquidacion } from "../cuadro/colorFilas";
 
 /** Orden de las pestanas (los grupos que no esten aqui van al final). */
@@ -125,6 +126,8 @@ const columnasAnticipo: Columna<FilaRentabilidad>[] = [
         <Pastilla tono="aviso">Por cruzar</Pastilla>
       ),
   },
+  // Solo dato, para contabilidad: el anticipo que da el cliente (Cuadro pagos y Cartera > Anticipos de empresas).
+  ...columnasAnticipoEmpresa<FilaRentabilidad>(),
 ];
 
 /** Columnas comunes al principio de las dos tablas. */

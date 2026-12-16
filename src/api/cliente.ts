@@ -1665,6 +1665,10 @@ export interface FilaRentabilidad {
   /** Revisado en el Cuadro pagos por contabilidad y por la gerencia (color de la fila). */
   revisadoContabilidad: boolean;
   revisadoGerencia: boolean;
+  /** Anticipo que da la empresa (cliente) en el viaje: valor, fecha de pago y estado. Solo dato (contabilidad). */
+  anticipoEmpresa: number | null;
+  anticipoEmpresaFechaPago: string | null;
+  estadoAnticipoEmpresa: EstadoAnticipoEmpresa;
   rentComision: number | null;
   rentTLopez: number | null;
   rentDescargue: number | null;
@@ -3381,6 +3385,10 @@ export interface ViajeCuentaVehiculo {
   fechaPagoSaldo: string | null;
   /** El cliente ya pago la factura: la fila va en verde. */
   pagadoCliente: boolean;
+  /** Anticipo que da la empresa (cliente) en el viaje: valor, fecha de pago y estado. Solo dato (contabilidad). */
+  anticipoEmpresa: number | null;
+  anticipoEmpresaFechaPago: string | null;
+  estadoAnticipoEmpresa: EstadoAnticipoEmpresa | null;
   conductor: string | null;
   fleteConductor: number | null;
   integro: boolean;

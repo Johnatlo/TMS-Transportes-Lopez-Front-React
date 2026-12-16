@@ -24,6 +24,7 @@ import LinksViaje from "../../componentes/LinksViaje";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna } from "../../componentes/TablaDatos";
 import LeyendaColores from "../../componentes/LeyendaColores";
+import { columnasAnticipoEmpresa } from "../../componentes/AnticipoEmpresa";
 import { claseColor, colorPagadoCliente } from "../cuadro/colorFilas";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { placaConGuion } from "../cuadro/facturacion";
@@ -93,6 +94,8 @@ export default function CuentaVehiculo({ mes, empresa }: { mes: string; empresa:
         ),
     },
     { id: "saldo", titulo: "Saldo", alinear: "derecha", valor: (t) => t.saldo, celda: (t) => moneda(t.saldo) },
+    // Solo dato, para contabilidad: el anticipo que da el cliente (Cuadro pagos y Cartera > Anticipos de empresas).
+    ...columnasAnticipoEmpresa<ViajeCuentaVehiculo>(),
     {
       id: "pago",
       titulo: "Pago saldo",
