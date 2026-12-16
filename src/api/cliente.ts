@@ -1255,6 +1255,8 @@ export interface NotaCuadro {
 export interface DetalleCuadro extends FilaCuadro {
   anticipos: AnticipoBomba[];
   listaNotas: NotaCuadro[];
+  /** Reconocido de 4 clientes: las remesas de su manifiesto, para marcar cual es el complete. */
+  remesasDelManifiesto?: Array<{ id: number; empresa: string; remesa: string | null; pesoKg: number | null; esComplete: boolean }>;
 }
 
 export interface Bomba {
