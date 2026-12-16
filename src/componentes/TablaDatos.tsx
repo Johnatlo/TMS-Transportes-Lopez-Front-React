@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CSSProperties, ReactNode } from "react";
+import { CAPA_FLOTANTE, usePosicionFlotante } from "./flotante";
 import FiltrosTabla from "./FiltrosTabla";
 import MenuMas from "./MenuMas";
 import type { ValoresFiltro } from "./FiltrosTabla";
@@ -291,6 +293,8 @@ export default function TablaDatos<T>({
   /** Aun ocultando todo lo que se puede, la tabla no cabe: se desplaza de lado dentro de su recuadro. */
   const [desborda, setDesborda] = useState(false);
   const [verColumnas, setVerColumnas] = useState(false);
+  const botonColumnas = useRef<HTMLDivElement>(null);
+  const posicionColumnas = usePosicionFlotante(botonColumnas, verColumnas);
   /** Fila abierta en el panel de la derecha (con todas sus columnas, tambien las ocultas). */
   const [filaPanel, setFilaPanel] = useState<T | null>(null);
   const caja = useRef<HTMLDivElement>(null);
@@ -476,6 +480,7 @@ export default function TablaDatos<T>({
                 el boton dice cual esta puesta (solo "Filtros" si es "Todos"). */}
             <MenuMas
               clase=""
+              alinear="izquierda"
               activo={!esTodas(pestana)}
               etiqueta={
                 esTodas(pestana) ? (
@@ -510,7 +515,7 @@ export default function TablaDatos<T>({
               {filtrosActivos > 0 && <span className="insignia">{filtrosActivos}</span>}
             </button>
           )}
-          <div className="menu-columnas-contenedor">
+          <div className="menu-columnas-contenedor" ref={botonColumnas}>
             <button
               type="button"
               className={`boton-barra ${hayOcultas ? "activo" : ""}`}
@@ -525,48 +530,56 @@ export default function TablaDatos<T>({
                 </span>
               )}
             </button>
-            {verColumnas && (
-              <>
-                <div className="capa-cierre" onClick={() => setVerColumnas(false)} />
-                <div className="menu-columnas" role="dialog" aria-label="Columnas">
-                  <p className="dato-sec">Elige que columnas ver. Si no caben todas, las de la derecha se ocultan solas y se ven al abrir la fila.</p>
-                  {columnas
-                    .filter((c) => c.titulo.trim())
-                    .map((c) => {
-                      const porEspacio = ocultasAuto.includes(c.id);
-                      return (
-                        <label key={c.id} className="check-linea">
-                          <input
-                            type="checkbox"
-                            checked={!ocultasUsuario.has(c.id)}
-                            onChange={(e) => {
-                              const n = new Set(ocultasUsuario);
-                              if (e.target.checked) n.delete(c.id);
-                              else n.add(c.id);
-                              setOcultasAuto([]);
-                              setOcultasUsuario(n);
-                            }}
-                          />
-                          {c.titulo}
-                          {porEspacio && <span className="dato-sec"> (no cabe)</span>}
-                        </label>
-                      );
-                    })}
-                  {ocultasUsuario.size > 0 && (
-                    <button
-                      type="button"
-                      className="btn-link"
-                      onClick={() => {
-                        setOcultasAuto([]);
-                        setOcultasUsuario(new Set());
-                      }}
-                    >
-                      Ver todas
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
+            {verColumnas &&
+              // Directo en la pagina (ver flotante.ts): con pocas filas la tabla lo recortaba.
+              createPortal(
+                <>
+                  <div className="capa-cierre" style={{ zIndex: CAPA_FLOTANTE - 1 }} onClick={() => setVerColumnas(false)} />
+                  <div
+                    className="menu-columnas"
+                    role="dialog"
+                    aria-label="Columnas"
+                    style={{ ...posicionColumnas, maxHeight: Math.min(420, Number(posicionColumnas.maxHeight) || 420) }}
+                  >
+                    <p className="dato-sec">Elige que columnas ver. Si no caben todas, las de la derecha se ocultan solas y se ven al abrir la fila.</p>
+                    {columnas
+                      .filter((c) => c.titulo.trim())
+                      .map((c) => {
+                        const porEspacio = ocultasAuto.includes(c.id);
+                        return (
+                          <label key={c.id} className="check-linea">
+                            <input
+                              type="checkbox"
+                              checked={!ocultasUsuario.has(c.id)}
+                              onChange={(e) => {
+                                const n = new Set(ocultasUsuario);
+                                if (e.target.checked) n.delete(c.id);
+                                else n.add(c.id);
+                                setOcultasAuto([]);
+                                setOcultasUsuario(n);
+                              }}
+                            />
+                            {c.titulo}
+                            {porEspacio && <span className="dato-sec"> (no cabe)</span>}
+                          </label>
+                        );
+                      })}
+                    {ocultasUsuario.size > 0 && (
+                      <button
+                        type="button"
+                        className="btn-link"
+                        onClick={() => {
+                          setOcultasAuto([]);
+                          setOcultasUsuario(new Set());
+                        }}
+                      >
+                        Ver todas
+                      </button>
+                    )}
+                  </div>
+                </>,
+                document.body,
+              )}
           </div>
           {(nombreArchivo || alExportar) && (
             <button
@@ -747,7 +760,8 @@ function PanelFila<T>({ fila, columnas, alCerrar }: { fila: T; columnas: Columna
   const conTitulo = columnas.filter((c) => c.titulo.trim());
   // Titulo: el primer dato que no sea una fecha (la placa, el nombre, el numero).
   const titulo = conTitulo.find((c) => !/fecha|^en$|mes|cuando/i.test(`${c.id} ${c.titulo}`)) ?? conTitulo[0];
-  return (
+  // Directo en la pagina (no dentro de la tabla): ocupa la pantalla y no el tamano de la tabla.
+  return createPortal(
     <div className={`filtros-capa ${cerrando ? "saliendo" : ""}`} onClick={cerrar}>
       <aside className="filtros-panel panel-fila" role="dialog" aria-label="Fila completa" onClick={(e) => e.stopPropagation()}>
         <header className="filtros-cabecera">
@@ -765,7 +779,8 @@ function PanelFila<T>({ fila, columnas, alCerrar }: { fila: T; columnas: Columna
           ))}
         </dl>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1072 funciones, componentes, métodos y rutas en 160 archivos._
+_1074 funciones, componentes, métodos y rutas en 161 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (319)
@@ -215,6 +215,7 @@ _1072 funciones, componentes, métodos y rutas en 160 archivos._
 - [`src/componentes/excelConsecutivos.ts`](#srccomponentesexcelconsecutivosts) (9)
 - [`src/componentes/excelReporte.ts`](#srccomponentesexcelreportets) (2)
 - [`src/componentes/excelTabla.ts`](#srccomponentesexceltablats) (8)
+- [`src/componentes/flotante.ts`](#srccomponentesflotantets) (2)
 - [`src/componentes/mesDeFecha.ts`](#srccomponentesmesdefechats) (1)
 - [`src/componentes/periodos.ts`](#srccomponentesperiodosts) (4)
 - [`src/ganchos/useContador.ts`](#srcganchosusecontadorts) (2)
@@ -1935,7 +1936,8 @@ _1072 funciones, componentes, métodos y rutas en 160 archivos._
 
 > Menu "Más": agrupa las acciones que se usan poco para que la barra no se
 > llene de botones. Se abre con clic; un clic afuera, Escape o elegir una
-> opcion lo cierran.
+> opcion lo cierran. La lista va directo en la pagina (ver flotante.ts): asi
+> no la recorta la tabla cuando tiene pocas filas.
 
 - **`MenuMas({...})`** · _componente React_
   Boton con su lista desplegable.
@@ -2235,6 +2237,22 @@ _1072 funciones, componentes, métodos y rutas en 160 archivos._
 
 - **`agregarHoja(libro, columnas, titulo)`** · _función_
   Agrega al libro una hoja con las columnas (encabezado, filas y totales).
+
+### `src/componentes/flotante.ts`
+
+> Listas y menus que se abren desde un boton de una tabla (Columnas, Filtros,
+> Mas) van directo en la pagina (createPortal a document.body), no dentro de
+> la tabla: el panel de la tabla recorta lo que se sale (overflow: clip) y,
+> con una sola fila, el menu quedaba cortado. Este gancho los pone pegados a
+> su boton, con posicion fija en la ventana, y los sigue al desplazar.
+
+- **`posicionFlotante(r, ventana, alinear, separacion, anchoMinimo)`** · _función_
+  Donde va el menu: debajo del boton, alineado a su borde derecho (o al
+  izquierdo si se pide o si a la izquierda no cabe), y con alto maximo hasta
+  el fondo de la ventana (lo demas se desplaza dentro del menu).
+
+- **`usePosicionFlotante(ancla, abierto, alinear)`** · _función_
+  La posicion del menu mientras esta abierto; se recalcula al desplazar o cambiar el tamano de la ventana.
 
 ### `src/componentes/mesDeFecha.ts`
 
