@@ -252,29 +252,6 @@ export default function DetalleCuadro({
                 ¿Es complete? (lo que le falta al viaje para 32 toneladas: no cuenta como cliente para el reconocido de 4 clientes)
               </label>
             )}
-            {d.remesasDelManifiesto && d.remesasDelManifiesto.length > 0 && (
-              <div className="dato-sec" style={{ marginTop: "0.4rem" }}>
-                <div>
-                  ¿Alguna remesa del manifiesto {d.reconocidoDe} es el complete a 32 toneladas? Marcala: no cuenta como cliente y, si quedan menos de 4
-                  clientes, este reconocido se anula solo.
-                </div>
-                {d.remesasDelManifiesto.map((r) => (
-                  <label key={r.id} className="check-linea">
-                    <input
-                      type="checkbox"
-                      checked={r.esComplete}
-                      onChange={(e) =>
-                        aplicar(
-                          () => apiCuadro.actualizar(r.id, { esComplete: e.target.checked }).then(() => apiCuadro.obtener(id)),
-                          e.target.checked ? "Remesa marcada como complete." : "Remesa desmarcada.",
-                        )
-                      }
-                    />
-                    ¿Es complete? Remesa {r.remesa ?? "-"} · {r.empresa} · {moneda(r.pesoKg ?? 0)} kg
-                  </label>
-                ))}
-              </div>
-            )}
             {d.fechaRadicado && <div className="dato-sec">Listo para facturar desde el {fechaCorta(d.fechaRadicado)}</div>}
             {/* Lo registrado en Seguimiento papeles (al comunicarse con el conductor). */}
             {d.papelesRevisadoEn && (
