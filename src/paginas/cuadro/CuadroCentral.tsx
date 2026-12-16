@@ -22,6 +22,8 @@ import Papeles from "../seguimiento/Papeles";
 import { ETIQUETA_FLOTA, ETIQUETA_PAPELES, fechaCorta, hoyColombia, saldoVencido, textoEstados } from "./estadosCuadro";
 import PastillasEstado from "./PastillasEstado";
 import LinksViaje from "../../componentes/LinksViaje";
+import LeyendaColores from "../../componentes/LeyendaColores";
+import { claseColor, colorCuadroPagos } from "./colorFilas";
 
 /** Ya paso la fecha pago cliente y la factura no se ha pagado. */
 const cobroVencido = (f: FilaCuadro) => !f.anulado && !f.facturaFechaPago && !!f.facturaVence && f.facturaVence < hoyColombia();
@@ -322,6 +324,13 @@ export default function CuadroCentral() {
 
   return (
     <>
+      <LeyendaColores
+        colores={[
+          ["naranja", "Revisado por contabilidad"],
+          ["amarillo", "Revisado por gerencia"],
+          ["verde", "El cliente pago la factura"],
+        ]}
+      />
       <div className="panel">
         <TablaDatos
           filas={filas}
@@ -336,7 +345,7 @@ export default function CuadroCentral() {
             setEnAnticipos(false);
             setAbierto(f.id);
           }}
-          claseFila={(f) => (f.todoPagado ? "fila-todo-pagado" : undefined)}
+          claseFila={(f) => claseColor(colorCuadroPagos(f))}
           acciones={
             <>
               <MenuMas

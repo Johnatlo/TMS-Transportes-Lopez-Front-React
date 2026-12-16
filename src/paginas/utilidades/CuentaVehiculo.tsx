@@ -23,6 +23,8 @@ import Indicador from "../../componentes/Indicador";
 import LinksViaje from "../../componentes/LinksViaje";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna } from "../../componentes/TablaDatos";
+import LeyendaColores from "../../componentes/LeyendaColores";
+import { claseColor, colorPagadoCliente } from "../cuadro/colorFilas";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { placaConGuion } from "../cuadro/facturacion";
 import PlataSacada from "./PlataSacada";
@@ -173,10 +175,12 @@ export default function CuentaVehiculo({ mes, empresa }: { mes: string; empresa:
         <Indicador dinero titulo="Queda" valor={moneda(c.utilidad)} detalle="lo que deja el carro en el mes" alerta={c.utilidad < 0} />
       </div>
       <div className="panel">
+        <LeyendaColores colores={[["verde", "El cliente pago la factura"]]} />
         <TablaDatos
           filas={v.viajes}
           columnas={columnas}
           clave={(t) => t.id}
+          claseFila={(t) => claseColor(colorPagadoCliente(t))}
           nombreArchivo={`cuenta-${v.placa}-${mes}`}
           acciones={
             <button className="btn-secondary boton-con-texto" onClick={() => setVerPlata(true)}>

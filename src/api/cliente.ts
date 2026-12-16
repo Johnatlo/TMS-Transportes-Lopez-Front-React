@@ -1660,6 +1660,9 @@ export interface FilaRentabilidad {
   /** Marcado como revisado en Rentabilidad: cuando (ISO) y quien. */
   rentRevisadoEn: string | null;
   rentRevisadoPor: string | null;
+  /** Revisado en el Cuadro pagos por contabilidad y por la gerencia (color de la fila). */
+  revisadoContabilidad: boolean;
+  revisadoGerencia: boolean;
   rentComision: number | null;
   rentTLopez: number | null;
   rentDescargue: number | null;
@@ -1796,6 +1799,9 @@ export interface FacturaCartera {
     facturaUrl?: string | null;
     valorFlete: number | null;
     dueno: GrupoDueno;
+    /** Revisado en el Cuadro pagos por contabilidad y por la gerencia (color de la fila). */
+    revisadoContabilidad: boolean;
+    revisadoGerencia: boolean;
   }[];
   /** Valor de cada placa (de los viajes o del saldo). */
   placas: { placa: string; dueno: GrupoDueno; valor: number }[];
@@ -3252,6 +3258,8 @@ export interface ViajeConductor {
   otrosClientes?: Array<{ cuadroViajeId: number; cliente: string; remision: string | null }>;
   /** Flete conductor INTEGRO: se le paga completo (no va al %). */
   integro: boolean;
+  /** El cliente ya pago la factura: la fila va en verde. */
+  pagadoCliente: boolean;
   efectivo: number;
   combustible: number;
   transferencia: number;
@@ -3369,6 +3377,8 @@ export interface ViajeCuentaVehiculo {
   /** Lo que se le liquida al dueno y cuando se le pago. */
   saldo: number;
   fechaPagoSaldo: string | null;
+  /** El cliente ya pago la factura: la fila va en verde. */
+  pagadoCliente: boolean;
   conductor: string | null;
   fleteConductor: number | null;
   integro: boolean;

@@ -24,6 +24,8 @@ import LinksViaje from "../../componentes/LinksViaje";
 import Modal from "../../componentes/Modal";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna, PestanaTabla } from "../../componentes/TablaDatos";
+import LeyendaColores from "../../componentes/LeyendaColores";
+import { claseColor, colorPagadoCliente } from "../cuadro/colorFilas";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { placaConGuion } from "../cuadro/facturacion";
 import { CONCEPTOS, textoSaldo, totalesCuenta } from "./calculos";
@@ -280,11 +282,13 @@ export default function CuentasViaje({ mes, empresa }: { mes: string; empresa: F
           <Indicador titulo="Sin producido conductor" valor={sinProducido.length} detalle="viajes sin valor en la matriz" alerta={sinProducido.length > 0} />
         )}
       </div>
+      <LeyendaColores colores={[["verde", "El cliente pago la factura"]]} />
       <div className="panel">
         <TablaDatos
           filas={viajes}
           columnas={columnasVisibles}
           clave={(v) => v.cuadroViajeId}
+          claseFila={(v) => claseColor(colorPagadoCliente(v))}
           pestanas={pestanas}
           nombreArchivo={`cuentas-de-viaje-${elegido ?? (empresa === "TODAS" ? "todos" : empresa.toLowerCase())}-${mes}`}
           placeholderBusqueda="Buscar placa, conductor, cliente, remision, manifiesto..."

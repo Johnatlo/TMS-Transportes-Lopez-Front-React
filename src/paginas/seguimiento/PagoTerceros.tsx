@@ -20,6 +20,8 @@ import Indicador from "../../componentes/Indicador";
 import Modal from "../../componentes/Modal";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna, PestanaTabla, TonoPastilla } from "../../componentes/TablaDatos";
+import LeyendaColores from "../../componentes/LeyendaColores";
+import { claseColor, colorTercero } from "../cuadro/colorFilas";
 import MenuMas from "../../componentes/MenuMas";
 import { fechaCorta, hoyColombia } from "../cuadro/estadosCuadro";
 import { liquidarTercero, numeroONulo } from "./liquidacionTerceros";
@@ -264,12 +266,21 @@ export default function PagoTerceros() {
           Por tercero
         </button>
       </div>
+      {vista === "viajes" && (
+        <LeyendaColores
+          colores={[
+            ["amarillo", "El cliente pago la factura"],
+            ["verde", "Ya se le pago al tercero"],
+          ]}
+        />
+      )}
       <div className="panel">
         {vista === "viajes" ? (
           <TablaDatos
             filas={viajes}
             columnas={COLUMNAS}
             clave={(v) => v.id}
+            claseFila={(v) => claseColor(colorTercero(v))}
             pestanas={PESTANAS}
             nombreArchivo="pago-terceros"
             acciones={botonNombres}

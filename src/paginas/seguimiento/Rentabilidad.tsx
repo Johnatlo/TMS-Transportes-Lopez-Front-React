@@ -31,6 +31,8 @@ import { numeroONulo } from "./liquidacionTerceros";
 import { descargarRentabilidad, leerMatrices } from "./excelRentabilidad";
 import LiquidarDueno from "./LiquidarDueno";
 import LinksViaje from "../../componentes/LinksViaje";
+import LeyendaColores from "../../componentes/LeyendaColores";
+import { claseColor, colorLiquidacion } from "../cuadro/colorFilas";
 
 /** Orden de las pestanas (los grupos que no esten aqui van al final). */
 const ORDEN_GRUPOS = ["TERCEROS", "CELSO", "MAURICIO", "MILLER", "SOCIEDAD", "JTY-221", "SWK-973", "XGJ-197"];
@@ -419,6 +421,13 @@ export default function Rentabilidad() {
           </span>
         )}
       </div>
+      <LeyendaColores
+        colores={[
+          ["naranja", "Revisado por contabilidad"],
+          ["amarillo", "Revisado por gerencia o el cliente ya pago"],
+          ["verde", "Descuentos revisados (marca Revisado)"],
+        ]}
+      />
       <div className={`panel${datos.cargando ? " actualizando" : ""}`} aria-busy={datos.cargando}>
         <TablaDatos
           key={actual}
@@ -430,6 +439,7 @@ export default function Rentabilidad() {
           placeholderBusqueda="Buscar placa, tercero, empresa, remision, factura..."
           vacio="No hay viajes con estos criterios."
           alClicFila={setEditando}
+          claseFila={(f) => claseColor(colorLiquidacion(f))}
           alExportar={exportar}
           acciones={
             <>

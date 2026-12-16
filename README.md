@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1060 funciones, componentes, métodos y rutas en 157 archivos._
+_1069 funciones, componentes, métodos y rutas en 159 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (319)
@@ -197,6 +197,7 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 - [`src/componentes/HistorialCambios.tsx`](#srccomponenteshistorialcambiostsx) (6)
 - [`src/componentes/Iconos.tsx`](#srccomponentesiconostsx) (33)
 - [`src/componentes/Indicador.tsx`](#srccomponentesindicadortsx) (1)
+- [`src/componentes/LeyendaColores.tsx`](#srccomponentesleyendacolorestsx) (1)
 - [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (6)
 - [`src/componentes/LinksViaje.tsx`](#srccomponenteslinksviajetsx) (3)
 - [`src/componentes/ListaMotivos.tsx`](#srccomponenteslistamotivostsx) (1)
@@ -249,6 +250,7 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 - [`src/paginas/cuadro/VentanaRevisionAnticipos.tsx`](#srcpaginascuadroventanarevisionanticipostsx) (3)
 - [`src/paginas/cuadro/VentanasCuadro.tsx`](#srcpaginascuadroventanascuadrotsx) (3)
 - [`src/paginas/cuadro/VistaTramos.tsx`](#srcpaginascuadrovistatramostsx) (2)
+- [`src/paginas/cuadro/colorFilas.ts`](#srcpaginascuadrocolorfilasts) (8)
 - [`src/paginas/cuadro/estadosCuadro.ts`](#srcpaginascuadroestadoscuadrots) (7)
 - [`src/paginas/cuadro/excelAnticipos.ts`](#srcpaginascuadroexcelanticiposts) (4)
 - [`src/paginas/cuadro/excelFacturacion.ts`](#srcpaginascuadroexcelfacturacionts) (7)
@@ -1820,6 +1822,15 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
   `dinero` usa la letra de montos; `alerta` pinta el valor en rojo (mismo tamano).
   Los valores numericos cuentan hasta su cifra al aparecer (useContador).
 
+### `src/componentes/LeyendaColores.tsx`
+
+> Leyenda de los colores de las filas de un cuadro (ver
+> paginas/cuadro/colorFilas.ts): un cuadrito de cada color con lo que quiere
+> decir en ese cuadro.
+
+- **`LeyendaColores({...})`** · _componente React_
+  La leyenda: los colores que usa el cuadro, en orden.
+
 ### `src/componentes/LibroConsecutivos.tsx`
 
 > Libro de consecutivos de manifiestos y remesas: una fila por remesa, con
@@ -3126,6 +3137,48 @@ _1060 funciones, componentes, métodos y rutas en 157 archivos._
 
 - **`VistaTramos({...})`** · _componente React_
   Cuadro de anticipos con una fila por tramo.
+
+### `src/paginas/cuadro/colorFilas.ts`
+
+> Color de la fila de un viaje en cada cuadro, para que quien revisa sepa que
+> ya reviso sin entrar al viaje:
+>
+> - Cuadro pagos: naranja = revisado por contabilidad; amarillo = revisado por
+>   la gerencia; verde = el cliente pago la factura (fecha pago factura).
+> - Cartera: naranja y amarillo igual (la factura toma el color de su viaje
+>   menos avanzado). Cuando el cliente paga, la factura sale de cartera.
+> - Liquidacion de viajes: naranja y amarillo igual; amarillo tambien cuando el
+>   cliente pago; verde cuando se revisaron los descuentos del viaje (la marca
+>   "Revisado" de la liquidacion).
+> - Pago a terceros: amarillo cuando el cliente pago; verde cuando se le pago
+>   al tercero.
+> - Cuentas de los conductores y de los vehiculos: verde cuando el cliente pago.
+>
+> Los viajes anulados no llevan color.
+
+- **`claseColor(c)`** · _función_
+  Clase CSS de la fila (fila-naranja, fila-amarillo, fila-verde).
+
+- **`porRevision(contabilidad, gerencia)`** · _función_
+  Lo que dicen las revisiones de contabilidad y de la gerencia.
+
+- **`colorCuadroPagos(f)`** · _función_
+  Cuadro pagos: verde si el cliente pago; si no, amarillo (gerencia) o naranja (contabilidad).
+
+- **`colorViajeCartera(v)`** · _función_
+  Un viaje de una factura de cartera: amarillo (gerencia) o naranja (contabilidad).
+
+- **`colorFacturaCartera(f)`** · _función_
+  Una factura de cartera: el color de su viaje menos avanzado (sin viajes o con uno sin revisar, sin color).
+
+- **`colorLiquidacion(f)`** · _función_
+  Liquidacion de viajes: verde si se revisaron sus descuentos; amarillo si el cliente pago o lo reviso la gerencia; naranja si contabilidad.
+
+- **`colorTercero(v)`** · _función_
+  Pago a terceros: verde si ya se le pago al tercero; amarillo si el cliente pago.
+
+- **`colorPagadoCliente(v)`** · _función_
+  Cuentas de los conductores y de los vehiculos: verde si el cliente pago.
 
 ### `src/paginas/cuadro/estadosCuadro.ts`
 

@@ -29,6 +29,8 @@ import Modal from "../../componentes/Modal";
 import Indicador from "../../componentes/Indicador";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna, PestanaTabla } from "../../componentes/TablaDatos";
+import LeyendaColores from "../../componentes/LeyendaColores";
+import { claseColor, colorFacturaCartera, colorViajeCartera } from "../cuadro/colorFilas";
 import MenuMas from "../../componentes/MenuMas";
 import { usarShell } from "../../componentes/Shell";
 import DetalleCuadro from "../cuadro/DetalleCuadro";
@@ -305,6 +307,14 @@ export default function Cartera() {
 
       {pestanasVista}
 
+      {vista === "facturas" && (
+        <LeyendaColores
+          colores={[
+            ["naranja", "Revisado por contabilidad"],
+            ["amarillo", "Revisado por gerencia"],
+          ]}
+        />
+      )}
       <div className="panel">
         {vista === "facturas" && (
           <TablaDatos
@@ -318,6 +328,7 @@ export default function Cartera() {
             placeholderBusqueda="Buscar factura, remision, manifiesto, cliente, gestion..."
             vacio="No hay facturas por cobrar con estos criterios."
             alClicFila={(f) => setAbierta({ numero: f.facturaNumero, empresa: f.empresa })}
+            claseFila={(f) => claseColor(colorFacturaCartera(f))}
             acciones={
               <MenuMas
                 opciones={[
@@ -598,7 +609,7 @@ function DetalleFactura({
               </thead>
               <tbody>
                 {factura.viajes.map((v) => (
-                  <tr key={v.id} className="fila-clic" onClick={() => alAbrirViaje(v.id)}>
+                  <tr key={v.id} className={["fila-clic", claseColor(colorViajeCartera(v))].filter(Boolean).join(" ")} onClick={() => alAbrirViaje(v.id)}>
                     <td>{fechaCorta(v.fecha)}</td>
                     <td>{v.placa}</td>
                     <td>{NOMBRE_DUENO[v.dueno]}</td>

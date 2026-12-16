@@ -55,6 +55,11 @@
   --aviso-100: #fbe8d3;
   --aviso-200: #f3d9a4;
   --aviso-500: #f0a020;
+  /* Filas revisadas en los cuadros (ver paginas/cuadro/colorFilas.ts). */
+  --fila-naranja: #fde6d2;
+  --fila-naranja-hover: #fbd6b6;
+  --fila-amarillo: #fcf5c7;
+  --fila-amarillo-hover: #f8ec9e;
   --error-700: #c0262d;
   --error-50: #fdeced;
   --error-200: #f5c2c2;
@@ -142,6 +147,10 @@
   --aviso-100: #33250e;
   --aviso-200: #5a4214;
   --aviso-500: #f0a020;
+  --fila-naranja: #33200f;
+  --fila-naranja-hover: #422a13;
+  --fila-amarillo: #2b280d;
+  --fila-amarillo-hover: #383411;
   --error-700: #fa9e98;
   --error-50: #2a1414;
   --error-200: #5c2a2a;
@@ -927,6 +936,59 @@ tr.fila-todo-pagado > td {
   background: var(--ok-50);
 }
 tr.fila-todo-pagado:hover > td {
+  background: var(--ok-100);
+}
+/* Filas revisadas (ver paginas/cuadro/colorFilas.ts): naranja, amarillo y verde, tambien en las columnas fijas. */
+tr.fila-naranja > td,
+table.tabla tbody tr.fila-naranja > td.col-fija {
+  background: var(--fila-naranja);
+}
+tr.fila-naranja:hover > td,
+table.tabla tbody tr.fila-naranja:hover > td.col-fija {
+  background: var(--fila-naranja-hover);
+}
+tr.fila-amarillo > td,
+table.tabla tbody tr.fila-amarillo > td.col-fija {
+  background: var(--fila-amarillo);
+}
+tr.fila-amarillo:hover > td,
+table.tabla tbody tr.fila-amarillo:hover > td.col-fija {
+  background: var(--fila-amarillo-hover);
+}
+tr.fila-verde > td,
+table.tabla tbody tr.fila-verde > td.col-fija {
+  background: var(--ok-50);
+}
+tr.fila-verde:hover > td,
+table.tabla tbody tr.fila-verde:hover > td.col-fija {
+  background: var(--ok-100);
+}
+.leyenda-colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0 0 0.5rem;
+  font-size: var(--texto-xs);
+  color: var(--gris-500);
+}
+.leyenda-colores span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.leyenda-colores i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  border: 1px solid var(--gris-200);
+}
+.leyenda-colores i.naranja {
+  background: var(--fila-naranja-hover);
+}
+.leyenda-colores i.amarillo {
+  background: var(--fila-amarillo-hover);
+}
+.leyenda-colores i.verde {
   background: var(--ok-100);
 }
 
