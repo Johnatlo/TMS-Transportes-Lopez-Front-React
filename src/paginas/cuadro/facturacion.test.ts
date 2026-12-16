@@ -13,6 +13,7 @@ import {
   totalDe,
   totalPorPeso,
   unificarFacturas,
+  valorTarifaEn,
 } from "./facturacion";
 
 let id = 0;
@@ -265,5 +266,29 @@ describe("importar la matriz", () => {
     const e = aplicarTarifa(filaInicial(viaje({ empresa: "TP FORMULADOS SAS", pesoKg: 29150 }), []), { ...pegante, id: 99 });
     expect(e.pesoFacturadoKg).toBe(33000);
     expect(totalDe(e)).toBe(945900);
+  });
+});
+
+describe("matriz con vigencias", () => {
+  // Cali-Itagui: 119.400 desde siempre, 122.900 desde el 01/11.
+  const cali: TarifaFlete = {
+    ...tarifa("ABURRA LIMPIO CALI-ITAGUI", "CORPORACION ABURRA LIMPIO", 122900),
+    vigencias: [
+      { id: 2, desde: "2026-11-01", valor: 122900, valorAcordado: 120000, tipoAcordado: "TON" },
+      { id: 1, desde: "2000-01-01", valor: 119400, valorAcordado: null, tipoAcordado: null },
+    ],
+  };
+
+  test("cada viaje toma el valor que regia en su fecha", () => {
+    expect(valorTarifaEn(cali, "2026-10-31")).toBe(119400);
+    expect(valorTarifaEn(cali, "2026-11-01")).toBe(122900);
+    // Sin vigencias: el de hoy.
+    expect(valorTarifaEn({ ...cali, vigencias: [] }, "2026-10-31")).toBe(122900);
+  });
+
+  test("al enviar a facturar, un viaje de octubre se factura con el valor de octubre", () => {
+    const e = aplicarTarifa(filaInicial(viaje({ empresa: "CORPORACION ABURRA LIMPIO", fecha: "2026-10-05", pesoKg: 34000 }), [cali]), cali);
+    expect(e.valorTon).toBe(119400);
+    expect(totalDe(e)).toBe(4059600);
   });
 });

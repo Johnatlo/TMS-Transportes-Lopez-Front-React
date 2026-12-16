@@ -72,6 +72,15 @@ export function tarifasDelCliente(empresa: string, tarifas: TarifaFlete[]): Tari
 }
 
 /**
+ * El valor de la tarifa que regia en una fecha (matriz con vigencias: la mas
+ * reciente que empezo en o antes). Sin vigencias, o fecha anterior a todas, el de hoy.
+ */
+export function valorTarifaEn(tarifa: TarifaFlete, fecha: string): number | null {
+  const v = (tarifa.vigencias ?? []).find((x) => x.desde <= fecha);
+  return v ? v.valor : tarifa.valor;
+}
+
+/**
  * Peso a facturar: el fijo de la tarifa si lo tiene (33000 kg, sin importar el
  * tiquete); si no, el real, o el minimo pactado si fue por menos (34000 kg).
  */
@@ -191,13 +200,15 @@ export const notaDe = (e: FilaEnvio) =>
  */
 export function aplicarTarifa(e: FilaEnvio, tarifa: TarifaFlete | null): FilaEnvio {
   const fijo = tarifa?.tipo === "FIJO";
+  // El valor que regia en la fecha del viaje (un viaje de septiembre, el de septiembre).
+  const valor = tarifa ? valorTarifaEn(tarifa, e.fila.fecha) : null;
   const nueva: FilaEnvio = {
     ...e,
     tarifaId: tarifa?.id ?? null,
     tipo: fijo ? "FIJO" : "TON",
-    valorTon: fijo ? null : tarifa ? tarifa.valor : e.valorTon,
+    valorTon: fijo ? null : tarifa ? valor : e.valorTon,
     adicional: fijo ? null : adicionalDe(tarifa),
-    totalFijo: fijo ? tarifa.valor : null,
+    totalFijo: fijo ? valor : null,
     pesoFacturadoKg: pesoAFacturar(e.fila.pesoKg, tarifa),
     razonSocial: tarifa?.razonSocial?.trim() || e.fila.empresa,
   };

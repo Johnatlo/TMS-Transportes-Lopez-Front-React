@@ -24,8 +24,10 @@ import {
   tarifasDelCliente,
   totalDe,
   unificarFacturas,
+  valorTarifaEn,
 } from "./facturacion";
 import type { FilaEnvio } from "./facturacion";
+import VigenciasTarifa from "./VigenciasTarifa";
 import { descargarCuadroEnvio, leerMatrizFletes } from "./excelFacturacion";
 
 /**
@@ -408,7 +410,7 @@ function FilaEditable({
           alCambiar={(id) => alElegirTarifa(tarifas.find((t) => t.id === id) ?? null)}
           obtenerId={(t) => t.id}
           obtenerEtiqueta={(t) =>
-            `${t.nombre} · ${t.valor === null ? "sin valor" : t.valor.toLocaleString("es-CO")} ${t.tipo}${t.pesoMinimoKg ? ` · min ${t.pesoMinimoKg.toLocaleString("es-CO")} kg` : ""}${t.pesoFijoKg ? ` · siempre ${t.pesoFijoKg.toLocaleString("es-CO")} kg` : ""}`
+            `${t.nombre} · ${valorTarifaEn(t, f.fecha) === null ? "sin valor" : valorTarifaEn(t, f.fecha)!.toLocaleString("es-CO")} ${t.tipo}${t.pesoMinimoKg ? ` · min ${t.pesoMinimoKg.toLocaleString("es-CO")} kg` : ""}${t.pesoFijoKg ? ` · siempre ${t.pesoFijoKg.toLocaleString("es-CO")} kg` : ""}`
           }
           placeholder={tarifas.length ? "Busca la tarifa..." : "Sin matriz"}
         />
@@ -480,6 +482,9 @@ function VentanaMatriz({ alCerrar, alCambiar }: { alCerrar: () => void; alCambia
   const [busqueda, setBusqueda] = useState("");
   const [mensaje, setMensaje] = useState<{ tipo: "success" | "danger"; texto: string } | null>(null);
   const [importando, setImportando] = useState(false);
+  /** Desde cuando rigen los valores del Excel que se importa (las tarifas con otro valor reciben una vigencia nueva). */
+  const [vigenteDesde, setVigenteDesde] = useState(hoyColombia());
+  const [conVigencias, setConVigencias] = useState<TarifaFlete | null>(null);
 
   async function importar(archivo: File | undefined) {
     if (!archivo) return;
@@ -492,7 +497,7 @@ function VentanaMatriz({ alCerrar, alCambiar }: { alCerrar: () => void; alCambia
       if (actuales > 0 && !window.confirm(`Se reemplazan las ${actuales} tarifas actuales por las ${nuevas.length} del archivo. ¿Seguir?`)) {
         return;
       }
-      const r = await apiCuadro.importarTarifas(nuevas);
+      const r = await apiCuadro.importarTarifas(nuevas, vigenteDesde);
       setMensaje({ tipo: "success", texto: `Se importaron ${r.importadas} tarifas.` });
       tarifas.recargar();
       alCambiar();
@@ -554,15 +559,21 @@ function VentanaMatriz({ alCerrar, alCambiar }: { alCerrar: () => void; alCambia
       }
     >
       <div className="section-desc" style={{ marginBottom: "0.6rem" }}>
-        Importa el Excel "MATRIZ FLETES" (columnas EMPRESA, RAZON SOCIAL, VALOR, TIPO, OBSERVACIONES). Las filas "-34 TON" se vuelven el peso minimo (34.000 kg)
-        de su tarifa. POR suma 300.000 (2 clientes) y POR3 600.000 (3 clientes) al valor por tonelada. Las tarifas sin valor o con "?" se escriben a mano al
-        enviar. "Urbano" marca las tarifas cuyos viajes son urbanos aunque el nombre no lo diga (no llevan poliza RCE); se conserva al reimportar. Tambien se
-        pueden agregar tarifas sin importar el Excel (fila de arriba). Los cambios de la tabla se guardan al salir de cada campo.
+        Importa el Excel "MATRIZ FLETES" (columnas EMPRESA, RAZON SOCIAL, VALOR, TIPO, OBSERVACIONES); sus valores rigen desde la fecha que digas (las tarifas
+        cuyo valor cambio reciben un valor nuevo desde esa fecha y conservan los anteriores). Cada tarifa guarda su historico: haz clic en el valor para ver o
+        agregar valores por fecha y el valor acordado. Las filas "-34 TON" se vuelven el peso minimo (34.000 kg) de su tarifa. POR suma 300.000 (2 clientes) y
+        POR3 600.000 (3 clientes) al valor por tonelada. Las tarifas sin valor o con "?" se escriben a mano al enviar. "Urbano" marca las tarifas cuyos viajes
+        son urbanos aunque el nombre no lo diga (no llevan poliza RCE); se conserva al reimportar. Tambien se pueden agregar tarifas sin importar el Excel (fila
+        de arriba). Los cambios de la tabla se guardan al salir de cada campo.
       </div>
       {mensaje && <div className={`alert ${mensaje.tipo}`}>{mensaje.texto}</div>}
       <div className="barra-envio">
         <input placeholder="Buscar cliente o tarifa..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-        <label className="btn-primary boton-con-texto" style={{ marginLeft: "auto", cursor: "pointer" }}>
+        <label style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "0.4rem", whiteSpace: "nowrap", margin: "0 0 0 auto" }}>
+          Valores del Excel desde
+          <input type="date" style={{ width: "auto" }} value={vigenteDesde} onChange={(e) => setVigenteDesde(e.target.value)} />
+        </label>
+        <label className="btn-primary boton-con-texto" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", margin: 0 }}>
           {importando ? "Importando..." : "Importar Excel de la matriz"}
           <input
             type="file"
@@ -576,6 +587,16 @@ function VentanaMatriz({ alCerrar, alCambiar }: { alCerrar: () => void; alCambia
           />
         </label>
       </div>
+      {conVigencias && (
+        <VigenciasTarifa
+          tarifa={{ id: conVigencias.id, nombre: conVigencias.nombre, tipo: conVigencias.tipo, vigencias: conVigencias.vigencias ?? [] }}
+          alCerrar={() => setConVigencias(null)}
+          alCambiar={() => {
+            tarifas.recargar();
+            alCambiar();
+          }}
+        />
+      )}
       {tarifas.cargando && !tarifas.datos && <Cargando que="la matriz" />}
       {tarifas.error && <ErrorCarga mensaje={tarifas.error} alReintentar={tarifas.recargar} />}
       <div className="tabla-envio">
@@ -681,12 +702,18 @@ function VentanaMatriz({ alCerrar, alCambiar }: { alCerrar: () => void; alCambia
                   />
                 </td>
                 <td>
-                  <input
-                    type="number"
-                    min={0}
-                    defaultValue={enInput(t.valor)}
-                    onBlur={(e) => deInput(e.target.value) !== t.valor && guardar(t, { valor: deInput(e.target.value) })}
-                  />
+                  {/* El valor va por vigencias (desde una fecha): se cambia en su ventana, no se sobrescribe. */}
+                  <button
+                    type="button"
+                    className="btn-link"
+                    title="Valores por fecha (vigencias) y valor acordado"
+                    onClick={() => setConVigencias(t)}
+                    style={{ textAlign: "left" }}
+                  >
+                    {t.valor === null ? "Sin valor" : t.valor.toLocaleString("es-CO")}
+                    {(t.vigencias?.length ?? 0) > 1 && <span className="dato-sec"> · {t.vigencias!.length} valores</span>}
+                    {t.vigencias?.some((v) => v.valorAcordado !== null) && <span className="dato-sec"> · acordado</span>}
+                  </button>
                 </td>
                 <td>
                   <select value={t.tipo} onChange={(e) => guardar(t, { tipo: e.target.value as TarifaFlete["tipo"] })}>

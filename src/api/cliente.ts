@@ -1288,6 +1288,36 @@ export interface TarifaFlete {
   observaciones: string | null;
   /** Sus viajes son urbanos aunque el nombre no diga URBANO (sin poliza RCE). El Excel no la trae. */
   urbano?: boolean;
+  /** Valores con su vigencia, el mas reciente primero (valor es el de hoy). */
+  vigencias?: VigenciaTarifa[];
+}
+
+/**
+ * Lo que vale una tarifa desde una fecha (hasta la siguiente): lo que se
+ * factura y, con acuerdo de excedente, lo acordado (null: vale lo facturado).
+ */
+export interface VigenciaTarifa {
+  id: number;
+  desde: string;
+  valor: number | null;
+  valorAcordado: number | null;
+  tipoAcordado: TipoAcordado | null;
+}
+
+/** Un viaje cuyo flete guardado no es el de la vigencia de su fecha (para recalcularlo). */
+export interface ViajeRecalculo {
+  id: number;
+  fecha: string;
+  placa: string;
+  empresa: string;
+  manifiesto: string | null;
+  pesoKg: number | null;
+  valorActual: number | null;
+  valorNuevo: number | null;
+  /** Ya tiene factura: no se cambia. */
+  facturado: boolean;
+  /** Ya se envio a facturacion (sin factura aun). */
+  enviado: boolean;
 }
 
 /** Una tarifa de la matriz que podria ser la de un viaje sin flete exacto. */
@@ -1434,7 +1464,16 @@ export const apiCuadro = {
   /** La matriz de fletes. */
   tarifas: () => get<TarifaFlete[]>("/cuadro/tarifas"),
   /** Reemplaza la matriz completa con la importada del Excel. */
-  importarTarifas: (tarifas: Omit<TarifaFlete, "id">[]) => put<{ importadas: number }>("/cuadro/tarifas", { tarifas }),
+  importarTarifas: (tarifas: Omit<TarifaFlete, "id">[], vigenteDesde?: string) => put<{ importadas: number }>("/cuadro/tarifas", { tarifas, vigenteDesde }),
+  /** Agrega (o corrige, misma fecha) un valor de la tarifa desde una fecha. Devuelve la matriz. */
+  guardarVigencia: (tarifaId: number, d: { desde: string; valor: number | null; valorAcordado: number | null; tipoAcordado: TipoAcordado | null }) =>
+    put<TarifaFlete[]>(`/cuadro/tarifas/${tarifaId}/vigencias`, d),
+  /** Borra un valor de la tarifa (rige el anterior). Devuelve la matriz. */
+  borrarVigencia: (tarifaId: number, id: number) => del<TarifaFlete[]>(`/cuadro/tarifas/${tarifaId}/vigencias/${id}`),
+  /** Viajes de la tarifa con un flete distinto al de la vigencia de su fecha. */
+  recalculoTarifa: (tarifaId: number) => get<ViajeRecalculo[]>(`/cuadro/tarifas/${tarifaId}/recalculo`),
+  /** Pone en esos viajes el flete de su vigencia (los facturados no se tocan). */
+  aplicarRecalculo: (tarifaId: number, ids: number[]) => post<{ cambiados: number }>(`/cuadro/tarifas/${tarifaId}/recalculo`, { ids }),
   /** Cambia una tarifa. */
   actualizarTarifa: (id: number, datos: Partial<TarifaFlete>) => put<TarifaFlete>(`/cuadro/tarifas/${id}`, datos),
   /** Agrega una tarifa a la matriz sin importar el Excel. */
@@ -1640,13 +1679,13 @@ export interface LiquidacionDueno {
 /** Como se cobra lo acordado: por tonelada (del peso de la remision) o fijo por viaje. */
 export type TipoAcordado = "TON" | "FIJO";
 
-/** Una tarifa del cliente con sus valores acordados (el mas reciente primero). */
+/** Una tarifa del cliente con sus vigencias (lo que se factura y lo acordado; la mas reciente primero). */
 export interface TarifaAcordada {
   tarifaFleteId: number;
   nombre: string;
   valorFactura: number | null;
   tipoFactura: string;
-  valores: Array<{ id: number; valor: number; tipo: TipoAcordado; desde: string }>;
+  valores: VigenciaTarifa[];
 }
 
 /** Un viaje en el control del excedente. */
@@ -2006,11 +2045,6 @@ export const apiSeguimiento = {
   /** Crea o cambia el acuerdo de un cliente. */
   guardarAcuerdoExcedente: (d: { id?: number; cliente: string; desde: string; saldoInicial: number; nota?: string | null }) =>
     put<DatosExcedentes>("/seguimiento/rentabilidad/excedentes/acuerdos", d),
-  /** Valor acordado de una tarifa desde una fecha (TON por tonelada, FIJO por viaje). */
-  guardarValorAcordado: (d: { tarifaFleteId: number; valor: number; tipo: TipoAcordado; desde: string }) =>
-    put<DatosExcedentes>("/seguimiento/rentabilidad/excedentes/acordados", d),
-  /** Borra un valor acordado (la tarifa vuelve al anterior o a lo facturado). */
-  borrarValorAcordado: (id: number) => del<DatosExcedentes>(`/seguimiento/rentabilidad/excedentes/acordados/${id}`),
   /** Matrices de la rentabilidad (comisiones y retenciones por cliente). */
   matricesRentabilidad: (fecha?: string) =>
     get<{ comisiones: ComisionCliente[]; retenciones: RetencionCliente[] }>(`/seguimiento/rentabilidad/matrices${fecha ? `?fecha=${fecha}` : ""}`),

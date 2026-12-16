@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiSeguimiento, moneda } from "../../api/cliente";
-import type { ControlExcedente, DatosExcedentes, TipoAcordado, ViajeExcedente } from "../../api/cliente";
+import type { ControlExcedente, DatosExcedentes, ViajeExcedente } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { useSesion } from "../../ganchos/useSesion";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
@@ -19,6 +19,8 @@ import Modal from "../../componentes/Modal";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna } from "../../componentes/TablaDatos";
 import { fechaCorta, hoyColombia } from "../cuadro/estadosCuadro";
+import VigenciasTarifa from "../cuadro/VigenciasTarifa";
+import type { TarifaConVigencias } from "../cuadro/VigenciasTarifa";
 
 /** Toneladas con dos decimales ("32,70"). */
 const toneladas = (kg: number | null) => (kg === null ? "-" : (kg / 1000).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -155,7 +157,7 @@ function Configuracion({ acuerdo, total, alCambiar }: { acuerdo: ControlExcedent
   const [desde, setDesde] = useState(acuerdo.desde);
   const [saldo, setSaldo] = useState(String(acuerdo.saldoInicial));
   const [nota, setNota] = useState(acuerdo.nota ?? "");
-  const [nuevo, setNuevo] = useState<Record<number, { valor: string; tipo: TipoAcordado; desde: string }>>({});
+  const [conVigencias, setConVigencias] = useState<TarifaConVigencias | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [trabajando, setTrabajando] = useState(false);
 
@@ -174,6 +176,15 @@ function Configuracion({ acuerdo, total, alCambiar }: { acuerdo: ControlExcedent
   return (
     <div className="panel" style={{ marginTop: "0.75rem", padding: "0.9rem 1rem" }}>
       <h3 style={{ marginTop: 0 }}>Acuerdo y valores acordados</h3>
+      {conVigencias && (
+        <VigenciasTarifa
+          tarifa={conVigencias}
+          alCerrar={() => setConVigencias(null)}
+          alCambiar={() => {
+            apiSeguimiento.excedentes().then(alCambiar, () => undefined);
+          }}
+        />
+      )}
       {error && <div className="alert danger">{error}</div>}
       {total ? (
         <div className="campos-cuadro">
@@ -210,95 +221,51 @@ function Configuracion({ acuerdo, total, alCambiar }: { acuerdo: ControlExcedent
         </p>
       )}
       <p className="dato-sec">
-        Valor del viaje por tarifa: por tonelada (sobre el peso de la remision) o fijo por viaje, desde la fecha del viaje en que aplica. Sin valor acordado, el
-        viaje vale lo facturado. En cada viaje del Cuadro pagos se puede escribir a mano.
+        Lo que se factura y el valor acordado de cada tarifa van en la matriz de fletes, con su fecha (vigencias): cada viaje toma los que regian en su fecha.
+        Acordado por tonelada (sobre el peso de la remision) o fijo por viaje; sin acordado, el viaje vale lo facturado. En cada viaje del Cuadro pagos se puede
+        escribir a mano.
       </p>
       <table className="tabla">
         <thead>
           <tr>
             <th>Tarifa</th>
-            <th style={{ textAlign: "right" }}>Se factura</th>
-            <th>Valor acordado (vigencias)</th>
-            {total && <th>Nuevo valor</th>}
+            <th>Valores por fecha (se factura · acordado)</th>
+            <th />
           </tr>
         </thead>
         <tbody>
-          {acuerdo.tarifas.map((t) => {
-            const n = nuevo[t.tarifaFleteId] ?? { valor: "", tipo: "TON" as TipoAcordado, desde: hoyColombia() };
-            const cambiar = (c: Partial<typeof n>) => setNuevo({ ...nuevo, [t.tarifaFleteId]: { ...n, ...c } });
-            return (
-              <tr key={t.tarifaFleteId}>
-                <td>{t.nombre}</td>
-                <td className="num">
-                  {t.valorFactura === null ? "-" : moneda(t.valorFactura)} <span className="dato-sec">{t.tipoFactura === "FIJO" ? "por viaje" : "por t"}</span>
-                </td>
-                <td>
-                  {t.valores.length === 0 && <span className="dato-sec">Sin valor acordado (vale lo facturado)</span>}
-                  {t.valores.map((v) => (
-                    <div key={v.id}>
-                      {moneda(v.valor)} {v.tipo === "FIJO" ? "por viaje" : "por tonelada"} <span className="dato-sec">desde {fechaCorta(v.desde)}</span>
-                      {total && (
-                        <button
-                          type="button"
-                          className="btn-link"
-                          disabled={trabajando}
-                          onClick={() => window.confirm("¿Borrar este valor acordado?") && hacer(() => apiSeguimiento.borrarValorAcordado(v.id))}
-                        >
-                          Borrar
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </td>
-                {total && (
-                  <td>
-                    <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "nowrap" }}>
-                      <input
-                        inputMode="decimal"
-                        placeholder={n.tipo === "FIJO" ? "3.200.000" : "120.000"}
-                        aria-label={`Valor acordado de ${t.nombre}`}
-                        value={n.valor}
-                        onChange={(e) => cambiar({ valor: e.target.value })}
-                        style={{ width: "8rem" }}
-                      />
-                      <select
-                        style={{ width: "auto" }}
-                        value={n.tipo}
-                        onChange={(e) => cambiar({ tipo: e.target.value as TipoAcordado })}
-                        aria-label="Como se cobra"
-                      >
-                        <option value="TON">por tonelada</option>
-                        <option value="FIJO">por viaje</option>
-                      </select>
-                      <input type="date" style={{ width: "auto" }} value={n.desde} onChange={(e) => cambiar({ desde: e.target.value })} aria-label="Desde" />
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        disabled={trabajando || leerNumero(n.valor) === null || n.desde < "2000"}
-                        onClick={() =>
-                          hacer(async () => {
-                            const r = await apiSeguimiento.guardarValorAcordado({
-                              tarifaFleteId: t.tarifaFleteId,
-                              valor: leerNumero(n.valor)!,
-                              tipo: n.tipo,
-                              desde: n.desde,
-                            });
-                            setNuevo({ ...nuevo, [t.tarifaFleteId]: { ...n, valor: "" } });
-                            return r;
-                          })
-                        }
-                      >
-                        Agregar
-                      </button>
-                    </div>
-                  </td>
-                )}
-              </tr>
-            );
-          })}
+          {acuerdo.tarifas.map((t) => (
+            <tr key={t.tarifaFleteId}>
+              <td>{t.nombre}</td>
+              <td>
+                {t.valores.map((v) => (
+                  <div key={v.id}>
+                    <span className="dato-sec">{v.desde <= "2000-01-01" ? "Desde siempre" : `Desde ${fechaCorta(v.desde)}`}:</span>{" "}
+                    {v.valor === null ? "sin valor" : moneda(v.valor)} {t.tipoFactura === "FIJO" ? "por viaje" : "por t"} ·{" "}
+                    {v.valorAcordado === null ? (
+                      <span className="dato-sec">sin acordado</span>
+                    ) : (
+                      <strong>
+                        {moneda(v.valorAcordado)} {v.tipoAcordado === "FIJO" ? "por viaje" : "por t"}
+                      </strong>
+                    )}
+                  </div>
+                ))}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setConVigencias({ id: t.tarifaFleteId, nombre: t.nombre, tipo: t.tipoFactura, vigencias: t.valores })}
+                >
+                  {total ? "Cambiar valores" : "Ver valores"}
+                </button>
+              </td>
+            </tr>
+          ))}
           {acuerdo.tarifas.length === 0 && (
             <tr>
-              <td colSpan={total ? 4 : 3} className="dato-sec">
+              <td colSpan={3} className="dato-sec">
                 No hay tarifas de la matriz con la razon social {acuerdo.cliente}.
               </td>
             </tr>

@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1085 funciones, componentes, métodos y rutas en 162 archivos._
+_1092 funciones, componentes, métodos y rutas en 163 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (323)
+- [`src/api/cliente.ts`](#srcapiclientets) (325)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -251,13 +251,14 @@ _1085 funciones, componentes, métodos y rutas en 162 archivos._
 - [`src/paginas/cuadro/VentanaCruceBomba.tsx`](#srcpaginascuadroventanacrucebombatsx) (9)
 - [`src/paginas/cuadro/VentanaRevisionAnticipos.tsx`](#srcpaginascuadroventanarevisionanticipostsx) (3)
 - [`src/paginas/cuadro/VentanasCuadro.tsx`](#srcpaginascuadroventanascuadrotsx) (3)
+- [`src/paginas/cuadro/VigenciasTarifa.tsx`](#srcpaginascuadrovigenciastarifatsx) (4)
 - [`src/paginas/cuadro/VistaTramos.tsx`](#srcpaginascuadrovistatramostsx) (2)
 - [`src/paginas/cuadro/colorFilas.ts`](#srcpaginascuadrocolorfilasts) (8)
 - [`src/paginas/cuadro/estadosCuadro.ts`](#srcpaginascuadroestadoscuadrots) (7)
 - [`src/paginas/cuadro/excelAnticipos.ts`](#srcpaginascuadroexcelanticiposts) (4)
 - [`src/paginas/cuadro/excelFacturacion.ts`](#srcpaginascuadroexcelfacturacionts) (7)
 - [`src/paginas/cuadro/excelVales.ts`](#srcpaginascuadroexcelvalests) (7)
-- [`src/paginas/cuadro/facturacion.ts`](#srcpaginascuadrofacturacionts) (20)
+- [`src/paginas/cuadro/facturacion.ts`](#srcpaginascuadrofacturacionts) (21)
 - [`src/paginas/cuadro/relacionBomba.ts`](#srcpaginascuadrorelacionbombats) (8)
 - [`src/paginas/cuadro/tanqueos.ts`](#srcpaginascuadrotanqueosts) (11)
 - [`src/paginas/cuentasPagar/CuentasPagar.tsx`](#srcpaginascuentaspagarcuentaspagartsx) (7)
@@ -831,8 +832,20 @@ _1085 funciones, componentes, métodos y rutas en 162 archivos._
   - **`apiCuadro.tarifas()`** · _método_
     La matriz de fletes.
 
-  - **`apiCuadro.importarTarifas(tarifas)`** · _método_
+  - **`apiCuadro.importarTarifas(tarifas, vigenteDesde)`** · _método_
     Reemplaza la matriz completa con la importada del Excel.
+
+  - **`apiCuadro.guardarVigencia(tarifaId, d)`** · _método_
+    Agrega (o corrige, misma fecha) un valor de la tarifa desde una fecha. Devuelve la matriz.
+
+  - **`apiCuadro.borrarVigencia(tarifaId, id)`** · _método_
+    Borra un valor de la tarifa (rige el anterior). Devuelve la matriz.
+
+  - **`apiCuadro.recalculoTarifa(tarifaId)`** · _método_
+    Viajes de la tarifa con un flete distinto al de la vigencia de su fecha.
+
+  - **`apiCuadro.aplicarRecalculo(tarifaId, ids)`** · _método_
+    Pone en esos viajes el flete de su vigencia (los facturados no se tocan).
 
   - **`apiCuadro.actualizarTarifa(id, datos)`** · _método_
     Cambia una tarifa.
@@ -911,12 +924,6 @@ _1085 funciones, componentes, métodos y rutas en 162 archivos._
 
   - **`apiSeguimiento.guardarAcuerdoExcedente(d)`** · _método_
     Crea o cambia el acuerdo de un cliente.
-
-  - **`apiSeguimiento.guardarValorAcordado(d)`** · _método_
-    Valor acordado de una tarifa desde una fecha (TON por tonelada, FIJO por viaje).
-
-  - **`apiSeguimiento.borrarValorAcordado(id)`** · _método_
-    Borra un valor acordado (la tarifa vuelve al anterior o a lo facturado).
 
   - **`apiSeguimiento.matricesRentabilidad(fecha)`** · _método_
     Matrices de la rentabilidad (comisiones y retenciones por cliente).
@@ -3173,6 +3180,27 @@ _1085 funciones, componentes, métodos y rutas en 162 archivos._
 - **`VentanaBombas({...})`** · _componente React_
   Bombas aliadas que entregan anticipos.
 
+### `src/paginas/cuadro/VigenciasTarifa.tsx`
+
+> Vigencias de una tarifa de la matriz de fletes: lo que se factura (y, con
+> acuerdo de excedente, lo acordado) desde cada fecha. Cambiar un precio es
+> agregar un valor desde una fecha, no sobrescribir: cada viaje toma el que
+> regia en su fecha. Despues de cambiar, muestra los viajes de la tarifa que
+> quedaron con otro flete para actualizarlos (los facturados no se tocan).
+> Se usa en la Matriz de fletes y en el Control de excedentes.
+
+- **`textoDesde(d)`** · _función_
+  "Desde siempre" para la primera (01/01/2000).
+
+- **`leer(t)`** · _función_
+  Numero escrito ("120.000" o "120000"); vacio -> null; NaN si no es numero.
+
+- **`unidad(tipo)`** · _función_
+  "por tonelada" o "por viaje" segun el tipo de la tarifa.
+
+- **`VigenciasTarifa({...})`** · _componente React_
+  La ventana de valores (vigencias) de una tarifa, con los viajes por recalcular.
+
 ### `src/paginas/cuadro/VistaTramos.tsx`
 
 > Anticipos por tramo, como el cuadro que lleva la empresa: una fila por
@@ -3377,6 +3405,10 @@ _1085 funciones, componentes, métodos y rutas en 162 archivos._
 
 - **`tarifasDelCliente(empresa, tarifas)`** · _función_
   Las tarifas del cliente, la mas parecida primero y luego la de nombre mas corto.
+
+- **`valorTarifaEn(tarifa, fecha)`** · _función_
+  El valor de la tarifa que regia en una fecha (matriz con vigencias: la mas
+  reciente que empezo en o antes). Sin vigencias, o fecha anterior a todas, el de hoy.
 
 - **`pesoAFacturar(pesoKg, tarifa)`** · _función_
   Peso a facturar: el fijo de la tarifa si lo tiene (33000 kg, sin importar el
