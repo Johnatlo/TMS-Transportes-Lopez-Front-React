@@ -837,6 +837,8 @@ export interface FilaCuadro {
   fechaDescargue: string | null;
   estadoPapeles: EstadoPapeles;
   flujoCorame: boolean;
+  /** Remesa del complete de Cartones America (lo que falta para 32 t): no cuenta como cliente para el reconocido de 4 clientes. */
+  esComplete: boolean;
   fechaRadicado: string | null;
   facturado: boolean;
   facturaNumero: string | null;

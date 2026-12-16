@@ -59,7 +59,15 @@ interface FilaRemesa {
    * corregir la hora del cargue le borraria un descargue puesto a mano.
    */
   descargueEditado: boolean;
+  /**
+   * Remesa del complete de Cartones America (lo que le falta al viaje para 32
+   * t): no cuenta como cliente para el reconocido de 4 clientes.
+   */
+  esComplete: boolean;
 }
+
+/** NIT de Cartones America (sin digito de verificacion): los viajes que cargan alla pueden llevar complete. */
+const NIT_CARTONES_AMERICA = "860026759";
 
 /** Tiempos pactados de una plantilla, para precargarlos en la carga (vacios si no hay plantilla). */
 function tiemposDePlantilla(
@@ -113,6 +121,7 @@ function filaVacia(): FilaRemesa {
     horasPactoDescargue: null,
     minutosPactoDescargue: null,
     descargueEditado: false,
+    esComplete: false,
   };
 }
 
@@ -236,6 +245,10 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
   /** La primera carga define la ruta y los terminos del manifiesto. */
   const plantillaPrincipal = plantillaDe(remesas[0]);
   const esMultiparada = remesas.length > 1;
+  // Viaje que carga en Cartones America: cada carga puede ser el complete a 32 t.
+  const cargaCartonesAmerica = remesas.some((r) =>
+    String(listaPlantillas.find((p) => p.id === r.plantillaId)?.remitente?.nit ?? "").startsWith(NIT_CARTONES_AMERICA),
+  );
 
   /**
    * Ruta del viaje: el origen de la plantilla de la primera carga y el destino
@@ -605,6 +618,7 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
       cantidadReal: r.cantidadReal ?? undefined,
       ordenServicioGenerador: r.ordenServicioGenerador || undefined,
       valorFleteRemesa: r.valorFleteRemesa ?? undefined,
+      esComplete: cargaCartonesAmerica && r.esComplete,
       ...tiemposCambiados(
         r,
         listaPlantillas.find((p) => p.id === r.plantillaId),
@@ -720,6 +734,7 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
             .map((k) => [k, r[k]]),
         ),
         descargueEditado: true,
+        esComplete: !!r.esComplete,
       })),
     );
 
@@ -1194,6 +1209,13 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
                         }
                       />
                     </>
+                  )}
+
+                  {cargaCartonesAmerica && (
+                    <label className="check-linea" style={{ gridColumn: "1 / -1" }}>
+                      <input type="checkbox" checked={r.esComplete} onChange={(e) => actualizarFila(i, { esComplete: e.target.checked })} />
+                      ¿Es complete? (lo que le falta al viaje para 32 toneladas: no cuenta como cliente para el reconocido de 4 clientes)
+                    </label>
                   )}
 
                   <label>Orden de servicio del generador (opcional)</label>

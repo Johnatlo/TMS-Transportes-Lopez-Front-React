@@ -321,6 +321,8 @@ export interface ViajeRemesa {
   minutosPactoCargue?: number | null;
   horasPactoDescargue?: number | null;
   minutosPactoDescargue?: number | null;
+  /** Remesa del complete de Cartones America (no cuenta para el reconocido de 4 clientes). */
+  esComplete?: number | boolean;
   estado: string;
   mensajeError: string | null;
   /** Radicados de anulacion del cumplido inicial (54) y de la remesa (9). */
@@ -457,6 +459,8 @@ export interface RemesaADespachar {
   cantidadReal?: number;
   ordenServicioGenerador?: string;
   valorFleteRemesa?: number;
+  /** Remesa del complete de Cartones America (no cuenta para el reconocido de 4 clientes). */
+  esComplete?: boolean;
 }
 
 export interface PeticionDespacho {

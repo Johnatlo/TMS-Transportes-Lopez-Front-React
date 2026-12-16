@@ -246,6 +246,12 @@ export default function DetalleCuadro({
               <input type="checkbox" checked={d.flujoCorame} onChange={(e) => aplicar(() => apiCuadro.actualizar(id, { flujoCorame: e.target.checked }))} />
               Pasa por parqueadero y oficina de Don Alexander (CORAME / Cartones America)
             </label>
+            {d.viajeRemesaId && (d.flujoCorame || d.esComplete) && (
+              <label className="check-linea">
+                <input type="checkbox" checked={d.esComplete} onChange={(e) => aplicar(() => apiCuadro.actualizar(id, { esComplete: e.target.checked }))} />
+                ¿Es complete? (lo que le falta al viaje para 32 toneladas: no cuenta como cliente para el reconocido de 4 clientes)
+              </label>
+            )}
             {d.fechaRadicado && <div className="dato-sec">Listo para facturar desde el {fechaCorta(d.fechaRadicado)}</div>}
             {/* Lo registrado en Seguimiento papeles (al comunicarse con el conductor). */}
             {d.papelesRevisadoEn && (
