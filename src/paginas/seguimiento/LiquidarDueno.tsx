@@ -6,18 +6,23 @@
  * pagados al dueno y guarda la liquidacion. Lo que no se pague pasa como saldo
  * pendiente a la siguiente.
  *
+ * Gastos de los carros (Celso, Miller, Luisa: se les paga cada semana): salen
+ * los gastos del libro que le tocaron a los carros del grupo y aun no se le han
+ * descontado; se marcan los que se descuentan ahora y los demas quedan para la
+ * siguiente liquidacion.
+ *
  * Los conceptos que se van escribiendo quedan como borrador en este navegador
  * hasta que se registra.
  */
 import { useEffect, useState } from "react";
 import { apiSeguimiento, moneda } from "../../api/cliente";
-import type { ConceptoLiquidacion, FilaRentabilidad, LiquidacionDueno } from "../../api/cliente";
+import type { ConceptoLiquidacion, FilaRentabilidad, GastoDueno, LiquidacionDueno } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import Modal from "../../componentes/Modal";
 import { Pastilla } from "../../componentes/TablaDatos";
 import { fechaCorta, hoyColombia } from "../cuadro/estadosCuadro";
 import { numeroONulo } from "./liquidacionTerceros";
-import { armarLiquidacionDueno, conceptosAutomaticos, evaluarExpresion, tituloCuenta } from "./liquidacionDuenos";
+import { armarLiquidacionDueno, conceptoDeGasto, conceptosAutomaticos, evaluarExpresion, tituloCuenta } from "./liquidacionDuenos";
 import { descargarLiquidacionDueno } from "./excelLiquidacionDueno";
 import LinksViaje from "../../componentes/LinksViaje";
 
@@ -51,6 +56,11 @@ function guardarBorrador(grupo: string, conceptos: ConceptoEscrito[]) {
     // Sin borrador: se pierde lo escrito si se cierra la ventana.
   }
 }
+
+/** Llave de un gasto pendiente (la causacion de un gasto en un carro). */
+const llaveGasto = (g: GastoDueno) => `${g.gastoId}|${g.vehiculoId}|${g.fecha}`;
+/** Fecha valida "AAAA-MM-DD". */
+const esFecha = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
 
 /** Sirve el concepto para liquidar: tiene descripcion y una cuenta que se entiende. */
 const conceptoValido = (c: ConceptoEscrito) => !!c.descripcion.trim() && evaluarExpresion(c.valor) !== null;
@@ -91,6 +101,13 @@ export default function LiquidarDueno({
   const [escritos, setEscritos] = useState<ConceptoEscrito[]>(() => leerBorrador(grupoInicial));
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Gastos de los carros: desde que fecha se cuentan (la primera vez; despues queda fija) y los que se descuentan ahora.
+  const [gastosDesde, setGastosDesde] = useState(() => `${hoyColombia().slice(0, 7)}-01`);
+  const [gastosMarcados, setGastosMarcados] = useState<Set<string>>(new Set());
+  const pendientes = useDatos(
+    () => (esFecha(fecha) && esFecha(gastosDesde) ? apiSeguimiento.gastosDueno(grupo, gastosDesde, fecha) : Promise.resolve(null)),
+    [grupo, gastosDesde, fecha],
+  );
 
   useEffect(() => guardarBorrador(grupo, escritos), [grupo, escritos]);
 
@@ -104,12 +121,23 @@ export default function LiquidarDueno({
     const v = evaluarExpresion(c.valor) ?? 0;
     return { descripcion: c.descripcion.trim(), expresion: c.valor, valor: c.suma ? v : -v };
   });
-  const conceptos = [...automaticos, ...manuales];
+  const gastosVisibles = (pendientes.datos?.gastos ?? []).filter((g) => !placa || g.placa === placa);
+  const gastosElegidos = gastosVisibles.filter((g) => gastosMarcados.has(llaveGasto(g)));
+  const deGastos = gastosElegidos.map((g) => conceptoDeGasto(g, g.pendiente));
+  // Mismo orden que guarda el servidor: automaticos, escritos y los gastos.
+  const conceptos = [...automaticos, ...manuales, ...deGastos];
   const valorPagado = numeroONulo(pagado);
   const l = armarLiquidacionDueno(elegidos, conceptos, { grupo, nombre: nombre.trim() || grupo, fecha, pagado: valorPagado });
   const incompletos = escritos.filter(conceptoIncompleto).length;
   // El saldo pendiente sale de la liquidacion anterior: hay que esperar a tenerla.
-  const bloqueado = enviando || historial.cargando || !!historial.error || !fecha || l.filas.length === 0 || incompletos > 0;
+  const bloqueado =
+    enviando ||
+    historial.cargando ||
+    !!historial.error ||
+    pendientes.cargando ||
+    !fecha ||
+    (l.filas.length === 0 && gastosElegidos.length === 0) ||
+    incompletos > 0;
 
   /** Cambia de grupo con sus viajes cobrados y su borrador. */
   function elegirGrupo(g: string) {
@@ -119,7 +147,19 @@ export default function LiquidarDueno({
     setMarcados(cobrados(g));
     setEscritos(leerBorrador(g));
     setPagado("");
+    setGastosMarcados(new Set());
   }
+
+  const alternarGasto = (g: GastoDueno) =>
+    setGastosMarcados((m) => {
+      const n = new Set(m);
+      if (n.has(llaveGasto(g))) n.delete(llaveGasto(g));
+      else n.add(llaveGasto(g));
+      return n;
+    });
+  const todosGastos = gastosVisibles.length > 0 && gastosElegidos.length === gastosVisibles.length;
+  const totalGastosPendientes = gastosVisibles.reduce((s, g) => s + g.pendiente, 0);
+  const totalGastosElegidos = gastosElegidos.reduce((s, g) => s + g.pendiente, 0);
 
   /** Liquida solo un carro del grupo: sus viajes cobrados, y a su nombre. */
   function elegirPlaca(p: string) {
@@ -153,9 +193,13 @@ export default function LiquidarDueno({
         nombre: l.nombre,
         fecha,
         ids: elegidos.map((v) => v.id),
-        conceptos,
+        // Los conceptos de los gastos los arma el servidor con lo que sigue pendiente.
+        conceptos: [...automaticos, ...manuales],
         pagado: valorPagado,
+        gastos: gastosElegidos.map((g) => ({ gastoId: g.gastoId, vehiculoId: g.vehiculoId, fecha: g.fecha, monto: g.pendiente })),
+        gastosDesde: pendientes.datos?.desde ?? gastosDesde,
       });
+      setGastosMarcados(new Set());
       setEscritos([]);
       guardarBorrador(grupo, []);
       await descargarLiquidacionDueno(nueva);
@@ -169,7 +213,12 @@ export default function LiquidarDueno({
   /** Anula la ultima liquidacion del grupo. */
   async function anular(a: LiquidacionDueno) {
     if (a.id === null) return;
-    if (!window.confirm(`¿Anular ${tituloCuenta(a.nombre, a.fecha)}? Sus ${a.filas.length} viajes vuelven a quedar sin pagar al dueno.`)) return;
+    if (
+      !window.confirm(
+        `¿Anular ${tituloCuenta(a.nombre, a.fecha)}? Sus ${a.filas.length} viajes vuelven a quedar sin pagar al dueno y sus gastos, sin descontar.`,
+      )
+    )
+      return;
     setError(null);
     try {
       await apiSeguimiento.anularLiquidacionDueno(a.id);
@@ -280,12 +329,95 @@ export default function LiquidarDueno({
         </table>
       </div>
 
+      <h4>Gastos de los carros</h4>
+      <div className="dato-sec">
+        Los gastos del libro que le tocaron a {placa || `los carros de ${grupo}`} y aun no se le han descontado, causados hasta la fecha de la liquidacion.
+        Marca los que se descuentan ahora; los demas quedan para la siguiente.
+      </div>
+      <div className="campos-cuadro" style={{ margin: "0.4rem 0" }}>
+        <div>
+          <label>Gastos desde</label>
+          {pendientes.datos?.fija ? (
+            <input value={fechaCorta(pendientes.datos.desde)} disabled title="La eligio la primera liquidacion con gastos del grupo" />
+          ) : (
+            <input type="date" value={gastosDesde} onChange={(e) => setGastosDesde(e.target.value)} />
+          )}
+        </div>
+      </div>
+      {pendientes.error && <div className="alert danger">No se pudieron leer los gastos: {pendientes.error}</div>}
+      <div className="tabla-scroll" style={{ margin: "0.4rem 0", maxHeight: 320 }}>
+        <table className="tabla tabla-compacta">
+          <thead>
+            <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  aria-label="Marcar todos los gastos"
+                  style={{ width: "auto", margin: 0 }}
+                  checked={todosGastos}
+                  disabled={gastosVisibles.length === 0}
+                  onChange={() => setGastosMarcados(todosGastos ? new Set() : new Set(gastosVisibles.map(llaveGasto)))}
+                />
+              </th>
+              <th>Causado</th>
+              <th>Placa</th>
+              <th>Gasto</th>
+              <th>Categoria</th>
+              <th className="num">Le toco al carro</th>
+              <th className="num">Ya descontado</th>
+              <th className="num">Pendiente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gastosVisibles.map((g) => (
+              <tr key={llaveGasto(g)}>
+                <td>
+                  <input type="checkbox" style={{ width: "auto", margin: 0 }} checked={gastosMarcados.has(llaveGasto(g))} onChange={() => alternarGasto(g)} />
+                </td>
+                <td>{fechaCorta(g.fecha)}</td>
+                <td>{g.placa}</td>
+                <td>{g.descripcion}</td>
+                <td>{g.categoria}</td>
+                <td className="num">{moneda(g.monto)}</td>
+                <td className="num">{g.descontado ? moneda(g.descontado) : "-"}</td>
+                <td className="num">{moneda(g.pendiente)}</td>
+              </tr>
+            ))}
+            {gastosVisibles.length === 0 && (
+              <tr>
+                <td colSpan={8} className="empty-row">
+                  {pendientes.cargando ? "Cargando gastos..." : "No hay gastos pendientes de descontar en esas fechas."}
+                </td>
+              </tr>
+            )}
+          </tbody>
+          {gastosVisibles.length > 0 && (
+            <tfoot>
+              <tr>
+                <td colSpan={5}>
+                  {gastosElegidos.length} de {gastosVisibles.length} marcados: se descuentan {moneda(Math.round(totalGastosElegidos))}
+                </td>
+                <td colSpan={2} />
+                <td className="num">{moneda(Math.round(totalGastosPendientes))}</td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+
       <h4>Conceptos</h4>
       <div className="dato-sec">El valor acepta cuentas, como en el Excel: 82000/12*2. Quedan como formula en el archivo.</div>
       <table className="tabla tabla-compacta" style={{ margin: "0.4rem 0" }}>
         <tbody>
           {automaticos.map((c) => (
             <tr key={c.descripcion} className="dato-sec">
+              <td colSpan={3}>{c.descripcion}</td>
+              <td className="num">{moneda(Math.round(c.valor))}</td>
+              <td />
+            </tr>
+          ))}
+          {deGastos.map((c, i) => (
+            <tr key={`gasto-${i}`} className="dato-sec">
               <td colSpan={3}>{c.descripcion}</td>
               <td className="num">{moneda(Math.round(c.valor))}</td>
               <td />
@@ -406,8 +538,8 @@ export default function LiquidarDueno({
         </>
       )}
       <div className="dato-sec" style={{ marginTop: "0.5rem" }}>
-        Salen los viajes con flete sin pagar al dueno; vienen marcados los que el cliente ya pago. "Registrar pago" les pone esta fecha de pago y guarda la
-        liquidacion.
+        Salen los viajes con flete sin pagar al dueno; vienen marcados los que el cliente ya pago. "Registrar pago" les pone esta fecha de pago, deja los gastos
+        marcados como descontados y guarda la liquidacion.
       </div>
     </Modal>
   );

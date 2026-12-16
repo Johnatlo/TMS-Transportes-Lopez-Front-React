@@ -1674,6 +1674,33 @@ export interface LiquidacionDueno {
   total: number;
   pagado: number;
   saldoPendiente: number;
+  /** Desde que fecha se descuentan los gastos de los carros (null: sin gastos). */
+  gastosDesde?: string | null;
+}
+
+/** Un gasto del libro que le toco a un carro del grupo (una causacion) y lo que falta descontarle al dueno. */
+export interface GastoDueno {
+  gastoId: number;
+  vehiculoId: number;
+  placa: string;
+  /** Fecha de causacion. */
+  fecha: string;
+  descripcion: string;
+  categoria: string;
+  origen: string | null;
+  /** Lo que le toco al carro (negativo si es un ingreso). */
+  monto: number;
+  /** Lo ya descontado en liquidaciones anteriores. */
+  descontado: number;
+  /** Lo que falta descontar. */
+  pendiente: number;
+}
+
+/** Gastos pendientes de un grupo y desde que fecha se cuentan (fija: ya la eligio una liquidacion anterior). */
+export interface GastosDueno {
+  desde: string;
+  fija: boolean;
+  gastos: GastoDueno[];
 }
 
 /** Como se cobra lo acordado: por tonelada (del peso de la remision) o fijo por viaje. */
@@ -2035,9 +2062,20 @@ export const apiSeguimiento = {
   rentabilidad: () => get<FilaRentabilidad[]>("/seguimiento/rentabilidad"),
   /** Liquidaciones a los duenos ya registradas. */
   liquidacionesDuenos: () => get<LiquidacionDueno[]>("/seguimiento/rentabilidad/liquidaciones"),
-  /** Registra la liquidacion a un dueno y marca sus viajes como pagados. */
-  registrarLiquidacionDueno: (d: { grupo: string; nombre: string; fecha: string; ids: number[]; conceptos: ConceptoLiquidacion[]; pagado: number | null }) =>
-    post<LiquidacionDueno>("/seguimiento/rentabilidad/liquidaciones", d),
+  /** Gastos de los carros de un grupo sin descontar al dueno, causados hasta la fecha de la liquidacion. */
+  gastosDueno: (grupo: string, desde: string, hasta: string) =>
+    get<GastosDueno>(`/seguimiento/rentabilidad/liquidaciones/gastos?${new URLSearchParams({ grupo, desde, hasta })}`),
+  /** Registra la liquidacion a un dueno: marca sus viajes como pagados y los gastos elegidos como descontados. */
+  registrarLiquidacionDueno: (d: {
+    grupo: string;
+    nombre: string;
+    fecha: string;
+    ids: number[];
+    conceptos: ConceptoLiquidacion[];
+    pagado: number | null;
+    gastos?: Array<{ gastoId: number; vehiculoId: number; fecha: string; monto: number }>;
+    gastosDesde?: string;
+  }) => post<LiquidacionDueno>("/seguimiento/rentabilidad/liquidaciones", d),
   /** Anula la ultima liquidacion de un grupo: sus viajes vuelven a sin pagar. */
   anularLiquidacionDueno: (id: number) => del<{ ok: boolean }>(`/seguimiento/rentabilidad/liquidaciones/${id}`),
   /** Acuerdos de excedente con su control y las tarifas de la matriz. */

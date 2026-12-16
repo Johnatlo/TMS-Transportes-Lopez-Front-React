@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1092 funciones, componentes, métodos y rutas en 163 archivos._
+_1096 funciones, componentes, métodos y rutas en 163 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (325)
+- [`src/api/cliente.ts`](#srcapiclientets) (326)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -303,7 +303,7 @@ _1092 funciones, componentes, métodos y rutas en 163 archivos._
 - [`src/paginas/seguimiento/ControlExcedentes.tsx`](#srcpaginasseguimientocontrolexcedentestsx) (6)
 - [`src/paginas/seguimiento/ImportarCartera.tsx`](#srcpaginasseguimientoimportarcarteratsx) (3)
 - [`src/paginas/seguimiento/ImportarNombresTerceros.tsx`](#srcpaginasseguimientoimportarnombrestercerostsx) (1)
-- [`src/paginas/seguimiento/LiquidarDueno.tsx`](#srcpaginasseguimientoliquidarduenotsx) (6)
+- [`src/paginas/seguimiento/LiquidarDueno.tsx`](#srcpaginasseguimientoliquidarduenotsx) (8)
 - [`src/paginas/seguimiento/NotasCredito.tsx`](#srcpaginasseguimientonotascreditotsx) (4)
 - [`src/paginas/seguimiento/PagoTerceros.tsx`](#srcpaginasseguimientopagotercerostsx) (5)
 - [`src/paginas/seguimiento/Papeles.tsx`](#srcpaginasseguimientopapelestsx) (7)
@@ -312,7 +312,7 @@ _1092 funciones, componentes, métodos y rutas en 163 archivos._
 - [`src/paginas/seguimiento/excelLiquidacion.ts`](#srcpaginasseguimientoexcelliquidacionts) (5)
 - [`src/paginas/seguimiento/excelLiquidacionDueno.ts`](#srcpaginasseguimientoexcelliquidacionduenots) (5)
 - [`src/paginas/seguimiento/excelRentabilidad.ts`](#srcpaginasseguimientoexcelrentabilidadts) (10)
-- [`src/paginas/seguimiento/liquidacionDuenos.ts`](#srcpaginasseguimientoliquidacionduenosts) (7)
+- [`src/paginas/seguimiento/liquidacionDuenos.ts`](#srcpaginasseguimientoliquidacionduenosts) (8)
 - [`src/paginas/seguimiento/liquidacionPago.ts`](#srcpaginasseguimientoliquidacionpagots) (3)
 - [`src/paginas/seguimiento/liquidacionTerceros.ts`](#srcpaginasseguimientoliquidaciontercerosts) (2)
 - [`src/paginas/utilidades/AjusteHistorico.tsx`](#srcpaginasutilidadesajustehistoricotsx) (4)
@@ -913,8 +913,11 @@ _1092 funciones, componentes, métodos y rutas en 163 archivos._
   - **`apiSeguimiento.liquidacionesDuenos()`** · _método_
     Liquidaciones a los duenos ya registradas.
 
+  - **`apiSeguimiento.gastosDueno(grupo, desde, hasta)`** · _método_
+    Gastos de los carros de un grupo sin descontar al dueno, causados hasta la fecha de la liquidacion.
+
   - **`apiSeguimiento.registrarLiquidacionDueno(d)`** · _método_
-    Registra la liquidacion a un dueno y marca sus viajes como pagados.
+    Registra la liquidacion a un dueno: marca sus viajes como pagados y los gastos elegidos como descontados.
 
   - **`apiSeguimiento.anularLiquidacionDueno(id)`** · _método_
     Anula la ultima liquidacion de un grupo: sus viajes vuelven a sin pagar.
@@ -4628,6 +4631,11 @@ _1092 funciones, componentes, métodos y rutas en 163 archivos._
 > pagados al dueno y guarda la liquidacion. Lo que no se pague pasa como saldo
 > pendiente a la siguiente.
 >
+> Gastos de los carros (Celso, Miller, Luisa: se les paga cada semana): salen
+> los gastos del libro que le tocaron a los carros del grupo y aun no se le han
+> descontado; se marcan los que se descuentan ahora y los demas quedan para la
+> siguiente liquidacion.
+>
 > Los conceptos que se van escribiendo quedan como borrador en este navegador
 > hasta que se registra.
 
@@ -4639,6 +4647,12 @@ _1092 funciones, componentes, métodos y rutas en 163 archivos._
 
 - **`guardarBorrador(grupo, conceptos)`** · _función_
   Guarda o borra el borrador de un grupo.
+
+- **`llaveGasto(g)`** · _función_
+  Llave de un gasto pendiente (la causacion de un gasto en un carro).
+
+- **`esFecha(f)`** · _función_
+  Fecha valida "AAAA-MM-DD".
 
 - **`conceptoValido(c)`** · _función_
   Sirve el concepto para liquidar: tiene descripcion y una cuenta que se entiende.
@@ -4991,6 +5005,9 @@ _1092 funciones, componentes, métodos y rutas en 163 archivos._
 
 - **`conceptosAutomaticos(viajes, anterior)`** · _función_
   Los conceptos que salen solos: el saldo de la liquidacion anterior y los otros descuentos de los viajes.
+
+- **`conceptoDeGasto(g, monto)`** · _función_
+  Concepto de la liquidacion por un gasto del carro que se descuenta (el mismo texto que guarda el servidor).
 
 - **`armarLiquidacionDueno(viajes, conceptos, {...})`** · _función_
   Arma la liquidacion. Sin valor pagado se le paga todo; con total negativo, nada (queda debiendo).

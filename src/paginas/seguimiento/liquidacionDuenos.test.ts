@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { FilaRentabilidad, LiquidacionDueno } from "../../api/cliente";
-import { armarLiquidacionDueno, conceptosAutomaticos, evaluarExpresion, limpiarExpresion, tituloCuenta } from "./liquidacionDuenos";
+import { armarLiquidacionDueno, conceptoDeGasto, conceptosAutomaticos, evaluarExpresion, limpiarExpresion, tituloCuenta } from "./liquidacionDuenos";
+
+describe("conceptoDeGasto", () => {
+  it("descuenta el gasto con su placa y mes, igual que el servidor", () => {
+    const c = conceptoDeGasto({ descripcion: "Llantas", placa: "SZP339", fecha: "2026-12-05" }, 850_000);
+    expect(c).toEqual({ descripcion: "Llantas SZP339 (12/2026)", expresion: "", valor: -850_000 });
+    const l = armarLiquidacionDueno([viaje({})], [c], { grupo: "MILLER", nombre: "MILLER", fecha: "2026-12-16", pagado: null });
+    expect([l.total, l.pagado]).toEqual([150_000, 150_000]);
+  });
+});
 
 /** Viaje de prueba con lo que usa la liquidacion. */
 const viaje = (c: Partial<FilaRentabilidad>): FilaRentabilidad =>

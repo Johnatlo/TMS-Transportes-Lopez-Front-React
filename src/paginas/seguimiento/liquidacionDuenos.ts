@@ -6,7 +6,7 @@
  * No depende de exceljs: se prueba aparte (liquidacionDuenos.test.ts) y el
  * Excel lo arma excelLiquidacionDueno.ts.
  */
-import type { ConceptoLiquidacion, FilaLiquidacionDueno, FilaRentabilidad, LiquidacionDueno } from "../../api/cliente";
+import type { ConceptoLiquidacion, FilaLiquidacionDueno, FilaRentabilidad, GastoDueno, LiquidacionDueno } from "../../api/cliente";
 
 const MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
 
@@ -112,6 +112,12 @@ export function conceptosAutomaticos(viajes: FilaRentabilidad[], anterior: Liqui
     }
   }
   return conceptos;
+}
+
+/** Concepto de la liquidacion por un gasto del carro que se descuenta (el mismo texto que guarda el servidor). */
+export function conceptoDeGasto(g: Pick<GastoDueno, "descripcion" | "placa" | "fecha">, monto: number): ConceptoLiquidacion {
+  const [a, m] = g.fecha.split("-");
+  return { descripcion: `${g.descripcion} ${g.placa} (${m}/${a})`.slice(0, 300), expresion: "", valor: -monto };
 }
 
 /** Arma la liquidacion. Sin valor pagado se le paga todo; con total negativo, nada (queda debiendo). */
