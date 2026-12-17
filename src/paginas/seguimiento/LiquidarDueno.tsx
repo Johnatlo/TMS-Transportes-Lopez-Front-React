@@ -112,7 +112,12 @@ export default function LiquidarDueno({
   useEffect(() => guardarBorrador(grupo, escritos), [grupo, escritos]);
 
   const placasGrupo = [...new Set(sinPagar(grupo).map((f) => f.placa))].sort();
-  const viajes = sinPagar(grupo).filter((f) => !placa || f.placa === placa);
+  // Por el pago del cliente: "" = todos, "-" = sin cobrar, o una fecha de pago.
+  const [pagoCliente, setPagoCliente] = useState("");
+  const delCarro = sinPagar(grupo).filter((f) => !placa || f.placa === placa);
+  const fechasPago = [...new Set(delCarro.map((f) => f.fechaPagoEmpresa).filter((x): x is string => !!x))].sort().reverse();
+  const viajes = delCarro.filter((f) => !pagoCliente || (pagoCliente === "-" ? !f.fechaPagoEmpresa : f.fechaPagoEmpresa === pagoCliente));
+  const todosVisibles = viajes.length > 0 && viajes.every((v) => marcados.has(v.id));
   const elegidos = viajes.filter((v) => marcados.has(v.id));
   // Con un carro elegido: sus liquidaciones (de ahi sale su saldo pendiente); si no, las del grupo.
   const delGrupo = (historial.datos ?? []).filter((l) => l.grupo === grupo && (!placa || l.filas.every((f) => f.placa === placa)));
@@ -144,6 +149,7 @@ export default function LiquidarDueno({
     setGrupo(g);
     setNombre(g);
     setPlaca("");
+    setPagoCliente("");
     setMarcados(cobrados(g));
     setEscritos(leerBorrador(g));
     setPagado("");
@@ -281,13 +287,42 @@ export default function LiquidarDueno({
           <label>Fecha (de la liquidacion y del pago)</label>
           <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
         </div>
+        <div>
+          <label>Pago del cliente</label>
+          <select value={pagoCliente} onChange={(e) => setPagoCliente(e.target.value)}>
+            <option value="">Todos</option>
+            <option value="-">Sin cobrar</option>
+            {fechasPago.map((f) => (
+              <option key={f} value={f}>
+                Pagados el {fechaCorta(f)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="tabla-scroll" style={{ margin: "0.6rem 0" }}>
         <table className="tabla tabla-compacta">
           <thead>
             <tr>
-              <th />
+              <th>
+                <input
+                  type="checkbox"
+                  aria-label="Marcar los viajes que se ven"
+                  style={{ width: "auto", margin: 0 }}
+                  checked={todosVisibles}
+                  disabled={viajes.length === 0}
+                  onChange={() =>
+                    setMarcados((m) => {
+                      const n = new Set(m);
+                      for (const v of viajes)
+                        if (todosVisibles) n.delete(v.id);
+                        else n.add(v.id);
+                      return n;
+                    })
+                  }
+                />
+              </th>
               <th>Fecha</th>
               <th>Placa</th>
               <th>Empresa</th>
@@ -321,7 +356,7 @@ export default function LiquidarDueno({
             {viajes.length === 0 && (
               <tr>
                 <td colSpan={10} className="empty-row">
-                  Este grupo no tiene viajes con flete sin pagar al dueno.
+                  {pagoCliente ? "No hay viajes sin pagar al dueno con ese pago del cliente." : "Este grupo no tiene viajes con flete sin pagar al dueno."}
                 </td>
               </tr>
             )}

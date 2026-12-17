@@ -196,11 +196,19 @@ const columnasInicio = (terceros: boolean): Columna<FilaRentabilidad>[] => [
 
 /** Fechas al final (terceros: "Pago al tercero" y reparto de la ganancia; socios: "Pago al dueno"). */
 const columnasFin = (terceros: boolean): Columna<FilaRentabilidad>[] => [
-  { id: "pagoCliente", titulo: "Pago del cliente", valor: (f) => f.fechaPagoEmpresa ?? "", celda: (f) => fechaO(f.fechaPagoEmpresa) },
+  // Filtrables por fecha de pago (o sin pagar): para ver lo pagado en una semana.
+  {
+    id: "pagoCliente",
+    titulo: "Pago del cliente",
+    filtrable: true,
+    valor: (f) => f.fechaPagoEmpresa ?? "Sin cobrar",
+    celda: (f) => fechaO(f.fechaPagoEmpresa),
+  },
   {
     id: "pagoDueno",
     titulo: terceros ? "Pago al tercero" : "Pago al dueno",
-    valor: (f) => f.fechaPagoBeneficiario ?? "",
+    filtrable: true,
+    valor: (f) => f.fechaPagoBeneficiario ?? "Sin pagar",
     celda: (f) => (f.fechaPagoBeneficiario ? fechaCorta(f.fechaPagoBeneficiario) : <span className="dato-sec">Sin pagar</span>),
   },
   ...(terceros
