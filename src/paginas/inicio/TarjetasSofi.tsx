@@ -312,7 +312,7 @@ function RepartoDelMes() {
       {(r) => (
         <div className="reparto-inicio">
           <span className={`ficha-etiqueta ${r.aprobado ? "ok" : "aviso"}`}>
-            {soloMes(r.mes)} · {r.aprobado ? "aprobado" : r.cerrado ? "cerrado, falta aprobarlo" : "falta cerrar el mes en Gastos"}
+            {soloMes(r.mes)} · {r.aprobado ? "aprobado" : "faltan carros por aprobar"}
           </span>
           {r.socios.length === 0 ? (
             <p className="dato-sec">Sin reparto para mostrar.</p>

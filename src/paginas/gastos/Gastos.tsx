@@ -591,7 +591,7 @@ function VentanaCierres({ opciones, alCerrar, alCambiar }: { opciones: OpcionesG
       {error && <div className="alert danger">{error}</div>}
       <div className="section-desc" style={{ marginBottom: "0.6rem" }}>
         Con el mes cerrado sus gastos no se pueden crear, cambiar ni anular (el reparto queda como esta). La fecha de pago y el link del soporte si se pueden
-        completar.
+        completar. Es solo contable: el reparto a socios se aprueba carro por carro y no depende de este cierre. Lo ya repartido no cambia si abres un mes.
       </div>
       <table className="tabla">
         <tbody>
