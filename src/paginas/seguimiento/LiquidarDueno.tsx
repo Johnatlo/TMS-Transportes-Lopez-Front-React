@@ -11,6 +11,10 @@
  * descontado; se marcan los que se descuentan ahora y los demas quedan para la
  * siguiente liquidacion.
  *
+ * Salen los viajes sin fecha de pago al dueno y los que ya la tienen (la fecha
+ * en que se le va a pagar, de los ultimos 30 dias o futura) pero no estan en
+ * ninguna liquidacion; se filtran por esa fecha.
+ *
  * Los conceptos que se van escribiendo quedan como borrador en este navegador
  * hasta que se registra.
  */
@@ -84,8 +88,13 @@ export default function LiquidarDueno({
   const historial = useDatos(() => apiSeguimiento.liquidacionesDuenos(), []);
   const [grupo, setGrupo] = useState(grupoInicial);
   const [nombre, setNombre] = useState(grupoInicial);
+  // Viajes ya liquidados (en cualquier liquidacion) y desde cuando se tienen en cuenta las fechas de pago.
+  const liquidados = new Set((historial.datos ?? []).flatMap((l) => l.filas.map((f) => f.id)));
+  const desdePago = new Date(Date.parse(`${hoyColombia()}T12:00:00Z`) - 30 * 86_400_000).toISOString().slice(0, 10);
   const sinPagar = (g: string) =>
-    filas.filter((f) => f.grupo === g && !f.fechaPagoBeneficiario && f.valorEmpresa > 0).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+    filas
+      .filter((f) => f.grupo === g && f.valorEmpresa > 0 && !liquidados.has(f.id) && (!f.fechaPagoBeneficiario || f.fechaPagoBeneficiario >= desdePago))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
   /** Marcados de entrada: los que el cliente ya pago. */
   const cobrados = (g: string) =>
     new Set(
@@ -112,11 +121,11 @@ export default function LiquidarDueno({
   useEffect(() => guardarBorrador(grupo, escritos), [grupo, escritos]);
 
   const placasGrupo = [...new Set(sinPagar(grupo).map((f) => f.placa))].sort();
-  // Por el pago del cliente: "" = todos, "-" = sin cobrar, o una fecha de pago.
-  const [pagoCliente, setPagoCliente] = useState("");
+  // Por la fecha de pago al dueno: "" = todos, "-" = sin fecha, o una fecha.
+  const [pagoDueno, setPagoDueno] = useState("");
   const delCarro = sinPagar(grupo).filter((f) => !placa || f.placa === placa);
-  const fechasPago = [...new Set(delCarro.map((f) => f.fechaPagoEmpresa).filter((x): x is string => !!x))].sort().reverse();
-  const viajes = delCarro.filter((f) => !pagoCliente || (pagoCliente === "-" ? !f.fechaPagoEmpresa : f.fechaPagoEmpresa === pagoCliente));
+  const fechasPago = [...new Set(delCarro.map((f) => f.fechaPagoBeneficiario).filter((x): x is string => !!x))].sort().reverse();
+  const viajes = delCarro.filter((f) => !pagoDueno || (pagoDueno === "-" ? !f.fechaPagoBeneficiario : f.fechaPagoBeneficiario === pagoDueno));
   const todosVisibles = viajes.length > 0 && viajes.every((v) => marcados.has(v.id));
   const elegidos = viajes.filter((v) => marcados.has(v.id));
   // Con un carro elegido: sus liquidaciones (de ahi sale su saldo pendiente); si no, las del grupo.
@@ -149,7 +158,7 @@ export default function LiquidarDueno({
     setGrupo(g);
     setNombre(g);
     setPlaca("");
-    setPagoCliente("");
+    setPagoDueno("");
     setMarcados(cobrados(g));
     setEscritos(leerBorrador(g));
     setPagado("");
@@ -166,6 +175,15 @@ export default function LiquidarDueno({
   const todosGastos = gastosVisibles.length > 0 && gastosElegidos.length === gastosVisibles.length;
   const totalGastosPendientes = gastosVisibles.reduce((s, g) => s + g.pendiente, 0);
   const totalGastosElegidos = gastosElegidos.reduce((s, g) => s + g.pendiente, 0);
+
+  /** Filtra por la fecha de pago al dueno: con una fecha, se marcan esos viajes y la liquidacion va con esa fecha. */
+  function elegirPagoDueno(p: string) {
+    setPagoDueno(p);
+    if (p && p !== "-") {
+      setFecha(p);
+      setMarcados(new Set(delCarro.filter((f) => f.fechaPagoBeneficiario === p).map((f) => f.id)));
+    }
+  }
 
   /** Liquida solo un carro del grupo: sus viajes cobrados, y a su nombre. */
   function elegirPlaca(p: string) {
@@ -288,13 +306,13 @@ export default function LiquidarDueno({
           <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
         </div>
         <div>
-          <label>Pago del cliente</label>
-          <select value={pagoCliente} onChange={(e) => setPagoCliente(e.target.value)}>
+          <label>Pago al dueno</label>
+          <select value={pagoDueno} onChange={(e) => elegirPagoDueno(e.target.value)}>
             <option value="">Todos</option>
-            <option value="-">Sin cobrar</option>
+            <option value="-">Sin fecha de pago</option>
             {fechasPago.map((f) => (
               <option key={f} value={f}>
-                Pagados el {fechaCorta(f)}
+                Pago del {fechaCorta(f)}
               </option>
             ))}
           </select>
@@ -332,6 +350,7 @@ export default function LiquidarDueno({
               <th className="num">Anticipo</th>
               <th className="num">Saldo</th>
               <th>Pago del cliente</th>
+              <th>Pago al dueno</th>
             </tr>
           </thead>
           <tbody>
@@ -351,12 +370,13 @@ export default function LiquidarDueno({
                 <td className="num">{moneda(v.anticipo)}</td>
                 <td className="num">{moneda(v.saldoBeneficiario + v.otrosDescuentos)}</td>
                 <td>{v.fechaPagoEmpresa ? fechaCorta(v.fechaPagoEmpresa) : <Pastilla tono="aviso">Sin cobrar</Pastilla>}</td>
+                <td>{v.fechaPagoBeneficiario ? fechaCorta(v.fechaPagoBeneficiario) : <span className="dato-sec">Sin fecha</span>}</td>
               </tr>
             ))}
             {viajes.length === 0 && (
               <tr>
-                <td colSpan={10} className="empty-row">
-                  {pagoCliente ? "No hay viajes sin pagar al dueno con ese pago del cliente." : "Este grupo no tiene viajes con flete sin pagar al dueno."}
+                <td colSpan={11} className="empty-row">
+                  {pagoDueno ? "No hay viajes sin liquidar con esa fecha de pago al dueno." : "Este grupo no tiene viajes con flete sin pagar al dueno."}
                 </td>
               </tr>
             )}
@@ -573,8 +593,9 @@ export default function LiquidarDueno({
         </>
       )}
       <div className="dato-sec" style={{ marginTop: "0.5rem" }}>
-        Salen los viajes con flete sin pagar al dueno; vienen marcados los que el cliente ya pago. "Registrar pago" les pone esta fecha de pago, deja los gastos
-        marcados como descontados y guarda la liquidacion.
+        Salen los viajes con flete que no estan en ninguna liquidacion: sin fecha de pago al dueno o con una de los ultimos 30 dias. Al filtrar por una fecha de
+        pago se marcan esos viajes. "Registrar pago" les pone la fecha de la liquidacion, deja los gastos marcados como descontados y guarda la liquidacion; si
+        se anula, cada viaje vuelve a la fecha que tenia.
       </div>
     </Modal>
   );

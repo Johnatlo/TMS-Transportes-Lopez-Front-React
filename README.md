@@ -4636,6 +4636,10 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 > descontado; se marcan los que se descuentan ahora y los demas quedan para la
 > siguiente liquidacion.
 >
+> Salen los viajes sin fecha de pago al dueno y los que ya la tienen (la fecha
+> en que se le va a pagar, de los ultimos 30 dias o futura) pero no estan en
+> ninguna liquidacion; se filtran por esa fecha.
+>
 > Los conceptos que se van escribiendo quedan como borrador en este navegador
 > hasta que se registra.
 
