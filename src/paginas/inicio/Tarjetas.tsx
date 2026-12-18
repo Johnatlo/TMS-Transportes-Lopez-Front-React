@@ -9,12 +9,13 @@ import { api, soloDia } from "../../api/cliente";
 import MapaSeguimiento from "../../componentes/MapaSeguimiento";
 import MapaGps from "../../componentes/MapaGps";
 import UbicacionGps from "../../componentes/UbicacionGps";
+import TrayectoGps from "../../componentes/TrayectoGps";
 import { FILTROS_GPS, filtrarGps, haceCuanto, placaConGuion, type FiltroGps } from "../../componentes/reglasGps";
 import { useDatos } from "../../ganchos/useDatos";
 import { useSesion } from "../../ganchos/useSesion";
 import { IconoCamion, IconoCheck, IconoConductores, IconoDocumento, IconoFlecha } from "../../componentes/Iconos";
 import { etiquetaVariacion, Ficha } from "./FichaInicio";
-import type { AlertaDocumento, Conductor, Viaje } from "../../api/tipos";
+import type { AlertaDocumento, Conductor, Trayecto, Viaje } from "../../api/tipos";
 import { useInicio } from "./DatosInicio";
 import { Esqueleto, Marco } from "./MarcoTarjeta";
 import { claseEstado, claveDia, diaMes, estadoViaje, hora, ruta, variacion, type Semana } from "./reglasInicio";
@@ -421,6 +422,8 @@ function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.
   const { usuario } = useSesion();
   const [filtro, setFiltro] = useState<FiltroGps>("TODOS");
   const [elegida, setElegida] = useState<string | null>(null);
+  const [trayecto, setTrayecto] = useState<Trayecto | null>(null);
+  const [foco, setFoco] = useState<[number, number] | null>(null);
   const visibles = useMemo(() => filtrarGps(datos.unidades, filtro), [datos.unidades, filtro]);
   const carro = datos.unidades.find((u) => u.placa === elegida) ?? null;
   const c = datos.conexion;
@@ -447,12 +450,13 @@ function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.
         </select>
       </div>
       <div className="tarjeta-inicio-mapa">
-        <MapaGps unidades={visibles} sitios={datos.sitios} seleccionada={elegida} alSeleccionar={setElegida} />
+        <MapaGps unidades={visibles} sitios={datos.sitios} trayecto={trayecto} foco={foco} seleccionada={elegida} alSeleccionar={setElegida} />
       </div>
       {carro?.vehiculoId && (
         <div className="mapa-gps-elegido">
           <strong>{placaConGuion(carro.placa)}</strong>
           <UbicacionGps vehiculoId={carro.vehiculoId} />
+          <TrayectoGps key={carro.vehiculoId} vehiculoId={carro.vehiculoId} alCargar={setTrayecto} alElegir={(p) => setFoco([p.latitud, p.longitud])} />
           <button type="button" className="btn-link" onClick={() => setElegida(null)}>
             Cerrar
           </button>

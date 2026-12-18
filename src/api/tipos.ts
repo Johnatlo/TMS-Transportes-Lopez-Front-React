@@ -131,6 +131,36 @@ export interface UnidadGps {
   puntoSatrack: string | null;
 }
 
+/** Una parada del trayecto (el arranque es una ventana: Satrack reporta cada 5 minutos o mas). */
+export interface ParadaGps {
+  latitud: number;
+  longitud: number;
+  ciudad: string | null;
+  direccion: string | null;
+  /** Desde cuando estaba ahi. */
+  llegada: string;
+  /** Si la llegada es precisa (minutos en el mismo sitio de Satrack) o la primera lectura quieta. */
+  llegadaPrecisa: boolean;
+  /** Arranco despues de esta hora (ultima lectura quieta)... */
+  arranqueDesde: string;
+  /** ...y antes de esta (primera en movimiento); null si sigue ahi. */
+  arranqueHasta: string | null;
+  minutos: number;
+  apagado: boolean;
+  cerca: UnidadGps["cerca"];
+}
+
+/** El recorrido de un vehiculo entre dos fechas y sus paradas. */
+export interface Trayecto {
+  placa: string;
+  desde: string;
+  hasta: string;
+  puntos: Array<{ latitud: number; longitud: number; fecha: string; velocidad: number | null }>;
+  paradas: ParadaGps[];
+  /** Kilometros recorridos segun el odometro. */
+  km: number | null;
+}
+
 /** Un sitio nuestro en el mapa (remitente o destinatario con coordenadas). */
 export interface SitioGps {
   id: number;

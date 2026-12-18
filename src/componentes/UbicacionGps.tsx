@@ -2,7 +2,8 @@
  * Ubicacion de un vehiculo segun Satrack, con "Actualizar ahora".
  *
  * - compacta: una linea (para el despacho): donde esta, estado y hace cuanto.
- * - con mapa: el mapa pequeno y los datos (para el perfil del vehiculo).
+ * - con mapa: el mapa pequeno, los datos y el trayecto con sus paradas
+ *   (para el perfil del vehiculo).
  *
  * "Actualizar ahora" pide esa placa a Satrack; el servidor deja maximo una
  * consulta cada 30 segundos por placa (si varios oprimen, va una sola). Si
@@ -11,9 +12,10 @@
  */
 import { useEffect, useState } from "react";
 import { api } from "../api/cliente";
-import type { GpsVehiculo } from "../api/tipos";
+import type { GpsVehiculo, Trayecto } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
 import MapaGps from "./MapaGps";
+import TrayectoGps from "./TrayectoGps";
 import { ESTADOS_GPS, haceCuanto, lugarGps, textoCerca, tiempoQuieto } from "./reglasGps";
 
 /** Se refresca solo desde SOFI (no consulta a Satrack) cada minuto. */
@@ -26,6 +28,8 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
   const [actualizando, setActualizando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [ahora, setAhora] = useState(() => new Date());
+  const [trayecto, setTrayecto] = useState<Trayecto | null>(null);
+  const [foco, setFoco] = useState<[number, number] | null>(null);
   const { recargar } = lectura;
 
   useEffect(() => {
@@ -101,7 +105,7 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
   return (
     <div className="ubicacion-gps-mapa">
       <div className="ubicacion-gps-plano">
-        <MapaGps unidades={[u]} seleccionada={u.placa} />
+        <MapaGps unidades={[u]} seleccionada={u.placa} trayecto={trayecto} foco={foco} />
       </div>
       <dl className="resumen-vehiculo">
         <div>
@@ -153,6 +157,8 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
         {d?.conexion.simulado && <span className="dato-sec"> · datos simulados (este equipo no tiene las credenciales de Satrack)</span>}
       </div>
       {avisos}
+      <h4 className="trayecto-gps-titulo">Trayecto y paradas</h4>
+      <TrayectoGps vehiculoId={vehiculoId} alCargar={setTrayecto} alElegir={(p) => setFoco([p.latitud, p.longitud])} />
     </div>
   );
 }

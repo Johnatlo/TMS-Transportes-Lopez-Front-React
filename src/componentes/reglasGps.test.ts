@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { UnidadGps } from "../api/tipos";
-import { filtrarGps, haceCuanto, iconoEtiqueta, iconoFlecha, lugarGps, placaConGuion, tarjetaGps, textoCerca, tiempoQuieto } from "./reglasGps";
+import {
+  filtrarGps,
+  haceCuanto,
+  horaGps,
+  iconoEtiqueta,
+  iconoFlecha,
+  lugarGps,
+  lugarParada,
+  placaConGuion,
+  tarjetaGps,
+  textoArranque,
+  textoCerca,
+  tiempoQuieto,
+} from "./reglasGps";
 
 const unidad = (extra: Partial<UnidadGps> = {}): UnidadGps => ({
   placa: "XJB207",
@@ -91,5 +104,20 @@ describe("reglas del GPS", () => {
     expect(t).toContain("Manifiesto 7220 · Itagui - Cali");
     expect(t).toContain("&lt;b&gt;Calle&lt;/b&gt;");
     expect(t).not.toContain("<b>Calle");
+  });
+});
+
+describe("trayecto", () => {
+  it("horas de Colombia y el arranque como ventana", () => {
+    expect(horaGps("2026-12-18T18:01:00Z")).toBe("18/12 13:01");
+    expect(textoArranque({ arranqueDesde: "2026-12-18T18:01:00Z", arranqueHasta: "2026-12-18T18:24:00Z" })).toBe("Arranco entre 18/12 13:01 y 13:24");
+    expect(textoArranque({ arranqueDesde: "2026-12-19T04:50:00Z", arranqueHasta: "2026-12-19T05:10:00Z" })).toBe("Arranco entre 18/12 23:50 y 19/12 00:10");
+    expect(textoArranque({ arranqueDesde: "2026-12-18T18:23:30Z", arranqueHasta: "2026-12-18T18:24:00Z" })).toBe("Arranco a las 18/12 13:24");
+    expect(textoArranque({ arranqueDesde: "2026-12-18T18:01:00Z", arranqueHasta: null })).toBe("Sigue ahi");
+  });
+  it("lugar de la parada: nuestro sitio o la direccion", () => {
+    expect(lugarParada({ cerca: { nombre: "Planta A", metros: 20, papel: "CARGUE" }, direccion: "Calle 1", ciudad: "Itagui" })).toBe("En Planta A (cargue)");
+    expect(lugarParada({ cerca: null, direccion: "Calle 1", ciudad: "Itagui" })).toBe("Calle 1, Itagui");
+    expect(lugarParada({ cerca: null, direccion: null, ciudad: null })).toBe("Sin direccion");
   });
 });

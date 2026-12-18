@@ -6,6 +6,8 @@
  *   reglasGps.ts. Tarjeta del carro al pasar el mouse; clic = elegirlo.
  * - Nuestros sitios (remitentes y destinatarios con coordenadas) como
  *   cuadritos violeta con su nombre, desde ZOOM_SITIOS.
+ * - El trayecto de un carro (si se da): la linea del recorrido y las paradas
+ *   numeradas; al llegar uno nuevo, el mapa lo encuadra. foco centra un punto.
  * - Boton Mapa / Satelite (imagenes de Esri con los nombres de lugares encima).
  *
  * Encuadra los carros solo cuando cambia cuales se muestran (no en cada
@@ -15,8 +17,8 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { SitioGps, UnidadGps } from "../api/tipos";
-import { ESTADOS_GPS, iconoEtiqueta, iconoFlecha, placaConGuion, tarjetaGps, textoCerca } from "./reglasGps";
+import type { SitioGps, Trayecto, UnidadGps } from "../api/tipos";
+import { ESTADOS_GPS, horaGps, iconoEtiqueta, iconoFlecha, lugarParada, placaConGuion, tarjetaGps, textoArranque, textoCerca, tiempoQuieto } from "./reglasGps";
 
 /** Desde este zoom el carro se ve con la etiqueta de la placa. */
 const ZOOM_ETIQUETA = 12;
@@ -32,12 +34,18 @@ const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<"
 export default function MapaGps({
   unidades,
   sitios = [],
+  trayecto = null,
+  foco = null,
   seleccionada,
   alSeleccionar,
   zoomUno = 14,
 }: {
   unidades: UnidadGps[];
   sitios?: SitioGps[];
+  /** Recorrido y paradas de un carro. */
+  trayecto?: Trayecto | null;
+  /** Punto a centrar (por ejemplo la parada tocada en la lista). */
+  foco?: [number, number] | null;
   seleccionada?: string | null;
   alSeleccionar?: (placa: string) => void;
   /** Zoom cuando hay un solo carro. */
@@ -47,6 +55,7 @@ export default function MapaGps({
   const mapa = useRef<L.Map | null>(null);
   const capaCarros = useRef<L.LayerGroup | null>(null);
   const capaSitios = useRef<L.LayerGroup | null>(null);
+  const capaTrayecto = useRef<L.LayerGroup | null>(null);
   const encuadrado = useRef("");
   const elegir = useRef(alSeleccionar);
   elegir.current = alSeleccionar;
@@ -67,7 +76,9 @@ export default function MapaGps({
     L.control.layers({ Mapa: calles, Satelite: satelite }, undefined, { position: "topright" }).addTo(m);
     // Los sitios van en su propia capa, debajo de los carros.
     m.createPane("sitiosGps").style.zIndex = "450";
+    m.createPane("paradasGps").style.zIndex = "550";
     capaSitios.current = L.layerGroup().addTo(m);
+    capaTrayecto.current = L.layerGroup().addTo(m);
     capaCarros.current = L.layerGroup().addTo(m);
     mapa.current = m;
     m.on("zoomend", () => setZoom(m.getZoom()));
@@ -79,6 +90,7 @@ export default function MapaGps({
       mapa.current = null;
       capaCarros.current = null;
       capaSitios.current = null;
+      capaTrayecto.current = null;
       encuadrado.current = "";
     };
   }, []);
@@ -103,6 +115,44 @@ export default function MapaGps({
         .addTo(g);
     }
   }, [sitios, zoom]);
+
+  // El trayecto: la linea del recorrido y las paradas numeradas; encuadra al llegar uno nuevo.
+  const trayectoClave = trayecto ? `${trayecto.placa}|${trayecto.desde}|${trayecto.hasta}` : "";
+  useEffect(() => {
+    const m = mapa.current;
+    const g = capaTrayecto.current;
+    if (!m || !g) return;
+    g.clearLayers();
+    if (!trayecto?.puntos.length) return;
+    const linea = L.polyline(
+      trayecto.puntos.map((p) => [p.latitud, p.longitud] as [number, number]),
+      { color: "#7c2fc4", weight: 4, opacity: 0.8 },
+    ).addTo(g);
+    const primero = trayecto.puntos[0];
+    L.circleMarker([primero.latitud, primero.longitud], { radius: 5, color: "#fff", weight: 2, fillColor: "#7c2fc4", fillOpacity: 1, pane: "paradasGps" })
+      .bindTooltip(`Inicio del rango: ${horaGps(primero.fecha)}`, { direction: "top", className: "tooltip-carro tooltip-corta" })
+      .addTo(g);
+    trayecto.paradas.forEach((p, i) => {
+      L.marker([p.latitud, p.longitud], {
+        icon: L.divIcon({ className: "parada-gps", html: `<span>${i + 1}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] }),
+        pane: "paradasGps",
+      })
+        .bindTooltip(
+          `<strong>${i + 1}. ${escapar(lugarParada(p))}</strong><br>Llego ${p.llegadaPrecisa ? "" : "~"}${horaGps(p.llegada)}<br>${escapar(textoArranque(p))}<br>Detenido ${
+            tiempoQuieto(p.minutos) || "menos de 1 min"
+          }${p.apagado ? " · apago el motor" : ""}`,
+          { direction: "top", className: "tooltip-carro tooltip-corta", offset: [0, -8] },
+        )
+        .addTo(g);
+    });
+    m.fitBounds(linea.getBounds(), { padding: [24, 24], maxZoom: 15 });
+    // Solo al cambiar de trayecto (placa o rango), no al recargar el mismo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trayectoClave, trayecto?.paradas.length]);
+
+  useEffect(() => {
+    if (foco && mapa.current) mapa.current.setView(foco, Math.max(mapa.current.getZoom(), 15));
+  }, [foco]);
 
   useEffect(() => {
     const m = mapa.current;
@@ -139,13 +189,14 @@ export default function MapaGps({
       .map((u) => u.placa)
       .sort()
       .join(",");
-    if (clave !== encuadrado.current) {
+    if (clave !== encuadrado.current && !trayectoClave) {
       encuadrado.current = clave;
       if (unidades.length === 1) m.setView([unidades[0].latitud, unidades[0].longitud], zoomUno);
       else if (unidades.length > 1)
         m.fitBounds(L.latLngBounds(unidades.map((u) => [u.latitud, u.longitud] as [number, number])), { padding: [28, 28], maxZoom: 11 });
       else m.setView([4.6, -74.1], 5);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unidades, seleccionada, zoomUno, zoom]);
 
   // Centra el carro elegido desde afuera (por ejemplo al buscar su placa).

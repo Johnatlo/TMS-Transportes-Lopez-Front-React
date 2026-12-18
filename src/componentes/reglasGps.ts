@@ -3,7 +3,7 @@
  * color y nombre de cada estado, "hace cuanto", filtros del mapa y la
  * tarjeta del carro al pasar el mouse.
  */
-import type { EstadoGps, UnidadGps } from "../api/tipos";
+import type { EstadoGps, ParadaGps, UnidadGps } from "../api/tipos";
 
 /** Color del punto y nombre de cada estado. */
 export const ESTADOS_GPS: Record<EstadoGps, { color: string; nombre: string }> = {
@@ -31,6 +31,30 @@ export function tiempoQuieto(min: number | null | undefined): string {
   if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
   return h < 48 ? `${h} h${m % 60 ? ` ${m % 60} min` : ""}` : `${Math.floor(h / 24)} dias`;
+}
+
+/** Fecha y hora de Colombia corta: "18/12 13:24". */
+export const horaGps = (iso: string) =>
+  new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(new Date(iso))
+    .replace(",", "");
+
+/** Solo la hora de Colombia: "13:24". */
+const soloHora = (iso: string) =>
+  new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+
+/** Cuando arranco: "Arranco entre 18/12 13:01 y 13:24", "Arranco a las 18/12 13:24" o "Sigue ahi". */
+export function textoArranque(p: Pick<ParadaGps, "arranqueDesde" | "arranqueHasta">): string {
+  if (!p.arranqueHasta) return "Sigue ahi";
+  const min = (Date.parse(p.arranqueHasta) - Date.parse(p.arranqueDesde)) / 60_000;
+  if (min <= 1) return `Arranco a las ${horaGps(p.arranqueHasta)}`;
+  const mismoDia = horaGps(p.arranqueDesde).slice(0, 5) === horaGps(p.arranqueHasta).slice(0, 5);
+  return `Arranco entre ${horaGps(p.arranqueDesde)} y ${mismoDia ? soloHora(p.arranqueHasta) : horaGps(p.arranqueHasta)}`;
+}
+
+/** Donde fue la parada: nuestro sitio cercano o la direccion y ciudad. */
+export function lugarParada(p: Pick<ParadaGps, "cerca" | "direccion" | "ciudad">): string {
+  return textoCerca({ cerca: p.cerca, puntoSatrack: null }) || [p.direccion, p.ciudad].filter(Boolean).join(", ") || "Sin direccion";
 }
 
 /** Filtros del mapa. */

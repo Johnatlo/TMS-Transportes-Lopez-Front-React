@@ -16,6 +16,7 @@ import type {
   ConexionGps,
   GpsVehiculo,
   SitioGps,
+  Trayecto,
   UnidadGps,
   Conductor,
   DatosRndc,
@@ -458,6 +459,9 @@ export const api = {
   getGpsFlota: () => get<{ conexion: ConexionGps; unidades: UnidadGps[]; sitios: SitioGps[] }>("/gps/flota"),
   /** Ultima posicion de un vehiculo y cada cuanto reporta. */
   getGpsVehiculo: (id: number) => get<GpsVehiculo>(`/gps/vehiculos/${id}`),
+  /** Recorrido y paradas de un vehiculo entre dos fechas (del historial de SOFI, no consulta a Satrack). */
+  getGpsTrayecto: (id: number, desde: string, hasta: string, minimo: number) =>
+    get<Trayecto>(`/gps/vehiculos/${id}/trayecto?${new URLSearchParams({ desde, hasta, minimo: String(minimo) })}`),
   /** "Actualizar ahora": consulta esa placa en Satrack (maximo una vez cada 30 segundos). */
   actualizarGps: (id: number) => post<GpsVehiculo>(`/gps/vehiculos/${id}/actualizar`, {}),
 

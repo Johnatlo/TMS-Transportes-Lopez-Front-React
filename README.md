@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1114 funciones, componentes, métodos y rutas en 166 archivos._
+_1121 funciones, componentes, métodos y rutas en 167 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (329)
+- [`src/api/cliente.ts`](#srcapiclientets) (330)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -212,6 +212,7 @@ _1114 funciones, componentes, métodos y rutas en 166 archivos._
 - [`src/componentes/Seccion.tsx`](#srccomponentessecciontsx) (1)
 - [`src/componentes/Shell.tsx`](#srccomponentesshelltsx) (6)
 - [`src/componentes/TablaDatos.tsx`](#srccomponentestabladatostsx) (21)
+- [`src/componentes/TrayectoGps.tsx`](#srccomponentestrayectogpstsx) (2)
 - [`src/componentes/UbicacionGps.tsx`](#srccomponentesubicaciongpstsx) (1)
 - [`src/componentes/clicFuera.ts`](#srccomponentesclicfuerats) (1)
 - [`src/componentes/excelConsecutivos.ts`](#srccomponentesexcelconsecutivosts) (9)
@@ -220,7 +221,7 @@ _1114 funciones, componentes, métodos y rutas en 166 archivos._
 - [`src/componentes/flotante.ts`](#srccomponentesflotantets) (2)
 - [`src/componentes/mesDeFecha.ts`](#srccomponentesmesdefechats) (1)
 - [`src/componentes/periodos.ts`](#srccomponentesperiodosts) (4)
-- [`src/componentes/reglasGps.ts`](#srccomponentesreglasgpsts) (10)
+- [`src/componentes/reglasGps.ts`](#srccomponentesreglasgpsts) (14)
 - [`src/ganchos/useContador.ts`](#srcganchosusecontadorts) (2)
 - [`src/ganchos/useDatos.ts`](#srcganchosusedatosts) (1)
 - [`src/ganchos/useMunicipios.ts`](#srcganchosusemunicipiosts) (1)
@@ -480,6 +481,9 @@ _1114 funciones, componentes, métodos y rutas en 166 archivos._
 
   - **`api.getGpsVehiculo(id)`** · _método_
     Ultima posicion de un vehiculo y cada cuanto reporta.
+
+  - **`api.getGpsTrayecto(id, desde, hasta, minimo)`** · _método_
+    Recorrido y paradas de un vehiculo entre dos fechas (del historial de SOFI, no consulta a Satrack).
 
   - **`api.actualizarGps(id)`** · _método_
     "Actualizar ahora": consulta esa placa en Satrack (maximo una vez cada 30 segundos).
@@ -1948,6 +1952,8 @@ _1114 funciones, componentes, métodos y rutas en 166 archivos._
 >   reglasGps.ts. Tarjeta del carro al pasar el mouse; clic = elegirlo.
 > - Nuestros sitios (remitentes y destinatarios con coordenadas) como
 >   cuadritos violeta con su nombre, desde ZOOM_SITIOS.
+> - El trayecto de un carro (si se da): la linea del recorrido y las paradas
+>   numeradas; al llegar uno nuevo, el mapa lo encuadra. foco centra un punto.
 > - Boton Mapa / Satelite (imagenes de Esri con los nombres de lugares encima).
 >
 > Encuadra los carros solo cuando cambia cuales se muestran (no en cada
@@ -2197,12 +2203,28 @@ _1114 funciones, componentes, métodos y rutas en 166 archivos._
 - **`IconoExportar()`** · _componente React_
   Icono del boton Exportar.
 
+### `src/componentes/TrayectoGps.tsx`
+
+> Trayecto de un vehiculo (para planillar): el rango (ultimas horas o un dia),
+> el tiempo minimo de parada y la lista de paradas con llegada, arranque y
+> tiempo detenido. El recorrido lo dibuja el mapa de quien lo usa (alCargar).
+>
+> Sale del historial que guarda SOFI cada 5 minutos: no consulta a Satrack.
+> Por eso el arranque se da como una ventana ("entre 13:01 y 13:24").
+
+- **`diaColombia(dia)`** · _función_
+  Inicio y fin (ISO) de un dia de Colombia (UTC-5, sin horario de verano).
+
+- **`TrayectoGps({...})`** · _componente React_
+  El trayecto con sus paradas; alCargar recibe el recorrido para el mapa y alElegir la parada tocada.
+
 ### `src/componentes/UbicacionGps.tsx`
 
 > Ubicacion de un vehiculo segun Satrack, con "Actualizar ahora".
 >
 > - compacta: una linea (para el despacho): donde esta, estado y hace cuanto.
-> - con mapa: el mapa pequeno y los datos (para el perfil del vehiculo).
+> - con mapa: el mapa pequeno, los datos y el trayecto con sus paradas
+>   (para el perfil del vehiculo).
 >
 > "Actualizar ahora" pide esa placa a Satrack; el servidor deja maximo una
 > consulta cada 30 segundos por placa (si varios oprimen, va una sola). Si
@@ -2367,6 +2389,18 @@ _1114 funciones, componentes, métodos y rutas en 166 archivos._
 
 - **`tiempoQuieto(min)`** · _función_
   Minutos en el mismo sitio en texto ("45 min", "3 h 20 min"); vacio si se esta moviendo.
+
+- **`horaGps(iso)`** · _función_
+  Fecha y hora de Colombia corta: "18/12 13:24".
+
+- **`soloHora(iso)`** · _función_
+  Solo la hora de Colombia: "13:24".
+
+- **`textoArranque(p)`** · _función_
+  Cuando arranco: "Arranco entre 18/12 13:01 y 13:24", "Arranco a las 18/12 13:24" o "Sigue ahi".
+
+- **`lugarParada(p)`** · _función_
+  Donde fue la parada: nuestro sitio cercano o la direccion y ciudad.
 
 - **`filtrarGps(unidades, filtro)`** · _función_
   Los carros que deja ver el filtro.

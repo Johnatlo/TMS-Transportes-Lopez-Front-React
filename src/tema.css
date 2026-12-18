@@ -4886,3 +4886,90 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
   width: 200px;
   text-align: center;
 }
+
+/* GPS: trayecto y paradas (para planillar). */
+.parada-gps {
+  background: none;
+  border: none;
+}
+.parada-gps span,
+.parada-gps-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3b2a5c;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(31, 27, 46, 0.4);
+  font: 700 11px/1 Inter, system-ui, sans-serif;
+  box-sizing: border-box;
+  flex: none;
+}
+.trayecto-gps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.trayecto-gps-titulo {
+  margin: 1rem 0 0;
+}
+.trayecto-gps-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+.trayecto-gps-barra label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.paradas-gps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.paradas-gps button {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.5rem 0.6rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.paradas-gps button:hover {
+  border-color: #a855f7;
+}
+.parada-gps-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.trayecto-gps-barra label {
+  white-space: nowrap;
+}
+.trayecto-gps-barra input,
+.trayecto-gps-barra select {
+  width: auto;
+  min-width: 0;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+}
