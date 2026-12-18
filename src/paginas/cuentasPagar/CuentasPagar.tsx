@@ -100,6 +100,8 @@ export default function CuentasPagar() {
       titulo: "Proveedor",
       filtrable: true,
       valor: (f) => f.proveedor,
+      // El numero y la descripcion se ven debajo del proveedor: tambien se buscan.
+      buscar: (f) => `${f.numero} ${f.descripcion ?? ""}`,
       celda: (f) => (
         <>
           <span className="principal">{f.proveedor}</span>

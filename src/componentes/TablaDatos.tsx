@@ -371,17 +371,22 @@ export default function TablaDatos<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base, columnas, filtrosSinColumna]);
 
+  /** Si la fila tiene el texto buscado (q ya sin tildes) en algun valor o texto de busqueda. */
+  const coincide = (f: T, q: string) =>
+    conValor.some((c) => contieneBusqueda(texto(c.valor!(f)), q)) || conBuscar.some((c) => contieneBusqueda(texto(c.buscar!(f)), q));
+
+  /** Si la fila pasa los filtros puestos. */
+  const pasaFiltros = (f: T) =>
+    Object.entries(filtros).every(([id, v]) => {
+      if (!v?.length) return true;
+      const filtro = filtrables.find((c) => c.id === id);
+      return filtro ? v.includes(texto(filtro.valor(f))) : true;
+    });
+
   const visibles = useMemo(() => {
     const q = sinTildes(busqueda.trim());
-    let r = base.filter((f) =>
-      Object.entries(filtros).every(([id, v]) => {
-        if (!v?.length) return true;
-        const filtro = filtrables.find((c) => c.id === id);
-        return filtro ? v.includes(texto(filtro.valor(f))) : true;
-      }),
-    );
-    if (q)
-      r = r.filter((f) => conValor.some((c) => contieneBusqueda(texto(c.valor!(f)), q)) || conBuscar.some((c) => contieneBusqueda(texto(c.buscar!(f)), q)));
+    let r = base.filter(pasaFiltros);
+    if (q) r = r.filter((f) => coincide(f, q));
     if (orden) {
       const col = columnas.find((c) => c.id === orden.id);
       if (col?.valor) {
@@ -396,6 +401,17 @@ export default function TablaDatos<T>({
     return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base, busqueda, filtros, orden, columnas, filtrosSinColumna]);
+
+  // Busqueda sin resultados en esta pestana: en cuales otras si hay (por ejemplo una factura ya pagada buscada en "Por pagar").
+  const enOtrasPestanas = useMemo(() => {
+    const q = sinTildes(busqueda.trim());
+    if (!q || visibles.length || !pestanas) return [];
+    return pestanas
+      .filter((p) => p.id !== pestana)
+      .map((p) => ({ id: p.id, etiqueta: p.etiqueta, cuantas: (porPestana.get(p.id) ?? []).filter((f) => pasaFiltros(f) && coincide(f, q)).length }))
+      .filter((p) => p.cuantas > 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibles, busqueda, pestana, porPestana, filtros]);
 
   // Quien usa la tabla puede sumar lo filtrado (p. ej. el total de los gastos que se ven).
   useEffect(() => {
@@ -714,6 +730,16 @@ export default function TablaDatos<T>({
               <tr>
                 <td colSpan={cols.length + (hayOcultas ? 1 : 0)} className="empty-row">
                   {vacio}
+                  {enOtrasPestanas.length > 0 && (
+                    <span className="buscar-otras-pestanas">
+                      Con esta busqueda hay resultados en:
+                      {enOtrasPestanas.map((p) => (
+                        <button key={p.id} type="button" className="chip-gps" onClick={() => setPestana(p.id)}>
+                          {p.etiqueta} {p.cuantas}
+                        </button>
+                      ))}
+                    </span>
+                  )}
                 </td>
               </tr>
             )}

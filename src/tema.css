@@ -4973,3 +4973,13 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
   padding: 0.25rem 0.4rem;
   font-size: 0.85rem;
 }
+
+/* Tabla: busqueda sin resultados en la pestana actual, pero si en otras. */
+.buscar-otras-pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
