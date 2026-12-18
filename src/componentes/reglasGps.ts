@@ -62,17 +62,62 @@ function escapar(t: string): string {
   return t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+/** "En Planta A (cargue)" o "A 300 m de Bodega B"; vacio si no esta cerca de ninguno de nuestros sitios. */
+export function textoCerca(u: Pick<UnidadGps, "cerca" | "puntoSatrack">): string {
+  const c = u.cerca;
+  if (c) {
+    const papel = c.papel === "CARGUE" ? " (cargue)" : c.papel === "DESCARGUE" ? " (descargue)" : "";
+    return c.metros < 150
+      ? `En ${c.nombre}${papel}`
+      : `A ${c.metros >= 1000 ? `${(c.metros / 1000).toFixed(1).replace(".", ",")} km` : `${Math.round(c.metros / 10) * 10} m`} de ${c.nombre}${papel}`;
+  }
+  return u.puntoSatrack ? `En ${u.puntoSatrack}` : "";
+}
+
 /** Donde esta, en una linea: "Viterbo, Caldas · Aut Conexion Pacifico 3". */
 export function lugarGps(u: Pick<UnidadGps, "ciudad" | "departamento" | "direccion">): string {
   const ciudad = [u.ciudad, u.departamento].filter(Boolean).join(", ");
   return [ciudad, u.direccion].filter(Boolean).join(" · ") || "Sin direccion";
 }
 
+/**
+ * Icono A, la flecha de rumbo: circulo del color del estado con anillo
+ * violeta de SOFI; flecha hacia donde va si se mueve, punto blanco si no.
+ */
+export function iconoFlecha(u: Pick<UnidadGps, "estado" | "rumbo">, elegida: boolean): string {
+  const c = ESTADOS_GPS[u.estado].color;
+  const centro =
+    u.estado === "MOVIMIENTO" && u.rumbo !== null
+      ? `<path d="M24 13 L31 31 L24 27 L17 31 Z" fill="#fff" transform="rotate(${u.rumbo} 24 24)"/>`
+      : `<circle cx="24" cy="24" r="4.5" fill="#fff"/>`;
+  return (
+    `<svg width="${elegida ? 44 : 36}" height="${elegida ? 44 : 36}" viewBox="0 0 48 48" aria-hidden="true">` +
+    `<circle cx="24" cy="24" r="21" fill="none" stroke="#a855f7" stroke-width="${elegida ? 5 : 3}" stroke-opacity="${elegida ? 0.9 : 0.55}"/>` +
+    `<circle cx="24" cy="24" r="16" fill="${c}" stroke="#fff" stroke-width="3"/>${centro}</svg>`
+  );
+}
+
+/** Icono C, la etiqueta con la placa: punto de estado con flecha pequena de rumbo y la placa. */
+export function iconoEtiqueta(u: Pick<UnidadGps, "estado" | "rumbo" | "placa">, elegida: boolean): string {
+  const c = ESTADOS_GPS[u.estado].color;
+  const centro =
+    u.estado === "MOVIMIENTO" && u.rumbo !== null
+      ? `<path d="M8 3.5 L11 11 L8 9.4 L5 11 Z" fill="#fff" transform="rotate(${u.rumbo} 8 8)"/>`
+      : `<circle cx="8" cy="8" r="2" fill="#fff"/>`;
+  return (
+    `<div class="etiqueta-gps${elegida ? " elegida" : ""}" style="border-color:${c}">` +
+    `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="${c}"/>${centro}</svg>` +
+    `<span>${escapar(placaConGuion(u.placa))}</span></div><i class="etiqueta-gps-pico" style="border-top-color:${c}"></i>`
+  );
+}
+
 /** Tarjeta del carro al pasar el mouse por el mapa (HTML para Leaflet). */
 export function tarjetaGps(u: UnidadGps, ahora: Date): string {
   const e = ESTADOS_GPS[u.estado];
   const quieto = u.estado !== "MOVIMIENTO" ? tiempoQuieto(u.minutosMismoSitio) : "";
+  const cerca = textoCerca(u);
   const filas = [
+    cerca && `<span class="carro-cerca">${escapar(cerca)}</span>`,
     `<span class="carro-estado"><i style="background:${e.color}"></i>${escapar(e.nombre)}${u.estado === "MOVIMIENTO" && u.velocidad ? ` · ${u.velocidad} km/h` : ""}</span>`,
     `<span>${escapar(lugarGps(u))}</span>`,
     quieto && `<span>En el mismo sitio hace ${escapar(quieto)}</span>`,

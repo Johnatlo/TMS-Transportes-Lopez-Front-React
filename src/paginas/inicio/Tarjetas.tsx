@@ -447,7 +447,7 @@ function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.
         </select>
       </div>
       <div className="tarjeta-inicio-mapa">
-        <MapaGps unidades={visibles} seleccionada={elegida} alSeleccionar={setElegida} />
+        <MapaGps unidades={visibles} sitios={datos.sitios} seleccionada={elegida} alSeleccionar={setElegida} />
       </div>
       {carro?.vehiculoId && (
         <div className="mapa-gps-elegido">

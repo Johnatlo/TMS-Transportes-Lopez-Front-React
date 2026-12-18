@@ -15,6 +15,7 @@ import type {
   AccesoGps,
   ConexionGps,
   GpsVehiculo,
+  SitioGps,
   UnidadGps,
   Conductor,
   DatosRndc,
@@ -454,7 +455,7 @@ export const api = {
 
   // ---------- GPS de la flota (Satrack) ----------
   /** Los carros en el mapa (terceros solo con viaje en curso) y el estado de la conexion. */
-  getGpsFlota: () => get<{ conexion: ConexionGps; unidades: UnidadGps[] }>("/gps/flota"),
+  getGpsFlota: () => get<{ conexion: ConexionGps; unidades: UnidadGps[]; sitios: SitioGps[] }>("/gps/flota"),
   /** Ultima posicion de un vehiculo y cada cuanto reporta. */
   getGpsVehiculo: (id: number) => get<GpsVehiculo>(`/gps/vehiculos/${id}`),
   /** "Actualizar ahora": consulta esa placa en Satrack (maximo una vez cada 30 segundos). */

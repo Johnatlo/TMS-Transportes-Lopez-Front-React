@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1110 funciones, componentes, métodos y rutas en 166 archivos._
+_1114 funciones, componentes, métodos y rutas en 166 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (329)
@@ -202,7 +202,7 @@ _1110 funciones, componentes, métodos y rutas en 166 archivos._
 - [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (6)
 - [`src/componentes/LinksViaje.tsx`](#srccomponenteslinksviajetsx) (3)
 - [`src/componentes/ListaMotivos.tsx`](#srccomponenteslistamotivostsx) (1)
-- [`src/componentes/MapaGps.tsx`](#srccomponentesmapagpstsx) (1)
+- [`src/componentes/MapaGps.tsx`](#srccomponentesmapagpstsx) (2)
 - [`src/componentes/MapaSeguimiento.tsx`](#srccomponentesmapaseguimientotsx) (4)
 - [`src/componentes/MenuMas.tsx`](#srccomponentesmenumastsx) (1)
 - [`src/componentes/MiniTabla.tsx`](#srccomponentesminitablatsx) (1)
@@ -220,7 +220,7 @@ _1110 funciones, componentes, métodos y rutas en 166 archivos._
 - [`src/componentes/flotante.ts`](#srccomponentesflotantets) (2)
 - [`src/componentes/mesDeFecha.ts`](#srccomponentesmesdefechats) (1)
 - [`src/componentes/periodos.ts`](#srccomponentesperiodosts) (4)
-- [`src/componentes/reglasGps.ts`](#srccomponentesreglasgpsts) (7)
+- [`src/componentes/reglasGps.ts`](#srccomponentesreglasgpsts) (10)
 - [`src/ganchos/useContador.ts`](#srcganchosusecontadorts) (2)
 - [`src/ganchos/useDatos.ts`](#srcganchosusedatosts) (1)
 - [`src/ganchos/useMunicipios.ts`](#srcganchosusemunicipiosts) (1)
@@ -1941,16 +1941,24 @@ _1110 funciones, componentes, métodos y rutas en 166 archivos._
 
 ### `src/componentes/MapaGps.tsx`
 
-> Mapa (Leaflet) con la posicion REAL de los carros segun Satrack: un punto
-> por carro con el color de su estado (ver reglasGps.ts) y su tarjeta al
-> pasar el mouse. Al hacer clic se elige el carro (alSeleccionar).
+> Mapa (Leaflet) con la posicion REAL de los carros segun Satrack.
+>
+> - Icono: lejos, la flecha de rumbo (color del estado, anillo violeta de
+>   SOFI); de cerca (zoom >= ZOOM_ETIQUETA), la etiqueta con la placa. Ver
+>   reglasGps.ts. Tarjeta del carro al pasar el mouse; clic = elegirlo.
+> - Nuestros sitios (remitentes y destinatarios con coordenadas) como
+>   cuadritos violeta con su nombre, desde ZOOM_SITIOS.
+> - Boton Mapa / Satelite (imagenes de Esri con los nombres de lugares encima).
 >
 > Encuadra los carros solo cuando cambia cuales se muestran (no en cada
 > actualizacion, para no mover el mapa mientras alguien lo mira). Al elegir
 > un carro desde afuera (seleccionada), lo centra.
 
+- **`escapar(t)`** · _función_
+  Escapa texto para la tarjeta del sitio.
+
 - **`MapaGps({...})`** · _componente React_
-  El mapa con los carros dados; seleccionada resalta y centra uno.
+  El mapa con los carros dados; seleccionada resalta y centra uno; sitios = nuestros lugares con nombre.
 
 ### `src/componentes/MapaSeguimiento.tsx`
 
@@ -2369,8 +2377,18 @@ _1110 funciones, componentes, métodos y rutas en 166 archivos._
 - **`escapar(t)`** · _función_
   Escapa texto para el HTML de la tarjeta de Leaflet.
 
+- **`textoCerca(u)`** · _función_
+  "En Planta A (cargue)" o "A 300 m de Bodega B"; vacio si no esta cerca de ninguno de nuestros sitios.
+
 - **`lugarGps(u)`** · _función_
   Donde esta, en una linea: "Viterbo, Caldas · Aut Conexion Pacifico 3".
+
+- **`iconoFlecha(u, elegida)`** · _función_
+  Icono A, la flecha de rumbo: circulo del color del estado con anillo
+  violeta de SOFI; flecha hacia donde va si se mueve, punto blanco si no.
+
+- **`iconoEtiqueta(u, elegida)`** · _función_
+  Icono C, la etiqueta con la placa: punto de estado con flecha pequena de rumbo y la placa.
 
 - **`tarjetaGps(u, ahora)`** · _función_
   Tarjeta del carro al pasar el mouse por el mapa (HTML para Leaflet).

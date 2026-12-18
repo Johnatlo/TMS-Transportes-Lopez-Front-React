@@ -123,6 +123,21 @@ export interface UnidadGps {
   /** Cuando SOFI la pidio a Satrack. */
   leidoEn: string;
   viaje: { id: number; manifiesto: string | null; ruta: string | null; cliente: string | null; conductor: string | null } | null;
+  /** Rumbo en grados (0 = norte), del sentido de Satrack. */
+  rumbo: number | null;
+  /** Uno de nuestros sitios a menos de 1,5 km (cargue o descargue si es el de su viaje). */
+  cerca: { nombre: string; metros: number; papel: "CARGUE" | "DESCARGUE" | null } | null;
+  /** Punto cliente de Satrack, si la cuenta los tiene. */
+  puntoSatrack: string | null;
+}
+
+/** Un sitio nuestro en el mapa (remitente o destinatario con coordenadas). */
+export interface SitioGps {
+  id: number;
+  nombre: string;
+  ciudad: string | null;
+  latitud: number;
+  longitud: number;
 }
 
 /** Estado de la conexion con Satrack. */

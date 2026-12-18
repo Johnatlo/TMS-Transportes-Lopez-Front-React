@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { UnidadGps } from "../api/tipos";
-import { filtrarGps, haceCuanto, lugarGps, placaConGuion, tarjetaGps, tiempoQuieto } from "./reglasGps";
+import { filtrarGps, haceCuanto, iconoEtiqueta, iconoFlecha, lugarGps, placaConGuion, tarjetaGps, textoCerca, tiempoQuieto } from "./reglasGps";
 
 const unidad = (extra: Partial<UnidadGps> = {}): UnidadGps => ({
   placa: "XJB207",
@@ -22,7 +22,26 @@ const unidad = (extra: Partial<UnidadGps> = {}): UnidadGps => ({
   estado: "MOVIMIENTO",
   leidoEn: "2026-12-18T10:34:00Z",
   viaje: null,
+  rumbo: 225,
+  cerca: null,
+  puntoSatrack: null,
   ...extra,
+});
+
+describe("iconos y sitios del GPS", () => {
+  it("texto de cerca de un sitio nuestro o del punto de Satrack", () => {
+    expect(textoCerca(unidad())).toBe("");
+    expect(textoCerca(unidad({ cerca: { nombre: "Planta A", metros: 40, papel: "CARGUE" } }))).toBe("En Planta A (cargue)");
+    expect(textoCerca(unidad({ cerca: { nombre: "Bodega B", metros: 312, papel: null } }))).toBe("A 310 m de Bodega B");
+    expect(textoCerca(unidad({ cerca: { nombre: "Bodega B", metros: 1240, papel: "DESCARGUE" } }))).toBe("A 1,2 km de Bodega B (descargue)");
+    expect(textoCerca(unidad({ puntoSatrack: "Patio Soacha" }))).toBe("En Patio Soacha");
+  });
+  it("la flecha gira con el rumbo solo en movimiento; la etiqueta escapa la placa", () => {
+    expect(iconoFlecha(unidad(), false)).toContain("rotate(225 24 24)");
+    expect(iconoFlecha(unidad({ estado: "DETENIDO" }), false)).not.toContain("rotate");
+    expect(iconoEtiqueta(unidad(), true)).toContain("XJB-207");
+    expect(iconoEtiqueta(unidad({ placa: "<b>" }), false)).not.toContain("<b>");
+  });
 });
 
 describe("reglas del GPS", () => {

@@ -14,7 +14,7 @@ import { api } from "../api/cliente";
 import type { GpsVehiculo } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
 import MapaGps from "./MapaGps";
-import { ESTADOS_GPS, haceCuanto, lugarGps, tiempoQuieto } from "./reglasGps";
+import { ESTADOS_GPS, haceCuanto, lugarGps, textoCerca, tiempoQuieto } from "./reglasGps";
 
 /** Se refresca solo desde SOFI (no consulta a Satrack) cada minuto. */
 const REFRESCO_MS = 60_000;
@@ -85,7 +85,8 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
       <div className="ubicacion-gps">
         <span className="carro-estado">
           <i style={{ background: e.color }} />
-          <strong>Ahora:</strong>&nbsp;{lugarGps(u)}
+          <strong>Ahora:</strong>&nbsp;{textoCerca(u) ? `${textoCerca(u)} · ` : ""}
+          {lugarGps(u)}
         </span>
         <span className="dato-sec">
           {e.nombre}
@@ -105,7 +106,10 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
       <dl className="resumen-vehiculo">
         <div>
           <dt>Donde esta</dt>
-          <dd>{lugarGps(u)}</dd>
+          <dd>
+            {textoCerca(u) && <strong className="carro-cerca">{textoCerca(u)}</strong>}
+            {lugarGps(u)}
+          </dd>
         </div>
         <div>
           <dt>Estado</dt>
