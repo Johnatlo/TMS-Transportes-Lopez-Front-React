@@ -98,6 +98,53 @@ export interface AccesoGps {
   aviso: string | null;
 }
 
+/** Estado de un carro en el mapa del GPS (Satrack). */
+export type EstadoGps = "MOVIMIENTO" | "DETENIDO" | "APAGADO" | "SIN_REPORTE";
+
+/** Un carro con su ultima posicion de Satrack (fechas ISO en UTC). */
+export interface UnidadGps {
+  placa: string;
+  vehiculoId: number | null;
+  flota: string | null;
+  tercero: boolean;
+  latitud: number;
+  longitud: number;
+  direccion: string | null;
+  ciudad: string | null;
+  departamento: string | null;
+  sentido: string | null;
+  fechaEvento: string;
+  evento: string | null;
+  velocidad: number | null;
+  odometroKm: number | null;
+  encendido: boolean | null;
+  minutosMismoSitio: number | null;
+  estado: EstadoGps;
+  /** Cuando SOFI la pidio a Satrack. */
+  leidoEn: string;
+  viaje: { id: number; manifiesto: string | null; ruta: string | null; cliente: string | null; conductor: string | null } | null;
+}
+
+/** Estado de la conexion con Satrack. */
+export interface ConexionGps {
+  simulado: boolean;
+  minutos: number;
+  ultimaLectura: string | null;
+  ultimoError: string | null;
+  errorDesde: string | null;
+  consultasHoy: { automaticas: number; manuales: number; fallidas: number };
+}
+
+/** Un vehiculo en el GPS (unidad null: sin GPS de Satrack, o tercero sin viaje en curso). */
+export interface GpsVehiculo {
+  conexion: ConexionGps;
+  unidad: UnidadGps | null;
+  /** Mediana de minutos entre sus reportes de las ultimas 24 horas. */
+  reportaCadaMin: number | null;
+  /** Solo al actualizar: si Satrack no respondio. */
+  aviso?: string | null;
+}
+
 /** Remolque y conductor sugeridos para un vehiculo, con el porque. */
 export interface SugerenciaVehiculo {
   /** Lo que se precarga: el habitual configurado en Flota o, si no hay, el mas usado. */

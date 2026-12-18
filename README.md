@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1096 funciones, componentes, métodos y rutas en 163 archivos._
+_1110 funciones, componentes, métodos y rutas en 166 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (326)
+- [`src/api/cliente.ts`](#srcapiclientets) (329)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -202,6 +202,7 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 - [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (6)
 - [`src/componentes/LinksViaje.tsx`](#srccomponenteslinksviajetsx) (3)
 - [`src/componentes/ListaMotivos.tsx`](#srccomponenteslistamotivostsx) (1)
+- [`src/componentes/MapaGps.tsx`](#srccomponentesmapagpstsx) (1)
 - [`src/componentes/MapaSeguimiento.tsx`](#srccomponentesmapaseguimientotsx) (4)
 - [`src/componentes/MenuMas.tsx`](#srccomponentesmenumastsx) (1)
 - [`src/componentes/MiniTabla.tsx`](#srccomponentesminitablatsx) (1)
@@ -211,6 +212,7 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 - [`src/componentes/Seccion.tsx`](#srccomponentessecciontsx) (1)
 - [`src/componentes/Shell.tsx`](#srccomponentesshelltsx) (6)
 - [`src/componentes/TablaDatos.tsx`](#srccomponentestabladatostsx) (21)
+- [`src/componentes/UbicacionGps.tsx`](#srccomponentesubicaciongpstsx) (1)
 - [`src/componentes/clicFuera.ts`](#srccomponentesclicfuerats) (1)
 - [`src/componentes/excelConsecutivos.ts`](#srccomponentesexcelconsecutivosts) (9)
 - [`src/componentes/excelReporte.ts`](#srccomponentesexcelreportets) (2)
@@ -218,6 +220,7 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 - [`src/componentes/flotante.ts`](#srccomponentesflotantets) (2)
 - [`src/componentes/mesDeFecha.ts`](#srccomponentesmesdefechats) (1)
 - [`src/componentes/periodos.ts`](#srccomponentesperiodosts) (4)
+- [`src/componentes/reglasGps.ts`](#srccomponentesreglasgpsts) (7)
 - [`src/ganchos/useContador.ts`](#srcganchosusecontadorts) (2)
 - [`src/ganchos/useDatos.ts`](#srcganchosusedatosts) (1)
 - [`src/ganchos/useMunicipios.ts`](#srcganchosusemunicipiosts) (1)
@@ -285,7 +288,7 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 - [`src/paginas/inicio/MarcoTarjeta.tsx`](#srcpaginasiniciomarcotarjetatsx) (4)
 - [`src/paginas/inicio/ResumenInicio.tsx`](#srcpaginasinicioresumeniniciotsx) (2)
 - [`src/paginas/inicio/TablasInicio.tsx`](#srcpaginasiniciotablasiniciotsx) (9)
-- [`src/paginas/inicio/Tarjetas.tsx`](#srcpaginasiniciotarjetastsx) (17)
+- [`src/paginas/inicio/Tarjetas.tsx`](#srcpaginasiniciotarjetastsx) (19)
 - [`src/paginas/inicio/TarjetasSofi.tsx`](#srcpaginasiniciotarjetassofitsx) (12)
 - [`src/paginas/inicio/catalogoInicio.ts`](#srcpaginasiniciocatalogoiniciots) (9)
 - [`src/paginas/inicio/reglasInicio.ts`](#srcpaginasinicioreglasiniciots) (10)
@@ -471,6 +474,15 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 
   - **`api.getAccesoGps(id)`** · _método_
     Link, usuario y clave de la plataforma GPS del vehiculo (para ver la hora de salida del cargue).
+
+  - **`api.getGpsFlota()`** · _método_
+    Los carros en el mapa (terceros solo con viaje en curso) y el estado de la conexion.
+
+  - **`api.getGpsVehiculo(id)`** · _método_
+    Ultima posicion de un vehiculo y cada cuanto reporta.
+
+  - **`api.actualizarGps(id)`** · _método_
+    "Actualizar ahora": consulta esa placa en Satrack (maximo una vez cada 30 segundos).
 
   - **`api.getEmpresasMonitoreo()`** · _método_
     Empresas de monitoreo de flota (GPS) activas.
@@ -1927,6 +1939,19 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 - **`ListaMotivos({...})`** · _componente React_
   Lista de motivos; `tono` colorea la vineta como la pastilla de la alerta.
 
+### `src/componentes/MapaGps.tsx`
+
+> Mapa (Leaflet) con la posicion REAL de los carros segun Satrack: un punto
+> por carro con el color de su estado (ver reglasGps.ts) y su tarjeta al
+> pasar el mouse. Al hacer clic se elige el carro (alSeleccionar).
+>
+> Encuadra los carros solo cuando cambia cuales se muestran (no en cada
+> actualizacion, para no mover el mapa mientras alguien lo mira). Al elegir
+> un carro desde afuera (seleccionada), lo centra.
+
+- **`MapaGps({...})`** · _componente React_
+  El mapa con los carros dados; seleccionada resalta y centra uno.
+
 ### `src/componentes/MapaSeguimiento.tsx`
 
 > Mapa (Leaflet) con la posicion ESTIMADA de los vehiculos en camino: en
@@ -2164,6 +2189,21 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 - **`IconoExportar()`** · _componente React_
   Icono del boton Exportar.
 
+### `src/componentes/UbicacionGps.tsx`
+
+> Ubicacion de un vehiculo segun Satrack, con "Actualizar ahora".
+>
+> - compacta: una linea (para el despacho): donde esta, estado y hace cuanto.
+> - con mapa: el mapa pequeno y los datos (para el perfil del vehiculo).
+>
+> "Actualizar ahora" pide esa placa a Satrack; el servidor deja maximo una
+> consulta cada 30 segundos por placa (si varios oprimen, va una sola). Si
+> el vehiculo no tiene GPS de Satrack (o es un tercero sin viaje en curso),
+> no muestra nada en compacta y un aviso con mapa.
+
+- **`UbicacionGps({...})`** · _componente React_
+  La ubicacion del vehiculo: compacta (una linea) o con mapa.
+
 ### `src/componentes/clicFuera.ts`
 
 > Clics que no deben cerrar una lista abierta: los que caen en una barra de
@@ -2307,6 +2347,33 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
 
 - **`periodosRapidos(hoy)`** · _función_
   Los periodos rapidos a partir de hoy ("AAAA-MM-DD").
+
+### `src/componentes/reglasGps.ts`
+
+> Reglas del GPS en la pantalla (sin React ni Leaflet: se prueban aparte):
+> color y nombre de cada estado, "hace cuanto", filtros del mapa y la
+> tarjeta del carro al pasar el mouse.
+
+- **`haceCuanto(iso, ahora)`** · _función_
+  "hace 5 min", "hace 2 h 10 min", "hace 3 dias" (vacio sin fecha).
+
+- **`tiempoQuieto(min)`** · _función_
+  Minutos en el mismo sitio en texto ("45 min", "3 h 20 min"); vacio si se esta moviendo.
+
+- **`filtrarGps(unidades, filtro)`** · _función_
+  Los carros que deja ver el filtro.
+
+- **`placaConGuion(p)`** · _función_
+  Placa con guion para mostrar ("XJB207" -> "XJB-207").
+
+- **`escapar(t)`** · _función_
+  Escapa texto para el HTML de la tarjeta de Leaflet.
+
+- **`lugarGps(u)`** · _función_
+  Donde esta, en una linea: "Viterbo, Caldas · Aut Conexion Pacifico 3".
+
+- **`tarjetaGps(u, ahora)`** · _función_
+  Tarjeta del carro al pasar el mouse por el mapa (HTML para Leaflet).
 
 ### `src/ganchos/useContador.ts`
 
@@ -4151,10 +4218,15 @@ _1096 funciones, componentes, métodos y rutas en 163 archivos._
   al aparecer, una tras otra.
 
 - **`Mapa()`** · _componente React_
-  La flota en el mapa: los vehiculos en camino con su posicion estimada entre
-  cargue y descargue. Al pasar el mouse por un carro sale su tarjeta (placa,
-  ruta, cliente, conductor y avance). Cuando llegue el GPS, los puntos saldran
-  de ahi sin cambiar la tarjeta.
+  La flota en el mapa: la posicion REAL de Satrack (filtros, buscar placa y
+  el carro elegido con "Actualizar ahora"). Sin carros con GPS, la posicion
+  estimada entre cargue y descargue de antes.
+
+- **`MapaReal({...})`** · _componente React_
+  El mapa con la posicion real: filtros, buscar placa, el carro elegido y la nota de la conexion.
+
+- **`MapaEstimado()`** · _componente React_
+  La posicion estimada entre cargue y descargue (sin GPS).
 
 ### `src/paginas/inicio/TarjetasSofi.tsx`
 

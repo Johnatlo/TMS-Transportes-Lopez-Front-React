@@ -13,6 +13,7 @@ import { Avisos, Cargando } from "../componentes/Estado";
 import ComboBuscable from "../componentes/ComboBuscable";
 import Modal from "../componentes/Modal";
 import AccesoGps from "../componentes/AccesoGps";
+import UbicacionGps from "../componentes/UbicacionGps";
 import FormularioPreoperacional from "./preoperacional/FormularioPreoperacional";
 import type { PlantillaViaje, Via, Viaje, ViajeRemesa } from "../api/tipos";
 
@@ -938,6 +939,8 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
       )}
       {/* Acceso al GPS del vehiculo en todos los pasos: se planilla con la
           plataforma abierta en otra pestana para ver la hora de salida. */}
+      {/* Donde esta ahora segun Satrack (con "Actualizar ahora"), para saber si ya esta en el cargue. */}
+      {vehiculoId && <UbicacionGps vehiculoId={vehiculoId} />}
       {vehiculoId && <AccesoGps vehiculoId={vehiculoId} />}
 
       {cargandoCatalogos && <Cargando que="catalogos" />}

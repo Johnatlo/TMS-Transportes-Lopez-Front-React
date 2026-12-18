@@ -2,11 +2,16 @@
  * Las tarjetas del Inicio. Cada una toma sus datos de useInicio() y llena el
  * espacio que le da la rejilla (o su alto natural en el celular).
  */
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { soloDia } from "../../api/cliente";
+import { api, soloDia } from "../../api/cliente";
 import MapaSeguimiento from "../../componentes/MapaSeguimiento";
+import MapaGps from "../../componentes/MapaGps";
+import UbicacionGps from "../../componentes/UbicacionGps";
+import { FILTROS_GPS, filtrarGps, haceCuanto, placaConGuion, type FiltroGps } from "../../componentes/reglasGps";
+import { useDatos } from "../../ganchos/useDatos";
+import { useSesion } from "../../ganchos/useSesion";
 import { IconoCamion, IconoCheck, IconoConductores, IconoDocumento, IconoFlecha } from "../../componentes/Iconos";
 import { etiquetaVariacion, Ficha } from "./FichaInicio";
 import type { AlertaDocumento, Conductor, Viaje } from "../../api/tipos";
@@ -392,7 +397,84 @@ function GraficaSemana({ actual, anterior }: { actual: Semana; anterior: Semana 
  * ruta, cliente, conductor y avance). Cuando llegue el GPS, los puntos saldran
  * de ahi sin cambiar la tarjeta.
  */
+/** SOFI vuelve a leer las posiciones guardadas cada minuto (no consulta a Satrack). */
+const REFRESCO_MAPA_MS = 60_000;
+
+/**
+ * La flota en el mapa: la posicion REAL de Satrack (filtros, buscar placa y
+ * el carro elegido con "Actualizar ahora"). Sin carros con GPS, la posicion
+ * estimada entre cargue y descargue de antes.
+ */
 function Mapa() {
+  const flota = useDatos(() => api.getGpsFlota(), []);
+  const { recargar } = flota;
+  useEffect(() => {
+    const t = setInterval(recargar, REFRESCO_MAPA_MS);
+    return () => clearInterval(t);
+  }, [recargar]);
+  if (flota.datos?.unidades.length) return <MapaReal datos={flota.datos} />;
+  return <MapaEstimado />;
+}
+
+/** El mapa con la posicion real: filtros, buscar placa, el carro elegido y la nota de la conexion. */
+function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.getGpsFlota>>> }) {
+  const { usuario } = useSesion();
+  const [filtro, setFiltro] = useState<FiltroGps>("TODOS");
+  const [elegida, setElegida] = useState<string | null>(null);
+  const visibles = useMemo(() => filtrarGps(datos.unidades, filtro), [datos.unidades, filtro]);
+  const carro = datos.unidades.find((u) => u.placa === elegida) ?? null;
+  const c = datos.conexion;
+  const ahora = new Date();
+  const cuenta = (f: FiltroGps) => filtrarGps(datos.unidades, f).length;
+  return (
+    <Marco titulo="La flota en el mapa">
+      <div className="mapa-gps-barra">
+        <div className="chips-gps" role="group" aria-label="Filtrar carros">
+          {FILTROS_GPS.filter((f) => f.id === "TODOS" || cuenta(f.id) > 0).map((f) => (
+            <button key={f.id} type="button" className={filtro === f.id ? "chip-gps activo" : "chip-gps"} onClick={() => setFiltro(f.id)}>
+              {f.nombre} {cuenta(f.id)}
+            </button>
+          ))}
+        </div>
+        <select aria-label="Buscar placa" value={elegida ?? ""} onChange={(e) => setElegida(e.target.value || null)}>
+          <option value="">Buscar placa...</option>
+          {visibles.map((u) => (
+            <option key={u.placa} value={u.placa}>
+              {placaConGuion(u.placa)}
+              {u.ciudad ? ` · ${u.ciudad}` : ""}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="tarjeta-inicio-mapa">
+        <MapaGps unidades={visibles} seleccionada={elegida} alSeleccionar={setElegida} />
+      </div>
+      {carro?.vehiculoId && (
+        <div className="mapa-gps-elegido">
+          <strong>{placaConGuion(carro.placa)}</strong>
+          <UbicacionGps vehiculoId={carro.vehiculoId} />
+          <button type="button" className="btn-link" onClick={() => setElegida(null)}>
+            Cerrar
+          </button>
+        </div>
+      )}
+      <p className="nota-mapa">
+        {c.simulado ? "Datos SIMULADOS (sin credenciales de Satrack en este equipo). " : "Posicion real de Satrack. "}
+        {c.ultimoError
+          ? `${c.ultimoError} Sin datos nuevos ${haceCuanto(c.errorDesde, ahora).replace("hace", "desde hace")}. `
+          : c.ultimaLectura
+            ? `Leida ${haceCuanto(c.ultimaLectura, ahora)}; se lee cada ${c.minutos} min. `
+            : ""}
+        Terceros solo con viaje en curso.
+        {usuario?.rol === "TOTAL" &&
+          ` Consultas a Satrack hoy: ${c.consultasHoy.automaticas} automaticas, ${c.consultasHoy.manuales} manuales${c.consultasHoy.fallidas ? `, ${c.consultasHoy.fallidas} fallidas` : ""}.`}
+      </p>
+    </Marco>
+  );
+}
+
+/** La posicion estimada entre cargue y descargue (sin GPS). */
+function MapaEstimado() {
   const d = useInicio();
   const navegar = useNavigate();
   return (

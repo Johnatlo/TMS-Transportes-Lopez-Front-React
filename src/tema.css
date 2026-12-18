@@ -4749,3 +4749,80 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
 .partes-vehiculo { display: inline-flex; align-items: center; gap: 0.15rem; margin-left: auto; font-size: var(--texto-xs); color: var(--gris-600); }
 .partes-vehiculo input { width: 2.8rem; min-width: 0; padding: 0.1rem 0.25rem; text-align: right; }
 .destinos-vehiculos:has(.partes-vehiculo) { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+
+/* GPS (Satrack): punto del estado, filtros del mapa, carro elegido y ubicacion en el perfil y el despacho. */
+.carro-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.carro-estado i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  flex: none;
+}
+.carro-tarjeta .carro-estado {
+  color: var(--color-text);
+}
+.mapa-gps-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.mapa-gps-barra select {
+  width: auto;
+  min-width: 9rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+}
+.chips-gps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.chip-gps {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-radius: 99px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.chip-gps.activo {
+  background: var(--color-accent-suave);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.mapa-gps-elegido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+.ubicacion-gps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+  margin: 0.4rem 0;
+}
+.ubicacion-gps > .texto-vencido {
+  flex-basis: 100%;
+}
+.ubicacion-gps-mapa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.ubicacion-gps-plano .mapa-seguimiento {
+  height: 180px;
+}

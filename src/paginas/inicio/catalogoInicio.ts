@@ -156,7 +156,7 @@ export const CATALOGO: DefinicionTarjeta[] = [
   {
     id: "mapa",
     titulo: "La flota en el mapa",
-    descripcion: "Los vehiculos en camino (posicion estimada; listo para el GPS).",
+    descripcion: "Donde esta cada carro segun el GPS de Satrack (terceros solo con viaje en curso).",
     grupo: "Operacion",
     w: 4,
     h: 5,

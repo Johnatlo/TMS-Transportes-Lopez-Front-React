@@ -18,6 +18,7 @@ import { esquemaCamion, estadoParte, GRUPOS, nombreCorto, tipoDe } from "./esque
 import type { GrupoParte, Parte } from "./esquemaCamion";
 import { estadoVencimiento } from "./Vehiculos";
 import LinksViaje from "../../componentes/LinksViaje";
+import UbicacionGps from "../../componentes/UbicacionGps";
 
 const TEXTO_ESTADO = {
   ok: "Sin novedad en el ultimo preoperacional",
@@ -188,6 +189,11 @@ export default function PerfilVehiculo() {
               <dd>{v.viajes30Dias}</dd>
             </div>
           </dl>
+        </div>
+
+        <div className="panel panel-body">
+          <h4>Ubicacion</h4>
+          <UbicacionGps vehiculoId={v.id} conMapa />
         </div>
 
         <div className="panel panel-body">

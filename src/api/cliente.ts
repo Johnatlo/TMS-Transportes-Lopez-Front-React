@@ -13,6 +13,9 @@
 
 import type {
   AccesoGps,
+  ConexionGps,
+  GpsVehiculo,
+  UnidadGps,
   Conductor,
   DatosRndc,
   EmpresaMonitoreo,
@@ -448,6 +451,14 @@ export const api = {
   eliminarVehiculo: (id: number) => del<void>(`/catalogo/vehiculos/${id}`),
   /** Link, usuario y clave de la plataforma GPS del vehiculo (para ver la hora de salida del cargue). */
   getAccesoGps: (id: number) => get<AccesoGps>(`/catalogo/vehiculos/${id}/gps`),
+
+  // ---------- GPS de la flota (Satrack) ----------
+  /** Los carros en el mapa (terceros solo con viaje en curso) y el estado de la conexion. */
+  getGpsFlota: () => get<{ conexion: ConexionGps; unidades: UnidadGps[] }>("/gps/flota"),
+  /** Ultima posicion de un vehiculo y cada cuanto reporta. */
+  getGpsVehiculo: (id: number) => get<GpsVehiculo>(`/gps/vehiculos/${id}`),
+  /** "Actualizar ahora": consulta esa placa en Satrack (maximo una vez cada 30 segundos). */
+  actualizarGps: (id: number) => post<GpsVehiculo>(`/gps/vehiculos/${id}/actualizar`, {}),
 
   // ---------- Empresas de monitoreo de flota ----------
 
