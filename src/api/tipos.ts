@@ -122,11 +122,21 @@ export interface UnidadGps {
   estado: EstadoGps;
   /** Cuando SOFI la pidio a Satrack. */
   leidoEn: string;
-  viaje: { id: number; manifiesto: string | null; ruta: string | null; cliente: string | null; conductor: string | null } | null;
+  viaje: {
+    id: number;
+    manifiesto: string | null;
+    ruta: string | null;
+    cliente: string | null;
+    conductor: string | null;
+  } | null;
   /** Rumbo en grados (0 = norte), del sentido de Satrack. */
   rumbo: number | null;
   /** Uno de nuestros sitios a menos de 1,5 km (cargue o descargue si es el de su viaje). */
-  cerca: { nombre: string; metros: number; papel: "CARGUE" | "DESCARGUE" | null } | null;
+  cerca: {
+    nombre: string;
+    metros: number;
+    papel: "CARGUE" | "DESCARGUE" | null;
+  } | null;
   /** Punto cliente de Satrack, si la cuenta los tiene. */
   puntoSatrack: string | null;
 }
@@ -150,13 +160,56 @@ export interface ParadaGps {
   cerca: UnidadGps["cerca"];
 }
 
-/** El recorrido de un vehiculo entre dos fechas y sus paradas. */
+/** Que hacia el carro en un tramo del recorrido (como en Satrack). */
+export type TipoTramo = "MOVIMIENTO" | "RALENTI" | "APAGADO";
+
+/** Un tramo del recorrido: de su primera lectura a la primera del siguiente. */
+export interface TramoGps {
+  tipo: TipoTramo;
+  desde: string;
+  hasta: string;
+  segundos: number;
+  /** El ultimo del rango: puede seguir asi. */
+  enCurso: boolean;
+  /** Solo en movimiento. */
+  km: number | null;
+  velMax: number | null;
+  latitud: number;
+  longitud: number;
+  ciudad: string | null;
+  direccion: string | null;
+  cerca: UnidadGps["cerca"];
+  /** Posiciones del tramo en los puntos del trayecto (incluidas), para dibujarlo. */
+  inicio: number;
+  fin: number;
+}
+
+/** Totales del recorrido (la cabecera de Satrack). */
+export interface ResumenRecorrido {
+  primerEncendido: string | null;
+  km: number | null;
+  velMax: number | null;
+  segundosMovimiento: number;
+  segundosRalenti: number;
+  segundosApagado: number;
+}
+
+/** El recorrido de un vehiculo entre dos fechas: tramos, totales y paradas. */
 export interface Trayecto {
   placa: string;
   desde: string;
   hasta: string;
-  puntos: Array<{ latitud: number; longitud: number; fecha: string; velocidad: number | null }>;
+  /** SATRACK: todos los eventos (unos cada 2 minutos); SOFI: lo guardado cada 5 minutos. */
+  fuente: "SATRACK" | "SOFI";
+  puntos: Array<{
+    latitud: number;
+    longitud: number;
+    fecha: string;
+    velocidad: number | null;
+  }>;
   paradas: ParadaGps[];
+  tramos: TramoGps[];
+  resumen: ResumenRecorrido;
   /** Kilometros recorridos segun el odometro. */
   km: number | null;
 }
@@ -177,7 +230,12 @@ export interface ConexionGps {
   ultimaLectura: string | null;
   ultimoError: string | null;
   errorDesde: string | null;
-  consultasHoy: { automaticas: number; manuales: number; fallidas: number };
+  consultasHoy: {
+    automaticas: number;
+    manuales: number;
+    historial: number;
+    fallidas: number;
+  };
 }
 
 /** Un vehiculo en el GPS (unidad null: sin GPS de Satrack, o tercero sin viaje en curso). */
@@ -196,7 +254,10 @@ export interface SugerenciaVehiculo {
   remolque: { id: number; origen: string } | null;
   conductor: { id: number; origen: string } | null;
   /** El mas usado en sus ultimos viajes cuando es distinto de lo configurado (solo sugerencia). */
-  masUsado?: { remolque: { id: number; origen: string } | null; conductor: { id: number; origen: string } | null };
+  masUsado?: {
+    remolque: { id: number; origen: string } | null;
+    conductor: { id: number; origen: string } | null;
+  };
 }
 
 /** Empresa de monitoreo de flota registrada en el RNDC. */
@@ -383,7 +444,12 @@ export interface PreviaAnulacion {
   pasos: string[];
   /** true si nada quedo creado en el RNDC: solo se marca como anulado aqui. */
   soloLocal: boolean;
-  tope: { expedidos: number; anulados: number; porcentaje: number; maximo: number } | null;
+  tope: {
+    expedidos: number;
+    anulados: number;
+    porcentaje: number;
+    maximo: number;
+  } | null;
   motivos: {
     manifiesto: Record<string, string>;
     cumplido: Record<string, string>;
@@ -449,7 +515,11 @@ export interface DatosRndc {
     datos: Record<string, unknown> | null;
     error: string | null;
   }>;
-  via: { codVia: string; descripcion: string; pisoSicetac: number | null } | null;
+  via: {
+    codVia: string;
+    descripcion: string;
+    pisoSicetac: number | null;
+  } | null;
   rutaVias: { origen: string; destino: string } | null;
   valorFlete: number | null;
 }

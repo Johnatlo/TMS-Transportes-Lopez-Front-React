@@ -2,8 +2,12 @@
  * Ubicacion de un vehiculo segun Satrack, con "Actualizar ahora".
  *
  * - compacta: una linea (para el despacho): donde esta, estado y hace cuanto.
- * - con mapa: el mapa pequeno, los datos y el trayecto con sus paradas
- *   (para el perfil del vehiculo).
+ * - con mapa: el mapa pequeno, los datos y el recorrido (para el perfil del
+ *   vehiculo).
+ * - lateral: al lado del formulario al planillar: el mapa centrado en el
+ *   carro, donde esta y cuanto lleva ahi, y su recorrido de las ultimas 24 h,
+ *   para ver a que hora arranco y escribir las citas a mano. Sin GPS no
+ *   muestra nada (el formulario usa todo el ancho).
  *
  * "Actualizar ahora" pide esa placa a Satrack; el servidor deja maximo una
  * consulta cada 30 segundos por placa (si varios oprimen, va una sola). Si
@@ -12,24 +16,24 @@
  */
 import { useEffect, useState } from "react";
 import { api } from "../api/cliente";
-import type { GpsVehiculo, Trayecto } from "../api/tipos";
+import type { GpsVehiculo, TramoGps, Trayecto } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
 import MapaGps from "./MapaGps";
 import TrayectoGps from "./TrayectoGps";
-import { ESTADOS_GPS, haceCuanto, lugarGps, textoCerca, tiempoQuieto } from "./reglasGps";
+import { ESTADOS_GPS, haceCuanto, lugarGps, placaConGuion, textoCerca, tiempoQuieto } from "./reglasGps";
 
 /** Se refresca solo desde SOFI (no consulta a Satrack) cada minuto. */
 const REFRESCO_MS = 60_000;
 
-/** La ubicacion del vehiculo: compacta (una linea) o con mapa. */
-export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculoId: number; conMapa?: boolean }) {
+/** La ubicacion del vehiculo: compacta (una linea), con mapa o al lado del formulario (lateral). */
+export default function UbicacionGps({ vehiculoId, conMapa = false, lateral = false }: { vehiculoId: number; conMapa?: boolean; lateral?: boolean }) {
   const lectura = useDatos(() => api.getGpsVehiculo(vehiculoId), [vehiculoId]);
   const [fresco, setFresco] = useState<GpsVehiculo | null>(null);
   const [actualizando, setActualizando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [ahora, setAhora] = useState(() => new Date());
   const [trayecto, setTrayecto] = useState<Trayecto | null>(null);
-  const [foco, setFoco] = useState<[number, number] | null>(null);
+  const [tramo, setTramo] = useState<TramoGps | null>(null);
   const { recargar } = lectura;
 
   useEffect(() => {
@@ -61,10 +65,10 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
     }
   }
 
-  if (lectura.cargando && !d) return conMapa ? <div className="dato-sec">Buscando la ubicacion...</div> : null;
-  if (lectura.error) return conMapa ? <div className="dato-sec">No se pudo leer la ubicacion: {lectura.error}</div> : null;
+  if (lectura.cargando && !d) return conMapa && !lateral ? <div className="dato-sec">Buscando la ubicacion...</div> : null;
+  if (lectura.error) return conMapa && !lateral ? <div className="dato-sec">No se pudo leer la ubicacion: {lectura.error}</div> : null;
   const u = d?.unidad;
-  if (!u) return conMapa ? <div className="dato-sec">Este vehiculo no tiene GPS de Satrack (o es un tercero sin viaje en curso).</div> : null;
+  if (!u) return conMapa && !lateral ? <div className="dato-sec">Este vehiculo no tiene GPS de Satrack (o es un tercero sin viaje en curso).</div> : null;
 
   const e = ESTADOS_GPS[u.estado];
   const quieto = u.estado !== "MOVIMIENTO" ? tiempoQuieto(u.minutosMismoSitio) : "";
@@ -84,12 +88,38 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
     </>
   );
 
+  if (lateral)
+    return (
+      <aside className="gps-lateral" aria-label="GPS del vehiculo">
+        <div className="gps-lateral-cabecera">
+          <strong>GPS {placaConGuion(u.placa)}</strong>
+          <span className="carro-estado">
+            <i style={{ background: e.color }} />
+            {e.nombre}
+            {u.estado === "MOVIMIENTO" && u.velocidad ? ` · ${u.velocidad} km/h` : ""}
+            {quieto && ` · lleva ${quieto} en el mismo sitio`}
+          </span>
+          <span className="dato-sec">
+            {textoCerca(u) ? `${textoCerca(u)} · ` : ""}
+            {lugarGps(u)} · reporto {haceCuanto(u.fechaEvento, ahora)}
+          </span>
+          {boton}
+        </div>
+        {avisos}
+        <div className="gps-lateral-mapa">
+          <MapaGps unidades={[u]} seleccionada={u.placa} trayecto={trayecto} tramo={tramo} zoomUno={15} encuadrarRecorrido={false} />
+        </div>
+        <TrayectoGps vehiculoId={vehiculoId} alCargar={setTrayecto} alElegir={setTramo} horasIniciales={24} />
+      </aside>
+    );
+
   if (!conMapa)
     return (
       <div className="ubicacion-gps">
         <span className="carro-estado">
           <i style={{ background: e.color }} />
-          <strong>Ahora:</strong>&nbsp;{textoCerca(u) ? `${textoCerca(u)} · ` : ""}
+          <strong>Ahora:</strong>&nbsp;
+          {textoCerca(u) ? `${textoCerca(u)} · ` : ""}
           {lugarGps(u)}
         </span>
         <span className="dato-sec">
@@ -105,7 +135,7 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
   return (
     <div className="ubicacion-gps-mapa">
       <div className="ubicacion-gps-plano">
-        <MapaGps unidades={[u]} seleccionada={u.placa} trayecto={trayecto} foco={foco} />
+        <MapaGps unidades={[u]} seleccionada={u.placa} trayecto={trayecto} tramo={tramo} />
       </div>
       <dl className="resumen-vehiculo">
         <div>
@@ -157,8 +187,8 @@ export default function UbicacionGps({ vehiculoId, conMapa = false }: { vehiculo
         {d?.conexion.simulado && <span className="dato-sec"> · datos simulados (este equipo no tiene las credenciales de Satrack)</span>}
       </div>
       {avisos}
-      <h4 className="trayecto-gps-titulo">Trayecto y paradas</h4>
-      <TrayectoGps vehiculoId={vehiculoId} alCargar={setTrayecto} alElegir={(p) => setFoco([p.latitud, p.longitud])} />
+      <h4 className="trayecto-gps-titulo">Recorrido</h4>
+      <TrayectoGps vehiculoId={vehiculoId} alCargar={setTrayecto} alElegir={setTramo} />
     </div>
   );
 }

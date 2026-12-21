@@ -15,7 +15,7 @@ import { useDatos } from "../../ganchos/useDatos";
 import { useSesion } from "../../ganchos/useSesion";
 import { IconoCamion, IconoCheck, IconoConductores, IconoDocumento, IconoFlecha } from "../../componentes/Iconos";
 import { etiquetaVariacion, Ficha } from "./FichaInicio";
-import type { AlertaDocumento, Conductor, Trayecto, Viaje } from "../../api/tipos";
+import type { AlertaDocumento, Conductor, TramoGps, Trayecto, Viaje } from "../../api/tipos";
 import { useInicio } from "./DatosInicio";
 import { Esqueleto, Marco } from "./MarcoTarjeta";
 import { claseEstado, claveDia, diaMes, estadoViaje, hora, ruta, variacion, type Semana } from "./reglasInicio";
@@ -354,7 +354,12 @@ function GraficaSemana({ actual, anterior }: { actual: Semana; anterior: Semana 
         {dias.map((dia, i) => (
           <div key={dia} className="dia-columna" style={{ ["--i" as string]: i }} onMouseEnter={() => setFoco(i)} onMouseLeave={() => setFoco(null)}>
             <div className="barras">
-              <div className="barra anterior" style={{ height: `${((anterior?.porDia[i] ?? 0) / maximo) * 100}%` }} />
+              <div
+                className="barra anterior"
+                style={{
+                  height: `${((anterior?.porDia[i] ?? 0) / maximo) * 100}%`,
+                }}
+              />
               <div className={`barra actual ${foco !== null && foco !== i ? "atenuado" : ""}`} style={{ height: `${(actual.porDia[i] / maximo) * 100}%` }} />
             </div>
             <span className="dia-etiqueta">{dia}</span>
@@ -423,7 +428,7 @@ function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.
   const [filtro, setFiltro] = useState<FiltroGps>("TODOS");
   const [elegida, setElegida] = useState<string | null>(null);
   const [trayecto, setTrayecto] = useState<Trayecto | null>(null);
-  const [foco, setFoco] = useState<[number, number] | null>(null);
+  const [tramo, setTramo] = useState<TramoGps | null>(null);
   const visibles = useMemo(() => filtrarGps(datos.unidades, filtro), [datos.unidades, filtro]);
   const carro = datos.unidades.find((u) => u.placa === elegida) ?? null;
   const c = datos.conexion;
@@ -450,13 +455,13 @@ function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.
         </select>
       </div>
       <div className="tarjeta-inicio-mapa">
-        <MapaGps unidades={visibles} sitios={datos.sitios} trayecto={trayecto} foco={foco} seleccionada={elegida} alSeleccionar={setElegida} />
+        <MapaGps unidades={visibles} sitios={datos.sitios} trayecto={trayecto} tramo={tramo} seleccionada={elegida} alSeleccionar={setElegida} />
       </div>
       {carro?.vehiculoId && (
         <div className="mapa-gps-elegido">
           <strong>{placaConGuion(carro.placa)}</strong>
           <UbicacionGps vehiculoId={carro.vehiculoId} />
-          <TrayectoGps key={carro.vehiculoId} vehiculoId={carro.vehiculoId} alCargar={setTrayecto} alElegir={(p) => setFoco([p.latitud, p.longitud])} />
+          <TrayectoGps key={carro.vehiculoId} vehiculoId={carro.vehiculoId} alCargar={setTrayecto} alElegir={setTramo} />
           <button type="button" className="btn-link" onClick={() => setElegida(null)}>
             Cerrar
           </button>
@@ -471,7 +476,7 @@ function MapaReal({ datos }: { datos: NonNullable<Awaited<ReturnType<typeof api.
             : ""}
         Terceros solo con viaje en curso.
         {usuario?.rol === "TOTAL" &&
-          ` Consultas a Satrack hoy: ${c.consultasHoy.automaticas} automaticas, ${c.consultasHoy.manuales} manuales${c.consultasHoy.fallidas ? `, ${c.consultasHoy.fallidas} fallidas` : ""}.`}
+          ` Consultas a Satrack hoy: ${c.consultasHoy.automaticas} automaticas, ${c.consultasHoy.manuales} manuales${c.consultasHoy.historial ? `, ${c.consultasHoy.historial} de recorridos` : ""}${c.consultasHoy.fallidas ? `, ${c.consultasHoy.fallidas} fallidas` : ""}.`}
       </p>
     </Marco>
   );

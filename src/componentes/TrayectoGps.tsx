@@ -1,127 +1,234 @@
 /**
- * Trayecto de un vehiculo (para planillar): el rango (ultimas horas o un dia),
- * el tiempo minimo de parada y la lista de paradas con llegada, arranque y
- * tiempo detenido. El recorrido lo dibuja el mapa de quien lo usa (alCargar).
+ * Recorrido de un vehiculo, como lo muestra Satrack: arriba los totales
+ * (primer encendido, km, velocidad maxima y el tiempo en movimiento, detenido
+ * con el motor prendido y apagado) y abajo el detalle por tramos (en
+ * movimiento, detenido en ralenti, apagado) con su lapso exacto, duracion,
+ * km y velocidad maxima. Tocar un tramo lo resalta en el mapa (alElegir); el
+ * recorrido lo dibuja el mapa de quien lo usa (alCargar).
  *
- * Sale del historial que guarda SOFI cada 5 minutos: no consulta a Satrack.
- * Por eso el arranque se da como una ventana ("entre 13:01 y 13:24").
+ * Los carros con historial en Satrack traen todos sus eventos (unos cada 2
+ * minutos); los demas, lo que SOFI guarda cada 5 minutos (las horas son
+ * aproximadas). Se pide solo al abrirlo, al cambiar el rango o con el boton
+ * de actualizar: no se refresca solo.
  */
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/cliente";
-import type { ParadaGps, Trayecto } from "../api/tipos";
+import type { TipoTramo, Trayecto, TramoGps } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
-import { horaGps, lugarParada, textoArranque, tiempoQuieto } from "./reglasGps";
+import { TRAMOS_GPS, duracionGps, horaSegGps, lapsoTramo, lugarParada } from "./reglasGps";
 
-/** Rangos rapidos, en horas. */
+/** Rangos rapidos, en horas (0 = hoy desde la medianoche). */
 const RANGOS = [
-  { horas: 12, nombre: "12 h" },
+  { horas: 0, nombre: "Hoy" },
   { horas: 24, nombre: "24 h" },
   { horas: 48, nombre: "48 h" },
   { horas: 168, nombre: "7 dias" },
 ];
-/** Minutos minimos para contar una parada. */
-const MINIMOS = [5, 10, 30, 60];
+/** Filtros del detalle. */
+const FILTROS: Array<{ id: TipoTramo | "TODOS"; nombre: string }> = [
+  { id: "TODOS", nombre: "Todo" },
+  { id: "MOVIMIENTO", nombre: "En movimiento" },
+  { id: "RALENTI", nombre: "Detenido" },
+  { id: "APAGADO", nombre: "Apagado" },
+];
 
-/** Inicio y fin (ISO) de un dia de Colombia (UTC-5, sin horario de verano). */
-function diaColombia(dia: string) {
-  const desde = new Date(`${dia}T00:00:00-05:00`);
-  return { desde: desde.toISOString(), hasta: new Date(desde.getTime() + 24 * 3_600_000).toISOString() };
+/** Inicio de un dia de Colombia (UTC-5, sin horario de verano). */
+const inicioDia = (dia: string) => new Date(`${dia}T00:00:00-05:00`);
+/** Hoy en Colombia ("AAAA-MM-DD"). */
+const hoyColombia = () => new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
+
+/** El rango pedido: un dia (hasta ahora si es hoy) o las ultimas horas. */
+function rangoDe(dia: string, horas: number): { desde: string; hasta: string } {
+  const ahora = Date.now();
+  if (dia || horas === 0) {
+    const desde = inicioDia(dia || hoyColombia());
+    return {
+      desde: desde.toISOString(),
+      hasta: new Date(Math.min(ahora, desde.getTime() + 24 * 3_600_000)).toISOString(),
+    };
+  }
+  return {
+    desde: new Date(ahora - horas * 3_600_000).toISOString(),
+    hasta: new Date(ahora).toISOString(),
+  };
 }
 
-/** El trayecto con sus paradas; alCargar recibe el recorrido para el mapa y alElegir la parada tocada. */
+/** Clave de un tramo (su inicio y tipo son unicos en el recorrido). */
+const claveTramo = (t: TramoGps) => `${t.desde}|${t.tipo}`;
+
+/** El recorrido con sus totales y tramos; alCargar recibe el recorrido para el mapa y alElegir el tramo tocado. */
 export default function TrayectoGps({
   vehiculoId,
   alCargar,
   alElegir,
+  horasIniciales = 24,
 }: {
   vehiculoId: number;
   alCargar?: (t: Trayecto | null) => void;
-  alElegir?: (p: ParadaGps) => void;
+  alElegir?: (t: TramoGps | null) => void;
+  /** Rango con el que abre (0 = hoy). */
+  horasIniciales?: number;
 }) {
-  const [horas, setHoras] = useState(24);
+  const [horas, setHoras] = useState(horasIniciales);
   const [dia, setDia] = useState("");
-  const [minimo, setMinimo] = useState(10);
-  // Las ultimas horas se cuentan desde que se eligio el rango (no cambian solas).
-  const rango = useMemo(() => {
-    if (dia) return diaColombia(dia);
-    const hasta = new Date();
-    return { desde: new Date(hasta.getTime() - horas * 3_600_000).toISOString(), hasta: hasta.toISOString() };
-  }, [dia, horas]);
-  const t = useDatos(() => api.getGpsTrayecto(vehiculoId, rango.desde, rango.hasta, minimo), [vehiculoId, rango, minimo]);
+  const [vuelta, setVuelta] = useState(0);
+  const [filtro, setFiltro] = useState<TipoTramo | "TODOS">("TODOS");
+  const [recientesPrimero, setRecientesPrimero] = useState(true);
+  const [elegido, setElegido] = useState<string | null>(null);
+  // El rango se calcula al elegirlo o al actualizar (no cambia solo).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const rango = useMemo(() => rangoDe(dia, horas), [dia, horas, vuelta]);
+  const t = useDatos(() => api.getGpsTrayecto(vehiculoId, rango.desde, rango.hasta, 10), [vehiculoId, rango]);
 
   useEffect(() => {
     alCargar?.(t.datos ?? null);
   }, [t.datos, alCargar]);
   useEffect(() => () => alCargar?.(null), [alCargar]);
+  useEffect(() => {
+    setElegido(null);
+    alElegir?.(null);
+    // Solo al cambiar de vehiculo o de rango.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vehiculoId, rango]);
 
   const d = t.datos;
+  const tramos = useMemo(() => {
+    const lista = (d?.tramos ?? []).filter((x) => filtro === "TODOS" || x.tipo === filtro);
+    return recientesPrimero ? [...lista].reverse() : lista;
+  }, [d, filtro, recientesPrimero]);
+
+  function elegir(x: TramoGps) {
+    const k = claveTramo(x);
+    setElegido(k === elegido ? null : k);
+    alElegir?.(k === elegido ? null : x);
+  }
+
+  const r = d?.resumen;
   return (
     <div className="trayecto-gps">
       <div className="trayecto-gps-barra">
-        <div className="chips-gps" role="group" aria-label="Rango del trayecto">
-          {RANGOS.map((r) => (
+        <div className="chips-gps" role="group" aria-label="Rango del recorrido">
+          {RANGOS.map((x) => (
             <button
-              key={r.horas}
+              key={x.horas}
               type="button"
-              className={!dia && horas === r.horas ? "chip-gps activo" : "chip-gps"}
+              className={!dia && horas === x.horas ? "chip-gps activo" : "chip-gps"}
               onClick={() => {
                 setDia("");
-                setHoras(r.horas);
+                setHoras(x.horas);
               }}
             >
-              {r.nombre}
+              {x.nombre}
             </button>
           ))}
         </div>
         <label>
-          Dia <input type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
+          Dia <input type="date" value={dia} max={hoyColombia()} onChange={(e) => setDia(e.target.value)} />
         </label>
-        <label>
-          Paradas de
-          <select value={minimo} onChange={(e) => setMinimo(Number(e.target.value))}>
-            {MINIMOS.map((m) => (
-              <option key={m} value={m}>
-                {m} min o mas
-              </option>
-            ))}
-          </select>
-        </label>
+        <button type="button" className="btn-link" onClick={() => setVuelta((v) => v + 1)} disabled={t.cargando} title="Volver a pedir el recorrido">
+          {t.cargando && d ? "Actualizando..." : "↻ Actualizar"}
+        </button>
       </div>
 
-      {t.cargando && !d && <div className="dato-sec">Cargando el trayecto...</div>}
-      {t.error && <div className="dato-sec texto-vencido">No se pudo leer el trayecto: {t.error}</div>}
-      {d && (
+      {t.cargando && !d && <div className="dato-sec">Cargando el recorrido...</div>}
+      {t.error && <div className="dato-sec texto-vencido">No se pudo leer el recorrido: {t.error}</div>}
+      {d && r && (
         <>
-          <div className="dato-sec">
-            {d.puntos.length === 0
-              ? "Sin posiciones guardadas en este rango."
-              : `${d.puntos.length} posiciones${d.km !== null ? ` · ${d.km.toLocaleString("es-CO")} km recorridos` : ""} · ${d.paradas.length} ${
-                  d.paradas.length === 1 ? "parada" : "paradas"
-                } de ${minimo} min o mas`}
-          </div>
-          {d.paradas.length > 0 && (
-            <ol className="paradas-gps">
-              {d.paradas.map((p, i) => (
-                <li key={p.llegada}>
-                  <button type="button" onClick={() => alElegir?.(p)} title="Ver en el mapa">
-                    <span className="parada-gps-num">{i + 1}</span>
-                    <span className="parada-gps-texto">
-                      <strong>{lugarParada(p)}</strong>
-                      <span>
-                        Llego {p.llegadaPrecisa ? "" : "~"}
-                        {horaGps(p.llegada)} · <strong>{textoArranque(p)}</strong>
-                      </span>
-                      <span className="dato-sec">
-                        Detenido {tiempoQuieto(p.minutos) || "menos de 1 min"}
-                        {p.apagado ? " · apago el motor" : " · motor encendido"}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+          {d.puntos.length === 0 ? (
+            <div className="dato-sec">Sin posiciones en este rango.</div>
+          ) : (
+            <dl className="resumen-recorrido">
+              <div>
+                <dd>{r.primerEncendido ? horaSegGps(r.primerEncendido) : "-"}</dd>
+                <dt>1er. encendido</dt>
+              </div>
+              <div>
+                <dd>{r.km === null ? "-" : `${r.km.toLocaleString("es-CO")} km`}</dd>
+                <dt>Total recorrido</dt>
+              </div>
+              <div>
+                <dd>{r.velMax === null ? "-" : `${r.velMax} km/h`}</dd>
+                <dt>Vel. max.</dt>
+              </div>
+              <div>
+                <dd>{duracionGps(r.segundosMovimiento)}</dd>
+                <dt>
+                  <i style={{ background: TRAMOS_GPS.MOVIMIENTO.color }} />
+                  En movimiento
+                </dt>
+              </div>
+              <div>
+                <dd>{duracionGps(r.segundosRalenti)}</dd>
+                <dt>
+                  <i style={{ background: TRAMOS_GPS.RALENTI.color }} />
+                  Detenido (ralenti)
+                </dt>
+              </div>
+              <div>
+                <dd>{duracionGps(r.segundosApagado)}</dd>
+                <dt>
+                  <i style={{ background: TRAMOS_GPS.APAGADO.color }} />
+                  Apagado
+                </dt>
+              </div>
+            </dl>
           )}
-          <p className="dato-sec">Satrack reporta cada 5 minutos o mas (menos con el motor apagado): el arranque es el lapso entre dos reportes.</p>
+
+          {d.tramos.length > 0 && (
+            <>
+              <div className="recorrido-cabecera">
+                <strong>Detalle del recorrido</strong>
+                <div className="chips-gps" role="group" aria-label="Que tramos ver">
+                  {FILTROS.map((x) => (
+                    <button key={x.id} type="button" className={filtro === x.id ? "chip-gps activo" : "chip-gps"} onClick={() => setFiltro(x.id)}>
+                      {x.nombre}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="btn-link" onClick={() => setRecientesPrimero((v) => !v)}>
+                  {recientesPrimero ? "↓ Mas recientes primero" : "↑ Mas antiguos primero"}
+                </button>
+              </div>
+              <ol className="tramos-gps">
+                {tramos.map((x) => {
+                  const k = claveTramo(x);
+                  const tipo = TRAMOS_GPS[x.tipo];
+                  // El ultimo tramo detenido sigue corriendo: cuanto lleva hasta ahora.
+                  const lleva = x.enCurso && x.tipo !== "MOVIMIENTO" ? (Date.now() - Date.parse(x.desde)) / 1000 : null;
+                  return (
+                    <li key={k}>
+                      <button type="button" className={k === elegido ? "elegido" : ""} onClick={() => elegir(x)} title="Ver en el mapa">
+                        <span className="tramo-gps-icono" style={{ color: tipo.color }} aria-hidden>
+                          {tipo.icono}
+                        </span>
+                        <span className="tramo-gps-texto">
+                          <strong>
+                            {tipo.nombre}
+                            {x.enCurso && (x.tipo === "MOVIMIENTO" ? " - (fin del recorrido)" : " - sigue ahi")}
+                          </strong>
+                          {x.tipo !== "MOVIMIENTO" && <span>{lugarParada(x)}</span>}
+                          <span className="dato-sec">
+                            {lapsoTramo(x)}
+                            {x.enCurso ? " (ultimo reporte)" : ""}
+                          </span>
+                          <span className="tramo-gps-datos">
+                            <span>⏱ {lleva !== null ? `Lleva ${duracionGps(lleva)}` : duracionGps(x.segundos)}</span>
+                            {x.km !== null && <span>{x.km.toLocaleString("es-CO")} km</span>}
+                            {x.velMax !== null && <span>Max. {x.velMax} km/h</span>}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
+          )}
+          <p className="dato-sec">
+            {d.fuente === "SATRACK"
+              ? "Recorrido de Satrack con todos sus eventos (unos cada 2 minutos)."
+              : "Este carro no tiene historial en Satrack o el rango es de hace mas de 5 dias: sale de lo que guarda SOFI cada 5 minutos, asi que las horas son aproximadas (entre dos reportes)."}
+          </p>
         </>
       )}
     </div>

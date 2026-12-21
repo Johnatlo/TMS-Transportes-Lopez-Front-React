@@ -157,8 +157,14 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
   const [porqueRemolque, setPorqueRemolque] = useState<string | null>(null);
   const [porqueConductor, setPorqueConductor] = useState<string | null>(null);
   // El mas usado del vehiculo cuando es distinto del configurado en Flota: solo se sugiere.
-  const [otroRemolque, setOtroRemolque] = useState<{ id: number; origen: string } | null>(null);
-  const [otroConductor, setOtroConductor] = useState<{ id: number; origen: string } | null>(null);
+  const [otroRemolque, setOtroRemolque] = useState<{
+    id: number;
+    origen: string;
+  } | null>(null);
+  const [otroConductor, setOtroConductor] = useState<{
+    id: number;
+    origen: string;
+  } | null>(null);
   const [remolqueManual, setRemolqueManual] = useState(false);
   const [conductorManual, setConductorManual] = useState(false);
   /** Empresa de monitoreo del viaje (se elige por id, se envia el NIT). */
@@ -203,7 +209,10 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
   }, []);
 
   const [enviando, setEnviando] = useState(false);
-  const [mensaje, setMensaje] = useState<{ tipo: "success" | "danger"; texto: string } | null>(null);
+  const [mensaje, setMensaje] = useState<{
+    tipo: "success" | "danger";
+    texto: string;
+  } | null>(null);
   /** Viaje recien expedido: se muestran sus documentos para imprimir. */
   const [viajeExpedido, setViajeExpedido] = useState<Viaje | null>(null);
   /** Inspeccion preoperacional del viaje recien expedido (sale sola; "Despues" la deja pendiente). */
@@ -551,7 +560,10 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
     for (let i = 0; i < remesas.length; i++) {
       const r = remesas[i];
       if (!r.plantillaId) {
-        setMensaje({ tipo: "danger", texto: `La carga ${i + 1} no tiene plantilla.` });
+        setMensaje({
+          tipo: "danger",
+          texto: `La carga ${i + 1} no tiene plantilla.`,
+        });
         return;
       }
       if (!r.fechaHoraCargue || !r.fechaHoraDescargue) {
@@ -570,7 +582,10 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
       }
     }
     if (!consecutivoBase.trim()) {
-      setMensaje({ tipo: "danger", texto: "Escribe el numero de remesa y manifiesto." });
+      setMensaje({
+        tipo: "danger",
+        texto: "Escribe el numero de remesa y manifiesto.",
+      });
       return;
     }
     if (!/^[A-Za-z0-9]+$/.test(consecutivoBase.trim())) {
@@ -786,7 +801,11 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
         cargarViajeEnFormulario(v);
       })
       .catch((exc: any) => {
-        if (vigente) setMensaje({ tipo: "danger", texto: exc?.message ?? "No se pudo cargar el viaje." });
+        if (vigente)
+          setMensaje({
+            tipo: "danger",
+            texto: exc?.message ?? "No se pudo cargar el viaje.",
+          });
       })
       .finally(() => {
         if (vigente) setCargandoViaje(false);
@@ -811,9 +830,15 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
     try {
       const v = await api.usarRemesaExistente(r.id);
       setViajeEnCurso(v);
-      setMensaje({ tipo: "success", texto: `${v.mensajeError ?? "Remesa tomada del RNDC."}` });
+      setMensaje({
+        tipo: "success",
+        texto: `${v.mensajeError ?? "Remesa tomada del RNDC."}`,
+      });
     } catch (exc: any) {
-      setMensaje({ tipo: "danger", texto: exc?.message ?? "No se pudo tomar la remesa." });
+      setMensaje({
+        tipo: "danger",
+        texto: exc?.message ?? "No se pudo tomar la remesa.",
+      });
     }
   }
 
@@ -832,9 +857,15 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
       setViajeEnCurso(null);
       setViajeExpedido(v);
       setPreoperacional(v);
-      setMensaje({ tipo: "success", texto: `Manifiesto tomado del RNDC (radicado ${v.numeroManifiestoRndc}).` });
+      setMensaje({
+        tipo: "success",
+        texto: `Manifiesto tomado del RNDC (radicado ${v.numeroManifiestoRndc}).`,
+      });
     } catch (exc: any) {
-      setMensaje({ tipo: "danger", texto: exc?.message ?? "No se pudo tomar el manifiesto." });
+      setMensaje({
+        tipo: "danger",
+        texto: exc?.message ?? "No se pudo tomar el manifiesto.",
+      });
     }
   }
 
@@ -898,7 +929,14 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
               </li>
             )}
           </ul>
-          <div style={{ marginTop: "0.5rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+          <div
+            style={{
+              marginTop: "0.5rem",
+              display: "flex",
+              gap: "1rem",
+              flexWrap: "wrap",
+            }}
+          >
             <button type="button" className="btn-link" onClick={empezarOtroDespacho}>
               Dejar este viaje en RNDC y empezar otro despacho
             </button>
@@ -933,14 +971,18 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
           alCerrar={() => setPreoperacional(null)}
           alGuardar={() => {
             setPreoperacional(null);
-            setMensaje({ tipo: "success", texto: "Inspeccion preoperacional guardada." });
+            setMensaje({
+              tipo: "success",
+              texto: "Inspeccion preoperacional guardada.",
+            });
           }}
         />
       )}
       {/* Acceso al GPS del vehiculo en todos los pasos: se planilla con la
           plataforma abierta en otra pestana para ver la hora de salida. */}
       {/* Donde esta ahora segun Satrack (con "Actualizar ahora"), para saber si ya esta en el cargue. */}
-      {vehiculoId && <UbicacionGps vehiculoId={vehiculoId} />}
+      {/* En el paso de las citas va al lado, con el mapa y el recorrido. */}
+      {vehiculoId && paso !== 1 && <UbicacionGps vehiculoId={vehiculoId} />}
       {vehiculoId && <AccesoGps vehiculoId={vehiculoId} />}
 
       {cargandoCatalogos && <Cargando que="catalogos" />}
@@ -1067,194 +1109,226 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
       )}
 
       {/* ---------- PASO 1 ---------- */}
+      {/* Las citas se escriben a mano mirando el GPS del carro al lado (si tiene GPS). */}
       {!cargandoCatalogos && paso === 1 && (
-        <div className="form-section">
-          <div>
-            <div className="section-title">Cargas del viaje</div>
-            <div className="section-desc">
-              Una por cada cliente o parada. Cada una genera su propia remesa, y todas quedan amparadas por un solo manifiesto. Maximo {MAX_REMESAS}.
-            </div>
-            {esMultiparada && (
-              <div className="section-desc" style={{ marginTop: "0.6rem" }}>
-                La primera carga define la ruta y los terminos del manifiesto.
+        <div className="despacho-con-gps">
+          <div className="form-section">
+            <div>
+              <div className="section-title">Cargas del viaje</div>
+              <div className="section-desc">
+                Una por cada cliente o parada. Cada una genera su propia remesa, y todas quedan amparadas por un solo manifiesto. Maximo {MAX_REMESAS}.
               </div>
-            )}
-          </div>
-          <div>
-            {avisoTipoManifiesto && <div className="alert warning">{avisoTipoManifiesto}</div>}
-
-            {hayCargasCreadas && (
-              <div className="alert info">
-                Las cargas que ya estan creadas en el RNDC no se pueden cambiar, y no se pueden agregar ni quitar cargas. Si una carga creada tiene un error,
-                anula el viaje desde Viajes y despacha de nuevo.
-              </div>
-            )}
-            {remesas.map((r, i) => (
-              <div key={i} className={`bloque-remesa ${cargaCreada(i) ? "bloqueada" : ""}`}>
-                <div className="bloque-remesa-titulo">
-                  <strong>
-                    Carga {i + 1}
-                    {cargaCreada(i) && ` · creada en el RNDC (${remesasEnCurso[i].numeroRemesaRndc})`}
-                  </strong>
-                  {remesas.length > 1 && !hayCargasCreadas && (
-                    <button type="button" className="btn-link" onClick={() => quitarRemesa(i)}>
-                      Quitar
-                    </button>
-                  )}
+              {esMultiparada && (
+                <div className="section-desc" style={{ marginTop: "0.6rem" }}>
+                  La primera carga define la ruta y los terminos del manifiesto.
                 </div>
+              )}
+            </div>
+            <div>
+              {avisoTipoManifiesto && <div className="alert warning">{avisoTipoManifiesto}</div>}
 
-                <fieldset disabled={cargaCreada(i)}>
-                  <label>Plantilla (cliente y mercancia)</label>
-                  <ComboBuscable
-                    opciones={listaPlantillas}
-                    valor={r.plantillaId}
-                    alCambiar={(id) => actualizarFila(i, { plantillaId: id, ...tiemposDePlantilla(listaPlantillas.find((p) => p.id === id)) })}
-                    obtenerId={(p) => p.id}
-                    obtenerEtiqueta={(p) => p.nombre}
-                    placeholder="Busca por nombre de la plantilla..."
-                  />
+              {hayCargasCreadas && (
+                <div className="alert info">
+                  Las cargas que ya estan creadas en el RNDC no se pueden cambiar, y no se pueden agregar ni quitar cargas. Si una carga creada tiene un error,
+                  anula el viaje desde Viajes y despacha de nuevo.
+                </div>
+              )}
+              {remesas.map((r, i) => (
+                <div key={i} className={`bloque-remesa ${cargaCreada(i) ? "bloqueada" : ""}`}>
+                  <div className="bloque-remesa-titulo">
+                    <strong>
+                      Carga {i + 1}
+                      {cargaCreada(i) && ` · creada en el RNDC (${remesasEnCurso[i].numeroRemesaRndc})`}
+                    </strong>
+                    {remesas.length > 1 && !hayCargasCreadas && (
+                      <button type="button" className="btn-link" onClick={() => quitarRemesa(i)}>
+                        Quitar
+                      </button>
+                    )}
+                  </div>
 
-                  {r.plantillaId && (
-                    <div className="tiempos-pacto">
-                      <div>
-                        <label>Tiempo pactado de cargue</label>
-                        <span className="estado-abono">
-                          <input
-                            type="number"
-                            min={0}
-                            max={99}
-                            aria-label="Horas de cargue"
-                            value={r.horasPactoCargue ?? ""}
-                            onChange={(e) => actualizarFila(i, { horasPactoCargue: e.target.value === "" ? null : Number(e.target.value) })}
-                          />
-                          <span className="dato-sec">h</span>
-                          <input
-                            type="number"
-                            min={0}
-                            max={59}
-                            aria-label="Minutos de cargue"
-                            value={r.minutosPactoCargue ?? ""}
-                            onChange={(e) => actualizarFila(i, { minutosPactoCargue: e.target.value === "" ? null : Number(e.target.value) })}
-                          />
-                          <span className="dato-sec">min</span>
-                        </span>
+                  <fieldset disabled={cargaCreada(i)}>
+                    <label>Plantilla (cliente y mercancia)</label>
+                    <ComboBuscable
+                      opciones={listaPlantillas}
+                      valor={r.plantillaId}
+                      alCambiar={(id) =>
+                        actualizarFila(i, {
+                          plantillaId: id,
+                          ...tiemposDePlantilla(listaPlantillas.find((p) => p.id === id)),
+                        })
+                      }
+                      obtenerId={(p) => p.id}
+                      obtenerEtiqueta={(p) => p.nombre}
+                      placeholder="Busca por nombre de la plantilla..."
+                    />
+
+                    {r.plantillaId && (
+                      <div className="tiempos-pacto">
+                        <div>
+                          <label>Tiempo pactado de cargue</label>
+                          <span className="estado-abono">
+                            <input
+                              type="number"
+                              min={0}
+                              max={99}
+                              aria-label="Horas de cargue"
+                              value={r.horasPactoCargue ?? ""}
+                              onChange={(e) =>
+                                actualizarFila(i, {
+                                  horasPactoCargue: e.target.value === "" ? null : Number(e.target.value),
+                                })
+                              }
+                            />
+                            <span className="dato-sec">h</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={59}
+                              aria-label="Minutos de cargue"
+                              value={r.minutosPactoCargue ?? ""}
+                              onChange={(e) =>
+                                actualizarFila(i, {
+                                  minutosPactoCargue: e.target.value === "" ? null : Number(e.target.value),
+                                })
+                              }
+                            />
+                            <span className="dato-sec">min</span>
+                          </span>
+                        </div>
+                        <div>
+                          <label>Tiempo pactado de descargue</label>
+                          <span className="estado-abono">
+                            <input
+                              type="number"
+                              min={0}
+                              max={99}
+                              aria-label="Horas de descargue"
+                              value={r.horasPactoDescargue ?? ""}
+                              onChange={(e) =>
+                                actualizarFila(i, {
+                                  horasPactoDescargue: e.target.value === "" ? null : Number(e.target.value),
+                                })
+                              }
+                            />
+                            <span className="dato-sec">h</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={59}
+                              aria-label="Minutos de descargue"
+                              value={r.minutosPactoDescargue ?? ""}
+                              onChange={(e) =>
+                                actualizarFila(i, {
+                                  minutosPactoDescargue: e.target.value === "" ? null : Number(e.target.value),
+                                })
+                              }
+                            />
+                            <span className="dato-sec">min</span>
+                          </span>
+                        </div>
+                        <p className="section-desc" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                          {(() => {
+                            const p = listaPlantillas.find((x) => x.id === r.plantillaId);
+                            return p
+                              ? `Los de la plantilla: cargue ${p.horasPactoCargue} h ${p.minutosPactoCargue} min, descargue ${p.horasPactoDescargue} h ${p.minutosPactoDescargue} min. Cambialos si esta vez cargan o descargan mas rapido.`
+                              : "";
+                          })()}
+                        </p>
                       </div>
-                      <div>
-                        <label>Tiempo pactado de descargue</label>
-                        <span className="estado-abono">
-                          <input
-                            type="number"
-                            min={0}
-                            max={99}
-                            aria-label="Horas de descargue"
-                            value={r.horasPactoDescargue ?? ""}
-                            onChange={(e) => actualizarFila(i, { horasPactoDescargue: e.target.value === "" ? null : Number(e.target.value) })}
-                          />
-                          <span className="dato-sec">h</span>
-                          <input
-                            type="number"
-                            min={0}
-                            max={59}
-                            aria-label="Minutos de descargue"
-                            value={r.minutosPactoDescargue ?? ""}
-                            onChange={(e) => actualizarFila(i, { minutosPactoDescargue: e.target.value === "" ? null : Number(e.target.value) })}
-                          />
-                          <span className="dato-sec">min</span>
-                        </span>
-                      </div>
-                      <p className="section-desc" style={{ gridColumn: "1 / -1", margin: 0 }}>
-                        {(() => {
-                          const p = listaPlantillas.find((x) => x.id === r.plantillaId);
-                          return p
-                            ? `Los de la plantilla: cargue ${p.horasPactoCargue} h ${p.minutosPactoCargue} min, descargue ${p.horasPactoDescargue} h ${p.minutosPactoDescargue} min. Cambialos si esta vez cargan o descargan mas rapido.`
-                            : "";
-                        })()}
-                      </p>
-                    </div>
-                  )}
+                    )}
 
-                  <label>Cita de cargue</label>
-                  <input type="datetime-local" value={r.fechaHoraCargue} onChange={(e) => alCambiarCargue(i, e.target.value)} />
+                    <label>Cita de cargue</label>
+                    <input type="datetime-local" value={r.fechaHoraCargue} onChange={(e) => alCambiarCargue(i, e.target.value)} />
 
-                  <label>Cita de descargue</label>
-                  <input
-                    type="datetime-local"
-                    value={r.fechaHoraDescargue}
-                    onChange={(e) =>
-                      actualizarFila(i, {
-                        fechaHoraDescargue: e.target.value,
-                        descargueEditado: true,
-                      })
-                    }
-                  />
+                    <label>Cita de descargue</label>
+                    <input
+                      type="datetime-local"
+                      value={r.fechaHoraDescargue}
+                      onChange={(e) =>
+                        actualizarFila(i, {
+                          fechaHoraDescargue: e.target.value,
+                          descargueEditado: true,
+                        })
+                      }
+                    />
 
-                  <label>Peso cargado (kg)</label>
-                  <input
-                    type="number"
-                    value={r.pesoReal ?? ""}
-                    onChange={(e) =>
-                      actualizarFila(i, {
-                        pesoReal: e.target.value === "" ? null : Number(e.target.value),
-                      })
-                    }
-                  />
+                    <label>Peso cargado (kg)</label>
+                    <input
+                      type="number"
+                      value={r.pesoReal ?? ""}
+                      onChange={(e) =>
+                        actualizarFila(i, {
+                          pesoReal: e.target.value === "" ? null : Number(e.target.value),
+                        })
+                      }
+                    />
 
-                  {pideCantidadComercial(r) && (
-                    <>
-                      <label>{etiquetaCantidad(r)}</label>
-                      <input
-                        type="number"
-                        value={r.cantidadReal ?? ""}
-                        onChange={(e) =>
-                          actualizarFila(i, {
-                            cantidadReal: e.target.value === "" ? null : Number(e.target.value),
-                          })
-                        }
-                      />
-                    </>
-                  )}
+                    {pideCantidadComercial(r) && (
+                      <>
+                        <label>{etiquetaCantidad(r)}</label>
+                        <input
+                          type="number"
+                          value={r.cantidadReal ?? ""}
+                          onChange={(e) =>
+                            actualizarFila(i, {
+                              cantidadReal: e.target.value === "" ? null : Number(e.target.value),
+                            })
+                          }
+                        />
+                      </>
+                    )}
 
-                  {cargaCartonesAmerica && (
-                    <label className="check-linea" style={{ gridColumn: "1 / -1" }}>
-                      <input type="checkbox" checked={r.esComplete} onChange={(e) => actualizarFila(i, { esComplete: e.target.checked })} />
-                      ¿Es complete? (lo que le falta al viaje para 32 toneladas: no cuenta como cliente para el reconocido de 4 clientes)
-                    </label>
-                  )}
+                    {cargaCartonesAmerica && (
+                      <label className="check-linea" style={{ gridColumn: "1 / -1" }}>
+                        <input type="checkbox" checked={r.esComplete} onChange={(e) => actualizarFila(i, { esComplete: e.target.checked })} />
+                        ¿Es complete? (lo que le falta al viaje para 32 toneladas: no cuenta como cliente para el reconocido de 4 clientes)
+                      </label>
+                    )}
 
-                  <label>Orden de servicio del generador (opcional)</label>
-                  <input value={r.ordenServicioGenerador} onChange={(e) => actualizarFila(i, { ordenServicioGenerador: e.target.value })} />
+                    <label>Orden de servicio del generador (opcional)</label>
+                    <input
+                      value={r.ordenServicioGenerador}
+                      onChange={(e) =>
+                        actualizarFila(i, {
+                          ordenServicioGenerador: e.target.value,
+                        })
+                      }
+                    />
 
-                  {esMultiparada && (
-                    <>
-                      <label>Parte del flete de esta carga (opcional)</label>
-                      <input
-                        type="number"
-                        value={r.valorFleteRemesa ?? ""}
-                        onChange={(e) =>
-                          actualizarFila(i, {
-                            valorFleteRemesa: e.target.value === "" ? null : Number(e.target.value),
-                          })
-                        }
-                      />
-                      <p className="section-desc">
-                        Sirve para repartir la retencion de ICA entre municipios. Si lo dejas vacio, se reparte proporcional al peso.
-                      </p>
-                    </>
-                  )}
-                </fieldset>
-              </div>
-            ))}
+                    {esMultiparada && (
+                      <>
+                        <label>Parte del flete de esta carga (opcional)</label>
+                        <input
+                          type="number"
+                          value={r.valorFleteRemesa ?? ""}
+                          onChange={(e) =>
+                            actualizarFila(i, {
+                              valorFleteRemesa: e.target.value === "" ? null : Number(e.target.value),
+                            })
+                          }
+                        />
+                        <p className="section-desc">
+                          Sirve para repartir la retencion de ICA entre municipios. Si lo dejas vacio, se reparte proporcional al peso.
+                        </p>
+                      </>
+                    )}
+                  </fieldset>
+                </div>
+              ))}
 
-            <button type="button" className="btn-secundario" onClick={agregarRemesa} disabled={remesas.length >= MAX_REMESAS || hayCargasCreadas}>
-              + Agregar otra carga
-            </button>
+              <button type="button" className="btn-secundario" onClick={agregarRemesa} disabled={remesas.length >= MAX_REMESAS || hayCargasCreadas}>
+                + Agregar otra carga
+              </button>
 
-            {pesoTotal > 0 && (
-              <p className="section-desc" style={{ marginTop: "0.6rem" }}>
-                Peso total del viaje: <strong>{moneda(pesoTotal)} kg</strong>
-              </p>
-            )}
+              {pesoTotal > 0 && (
+                <p className="section-desc" style={{ marginTop: "0.6rem" }}>
+                  Peso total del viaje: <strong>{moneda(pesoTotal)} kg</strong>
+                </p>
+              )}
+            </div>
           </div>
+          {vehiculoId && <UbicacionGps vehiculoId={vehiculoId} lateral />}
         </div>
       )}
 
@@ -1402,7 +1476,14 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
             )}
 
             <div style={{ marginTop: "0.8rem" }}>
-              <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer" }}>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  cursor: "pointer",
+                }}
+              >
                 <input type="checkbox" style={{ width: "auto" }} checked={mostrarVacios} onChange={(e) => setMostrarVacios(e.target.checked)} />
                 Este viaje tiene trayectos en vacio pactados
               </label>
@@ -1481,7 +1562,9 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
 
 /** "AAAA-MM-DD" de hoy + n dias, en hora de Colombia (para inputs type="date"). */
 function diasDesdeHoy(n: number): string {
-  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+  const hoy = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+  }).format(new Date());
   const [a, m, d] = hoy.split("-").map(Number);
   // Se opera en UTC con el dia de Colombia: sumar dias no se corre por la zona.
   const f = new Date(Date.UTC(a, m - 1, d + n));

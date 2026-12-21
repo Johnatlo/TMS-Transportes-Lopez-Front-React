@@ -4727,11 +4727,19 @@ table.tabla .col-ver-fila {
 }
 
 /* Detalle de cada fila en la revision de la carga del Excel de pagos. */
-.detalle-importacion { display: flex; flex-direction: column; gap: 0.1rem; white-space: normal; max-width: 28rem; }
+.detalle-importacion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  white-space: normal;
+  max-width: 28rem;
+}
 
 /* Tramos de un anticipo (Cuadro de anticipos): doce columnas; si no caben se desplazan a lo ancho
    en vez de partir los titulos y los vales letra por letra. */
-.tabla-tramos-caja { overflow-x: auto; }
+.tabla-tramos-caja {
+  overflow-x: auto;
+}
 /* Mas especifico que la regla de las tablas dentro de un detalle (que parte el texto en cualquier letra). */
 table.tabla tr.fila-detalle td table.tabla-tramos th,
 table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales span,
@@ -4739,16 +4747,41 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.num span {
   white-space: nowrap;
   overflow-wrap: normal;
 }
-table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10rem; }
-.detalle-tanqueo .tabla-tramos input { width: 7.5rem; min-width: 6.5rem; }
+table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales {
+  min-width: 10rem;
+}
+.detalle-tanqueo .tabla-tramos input {
+  width: 7.5rem;
+  min-width: 6.5rem;
+}
 
 /* Periodo del reparto (del cierre anterior al de este mes) y el cambio del cierre. */
-.periodo-reparto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: -0.25rem 0 0.75rem; }
+.periodo-reparto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.25rem 0 0.75rem;
+}
 
 /* Gasto repartido: un carro marcado puede asumir mas de una parte ("x 2"). */
-.partes-vehiculo { display: inline-flex; align-items: center; gap: 0.15rem; margin-left: auto; font-size: var(--texto-xs); color: var(--gris-600); }
-.partes-vehiculo input { width: 2.8rem; min-width: 0; padding: 0.1rem 0.25rem; text-align: right; }
-.destinos-vehiculos:has(.partes-vehiculo) { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.partes-vehiculo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: auto;
+  font-size: var(--texto-xs);
+  color: var(--gris-600);
+}
+.partes-vehiculo input {
+  width: 2.8rem;
+  min-width: 0;
+  padding: 0.1rem 0.25rem;
+  text-align: right;
+}
+.destinos-vehiculos:has(.partes-vehiculo) {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
 
 /* GPS (Satrack): punto del estado, filtros del mapa, carro elegido y ubicacion en el perfil y el despacho. */
 .carro-estado {
@@ -4848,7 +4881,10 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
   border-radius: 999px;
   padding: 2px 8px 2px 3px;
   box-shadow: 0 2px 6px rgba(31, 27, 46, 0.2);
-  font: 700 12px/1.2 Inter, system-ui, sans-serif;
+  font:
+    700 12px/1.2 Inter,
+    system-ui,
+    sans-serif;
   color: #1f1b2e;
   white-space: nowrap;
 }
@@ -4904,7 +4940,10 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
   color: #fff;
   border: 2px solid #fff;
   box-shadow: 0 1px 3px rgba(31, 27, 46, 0.4);
-  font: 700 11px/1 Inter, system-ui, sans-serif;
+  font:
+    700 11px/1 Inter,
+    system-ui,
+    sans-serif;
   box-sizing: border-box;
   flex: none;
 }
@@ -4982,4 +5021,174 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales { min-width: 10
   justify-content: center;
   gap: 0.4rem;
   margin-top: 0.5rem;
+}
+
+/* GPS: recorrido como en Satrack (totales y detalle por tramos). */
+.resumen-recorrido {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem 0.8rem;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.resumen-recorrido div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.resumen-recorrido dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.98rem;
+  white-space: nowrap;
+}
+.resumen-recorrido dt {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.resumen-recorrido dt i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.recorrido-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+.tramos-gps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.tramos-gps li + li {
+  border-top: 1px solid var(--color-border);
+}
+.tramos-gps button {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  background: var(--color-surface);
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 0.55rem 0.7rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.tramos-gps button:hover {
+  background: var(--color-accent-suave);
+}
+.tramos-gps button.elegido {
+  border-left-color: #4f7cf7;
+  background: var(--color-accent-suave);
+}
+.tramo-gps-icono {
+  width: 1.1rem;
+  flex: none;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.tramo-gps-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.tramo-gps-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  font-weight: 600;
+}
+.detencion-gps {
+  background: none;
+  border: none;
+}
+.detencion-gps span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(31, 27, 46, 0.45);
+  color: #fff;
+  font:
+    700 8px/1 Inter,
+    system-ui,
+    sans-serif;
+  box-sizing: border-box;
+}
+
+/* Planillar: el GPS del carro al lado de las citas. */
+.despacho-con-gps {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+.despacho-con-gps > .form-section {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.despacho-con-gps:has(.gps-lateral) > .form-section {
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+}
+.gps-lateral {
+  flex: 0 0 min(46%, 560px);
+  position: sticky;
+  top: 0.8rem;
+  max-height: calc(100vh - 1.6rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 0 0.9rem 1rem;
+  border-left: 1px solid var(--color-border);
+}
+.gps-lateral-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+}
+.gps-lateral-mapa .mapa-seguimiento {
+  height: 320px;
+  border-radius: 12px;
+}
+.gps-lateral .tramos-gps {
+  max-height: none;
+}
+@media (max-width: 1100px) {
+  .despacho-con-gps {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gps-lateral {
+    position: static;
+    max-height: none;
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    padding: 0.9rem 0 0;
+  }
 }

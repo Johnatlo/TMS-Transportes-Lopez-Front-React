@@ -3,7 +3,7 @@
  * color y nombre de cada estado, "hace cuanto", filtros del mapa y la
  * tarjeta del carro al pasar el mouse.
  */
-import type { EstadoGps, ParadaGps, UnidadGps } from "../api/tipos";
+import type { EstadoGps, ParadaGps, TipoTramo, TramoGps, UnidadGps } from "../api/tipos";
 
 /** Color del punto y nombre de cada estado. */
 export const ESTADOS_GPS: Record<EstadoGps, { color: string; nombre: string }> = {
@@ -35,13 +35,25 @@ export function tiempoQuieto(min: number | null | undefined): string {
 
 /** Fecha y hora de Colombia corta: "18/12 13:24". */
 export const horaGps = (iso: string) =>
-  new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
     .format(new Date(iso))
     .replace(",", "");
 
 /** Solo la hora de Colombia: "13:24". */
 const soloHora = (iso: string) =>
-  new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+  new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
 
 /** Cuando arranco: "Arranco entre 18/12 13:01 y 13:24", "Arranco a las 18/12 13:24" o "Sigue ahi". */
 export function textoArranque(p: Pick<ParadaGps, "arranqueDesde" | "arranqueHasta">): string {
@@ -50,6 +62,46 @@ export function textoArranque(p: Pick<ParadaGps, "arranqueDesde" | "arranqueHast
   if (min <= 1) return `Arranco a las ${horaGps(p.arranqueHasta)}`;
   const mismoDia = horaGps(p.arranqueDesde).slice(0, 5) === horaGps(p.arranqueHasta).slice(0, 5);
   return `Arranco entre ${horaGps(p.arranqueDesde)} y ${mismoDia ? soloHora(p.arranqueHasta) : horaGps(p.arranqueHasta)}`;
+}
+
+/** Cada tipo de tramo del recorrido: nombre, color e icono (como en Satrack). */
+export const TRAMOS_GPS: Record<TipoTramo, { nombre: string; color: string; icono: string }> = {
+  MOVIMIENTO: { nombre: "En movimiento", color: "#16a34a", icono: "➤" },
+  RALENTI: { nombre: "Detenido (ralenti)", color: "#f59e0b", icono: "❚❚" },
+  APAGADO: { nombre: "Apagado", color: "#6b7280", icono: "■" },
+};
+
+/** Duracion como en Satrack: "2h 17min 50s", "52min 28s", "40s". */
+export function duracionGps(segundos: number): string {
+  const s = Math.max(0, Math.round(segundos));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return [h ? `${h}h` : "", h || m ? `${m}min` : "", `${s % 60}s`].filter(Boolean).join(" ");
+}
+
+/** Hora de Colombia con segundos: "10:02:56 a. m.". */
+export const horaSegGps = (iso: string) =>
+  new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(new Date(iso));
+
+/** Fecha de Colombia: "21/12/2026". */
+export const fechaGps = (iso: string) =>
+  new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(iso));
+
+/** El lapso de un tramo: "21/12/2026 - 10:01:04 a. m. a 10:02:56 a. m." (con la otra fecha si cambia de dia). */
+export function lapsoTramo(t: Pick<TramoGps, "desde" | "hasta">): string {
+  const otroDia = fechaGps(t.desde) !== fechaGps(t.hasta);
+  return `${fechaGps(t.desde)} - ${horaSegGps(t.desde)} a ${otroDia ? `${fechaGps(t.hasta)} - ` : ""}${horaSegGps(t.hasta)}`;
 }
 
 /** Donde fue la parada: nuestro sitio cercano o la direccion y ciudad. */
