@@ -22,6 +22,13 @@
  *   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
  *   los que les toca ese mes segun su peso (1 = parte igual). Les toca
  *   tambien a los que no se les va a cobrar: su parte la asume la empresa.
+ *   Los gastos de administracion de los estados financieros de cada ano
+ *   (nota "Gastos de administracion") tambien van a la oficina: los
+ *   conceptos marcados como de oficina (por defecto arriendo, servicios,
+ *   honorarios, gastos legales y seguros; no impuestos, depreciaciones ni
+ *   diversos) y, si se elige, sus "gastos de personal" como el personal de
+ *   oficina de ese ano: en los anos que lo traen la lista de personas no
+ *   cuenta (seria contarlo dos veces).
  * - Otros cargos (gastos o creditos que quedaron sin repartir, liquidaciones
  *   extra): su valor en partes iguales en sus meses, entre los carros dados o,
  *   sin carros, entre todos los del mes segun su peso.
@@ -47,11 +54,32 @@ export interface AnioAjuste {
   yaCargado: number;
   /** ARL del personal de oficina (riesgo 1). */
   arlOficina: number;
-  /** Otros gastos de oficina del ano completo (arriendo, servicios, contador...), sin el personal. */
+  /** Otros gastos de oficina del ano completo, ademas de los de los estados financieros (arriendo, servicios, contador...), sin el personal. */
   oficinaAnual: number;
   /** % de la oficina que ya se les repartia a los carros. */
   oficinaYaRepartida: number;
+  /** Gastos de administracion del estado financiero del ano, por concepto (vacio = no hay). */
+  ef?: Partial<Record<ConceptoEf, number>>;
 }
+
+/** Conceptos de "Gastos de administracion" de los estados financieros, en el orden de las notas. */
+export const CONCEPTOS_EF = [
+  ["personal", "Gastos de personal"],
+  ["honorarios", "Honorarios"],
+  ["impuestos", "Impuestos"],
+  ["arrendamiento", "Arrendamiento"],
+  ["seguros", "Seguros"],
+  ["servicios", "Servicios"],
+  ["depreciaciones", "Depreciaciones"],
+  ["legales", "Gastos legales"],
+  ["diversos", "Diversos"],
+] as const;
+
+/** Un concepto de los gastos de administracion. */
+export type ConceptoEf = (typeof CONCEPTOS_EF)[number][0];
+
+/** Los que cuentan como oficina si no se dice otra cosa (el personal va aparte, con efPersonal). */
+export const OFICINA_EF_POR_DEFECTO: ConceptoEf[] = ["honorarios", "arrendamiento", "seguros", "servicios", "legales"];
 
 /** Un carro del ajuste. Meses "AAAA-MM"; vacio = lo general. */
 export interface CarroAjuste {
@@ -121,6 +149,10 @@ export interface AjusteHistorico {
   carros: CarroAjuste[];
   personal?: PersonaOficina[];
   otros?: OtroCargo[];
+  /** Conceptos de los estados financieros que son de oficina (sin "personal"; vacio = OFICINA_EF_POR_DEFECTO). */
+  efConceptos?: ConceptoEf[];
+  /** Los "gastos de personal" de los estados financieros son el personal de oficina de su ano (por defecto si). */
+  efPersonal?: boolean;
 }
 
 /** Lo de un carro en un ano. */
@@ -296,6 +328,40 @@ export function costoConductorMes(p: AnioAjuste, producido: number, pctSalarial:
   return Math.max(0, aportes + prestaciones - (basico * n(p.yaCargado)) / 100);
 }
 
+/** Conceptos de los estados financieros que cuentan como oficina en el ajuste. */
+export function conceptosOficinaEf(a: Pick<AjusteHistorico, "efConceptos">): ConceptoEf[] {
+  return (a.efConceptos ?? OFICINA_EF_POR_DEFECTO).filter((c) => c !== "personal");
+}
+
+/** true si ese ano el personal de oficina sale de los estados financieros (y no de la lista de personas). */
+export function personalDeEf(a: Pick<AjusteHistorico, "efPersonal">, p: AnioAjuste | undefined): boolean {
+  return a.efPersonal !== false && n(p?.ef?.personal) > 0;
+}
+
+/**
+ * Oficina de un ano segun los estados financieros: los conceptos de oficina
+ * mas, si sale de ahi, el personal. Ej.: arriendo 10.000.000, seguros 2.000.000
+ * y personal 5.000.000 (impuestos sin marcar) = 17.000.000.
+ */
+export function oficinaEfAnio(a: Pick<AjusteHistorico, "efConceptos" | "efPersonal">, p: AnioAjuste | undefined): number {
+  if (!p?.ef) return 0;
+  const conceptos = conceptosOficinaEf(a).reduce((s, c) => s + n(p.ef?.[c]), 0);
+  return conceptos + (personalDeEf(a, p) ? n(p.ef.personal) : 0);
+}
+
+/**
+ * Un valor en pesos pegado de Excel o de los estados financieros: sin
+ * decimales, con puntos o comas de miles ("12.345.678", "12,345,678"),
+ * negativo entre parentesis; "-" o vacio = sin valor.
+ */
+export function numeroPegado(texto: string): number | undefined {
+  const t = texto.trim();
+  const digitos = t.replace(/[^0-9]/g, "");
+  if (!digitos) return undefined;
+  const negativo = /^\(.*\)$/.test(t) || t.startsWith("-");
+  return Number(digitos) * (negativo ? -1 : 1);
+}
+
 /** Sueldo de una persona de la oficina en un año: el minimo de ese año si gana el minimo, si no su sueldo. */
 export function sueldoPersona(p: AnioAjuste, x: PersonaOficina): number {
   return x.minimo ? n(p.smmlv) : n(x.sueldo);
@@ -357,9 +423,10 @@ export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
   for (const mes of meses) {
     const p = anios.get(Number(mes.slice(0, 4)));
     if (!p) continue;
-    let total = n(p.oficinaAnual) / 12;
+    let total = (n(p.oficinaAnual) + oficinaEfAnio(a, p)) / 12;
+    const conLista = !personalDeEf(a, p);
     (a.personal ?? []).forEach((x, i) => {
-      if (!dentro(mes, x.desde, x.hasta)) return;
+      if (!conLista || !dentro(mes, x.desde, x.hasta)) return;
       const costo = costoPersonaMes(p, x);
       personal[i].meses += 1;
       personal[i].costo += costo;

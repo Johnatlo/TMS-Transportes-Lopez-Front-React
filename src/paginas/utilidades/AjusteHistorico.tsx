@@ -8,8 +8,19 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { apiUtilidades, moneda } from "../../api/cliente";
 import { placaConGuion } from "../cuadro/facturacion";
-import { ajusteInicial, anioDeLey, calcularAjuste, carroNuevo, mesesEntre } from "./calculoAjusteHistorico";
-import type { AjusteHistorico as Ajuste, AnioAjuste, CarroAjuste, OtroCargo, PersonaOficina, ResultadoAjuste } from "./calculoAjusteHistorico";
+import {
+  ajusteInicial,
+  anioDeLey,
+  calcularAjuste,
+  carroNuevo,
+  conceptosOficinaEf,
+  CONCEPTOS_EF,
+  mesesEntre,
+  numeroPegado,
+  oficinaEfAnio,
+  personalDeEf,
+} from "./calculoAjusteHistorico";
+import type { AjusteHistorico as Ajuste, AnioAjuste, CarroAjuste, ConceptoEf, OtroCargo, PersonaOficina, ResultadoAjuste } from "./calculoAjusteHistorico";
 
 /** Campo numerico que deja el texto mientras se escribe. */
 function Numero({
@@ -60,7 +71,7 @@ const COLUMNAS_ANIO: Array<[keyof AnioAjuste, string, string]> = [
   ["vacaciones", "Vacaciones %", "4rem"],
   ["yaCargado", "Ya cargado % del basico", "4rem"],
   ["arlOficina", "ARL oficina %", "4rem"],
-  ["oficinaAnual", "Otros gastos de oficina del año", "9rem"],
+  ["oficinaAnual", "Otros gastos de oficina del año (ademas de los estados financieros)", "9rem"],
   ["oficinaYaRepartida", "Oficina ya repartida %", "4rem"],
 ];
 
@@ -131,6 +142,24 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
         ],
       },
       {
+        nombre: "Estados financieros",
+        columnas: [
+          { titulo: "Concepto", valores: [...CONCEPTOS_EF.map(([, t]) => t), "Va a la oficina del ajuste"] },
+          {
+            titulo: "Es oficina",
+            valores: [
+              ...CONCEPTOS_EF.map(([k]) =>
+                k === "personal" ? (a.efPersonal !== false ? "Si (personal de oficina)" : "No") : conceptosOficinaEf(a).includes(k) ? "Si" : "No",
+              ),
+              "",
+            ],
+          },
+          ...a.anios
+            .filter((y) => y.ef)
+            .map((y) => ({ titulo: String(y.anio), valores: [...CONCEPTOS_EF.map(([k]) => y.ef?.[k] ?? 0), oficinaEfAnio(a, y)], derecha: true })),
+        ],
+      },
+      {
         nombre: "Parametros",
         columnas: [
           { titulo: "Año", valores: a.anios.map((y) => String(y.anio)) },
@@ -139,6 +168,120 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
       },
     ],
     "ajuste-historico",
+  );
+}
+
+/**
+ * Gastos de administracion de los estados financieros por año: que conceptos
+ * son de oficina y cuanto va a la oficina de cada año. Se puede pegar un
+ * bloque copiado de Excel (conceptos en filas, años en columnas) desde la
+ * celda donde se pega.
+ */
+function EstadosFinancieros({ a, anios, cambiar }: { a: Ajuste; anios: AnioAjuste[]; cambiar: (n: Partial<Ajuste>) => void }) {
+  const marcados = conceptosOficinaEf(a);
+  const conPersonal = a.efPersonal !== false;
+  const valores = (cambios: Array<{ anio: number; concepto: ConceptoEf; valor: number | undefined }>) =>
+    cambiar({
+      anios: a.anios.map((y) => {
+        const suyos = cambios.filter((c) => c.anio === y.anio);
+        if (!suyos.length) return y;
+        const ef = { ...(y.ef ?? {}) };
+        for (const c of suyos) {
+          if (c.valor === undefined) delete ef[c.concepto];
+          else ef[c.concepto] = c.valor;
+        }
+        return { ...y, ef: Object.keys(ef).length ? ef : undefined };
+      }),
+    });
+  const pegar = (fila: number, columna: number, texto: string) => {
+    const filas = texto.replace(/\r/g, "").replace(/\n+$/, "").split("\n");
+    const cambios: Array<{ anio: number; concepto: ConceptoEf; valor: number | undefined }> = [];
+    filas.forEach((linea, i) =>
+      linea.split("\t").forEach((celda, j) => {
+        const concepto = CONCEPTOS_EF[fila + i]?.[0];
+        const anio = anios[columna + j]?.anio;
+        if (concepto && anio !== undefined) cambios.push({ anio, concepto, valor: numeroPegado(celda) });
+      }),
+    );
+    valores(cambios);
+  };
+  const marcar = (k: ConceptoEf, si: boolean) =>
+    k === "personal" ? cambiar({ efPersonal: si }) : cambiar({ efConceptos: si ? [...marcados, k] : marcados.filter((x) => x !== k) });
+  return (
+    <div className="panel ajuste-panel" style={{ marginBottom: "0.8rem" }}>
+      <h3>Estados financieros (gastos de administracion)</h3>
+      <div className="ajuste-nota">
+        Los gastos de administracion de las notas de los estados financieros de cada año. Lo marcado como oficina se suma a la oficina de ese año y se reparte
+        entre los carros como los demas gastos de oficina. Si se marca "Gastos de personal", esa cifra es el personal de oficina del año y la lista de personas
+        no cuenta en ese año (solo en los años sin estados financieros). Para llenarla rapido: copia en Excel el bloque de valores (conceptos en filas, años en
+        columnas, en este mismo orden) y pegalo en la primera casilla.
+      </div>
+      <div className="ajuste-scroll">
+        <table className="tabla tabla-compacta">
+          <thead>
+            <tr>
+              <th>Es oficina</th>
+              <th>Concepto</th>
+              {anios.map((y) => (
+                <th key={y.anio} className="num">
+                  {y.anio}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {CONCEPTOS_EF.map(([k, titulo], fila) => (
+              <tr key={k}>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`${titulo} es oficina`}
+                    checked={k === "personal" ? conPersonal : marcados.includes(k)}
+                    onChange={(e) => marcar(k, e.target.checked)}
+                  />
+                </td>
+                <td>{k === "personal" ? `${titulo} (personal de oficina)` : titulo}</td>
+                {anios.map((y, columna) => (
+                  <td
+                    key={y.anio}
+                    className="num"
+                    onPaste={(e) => {
+                      const texto = e.clipboardData.getData("text");
+                      if (!/[\t\n]/.test(texto.trim())) return;
+                      e.preventDefault();
+                      pegar(fila, columna, texto);
+                    }}
+                  >
+                    <Numero valor={y.ef?.[k]} vacio ancho="8rem" alCambiar={(v) => valores([{ anio: y.anio, concepto: k, valor: v }])} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <td />
+              <td className="dato-sec">Total gastos de administracion</td>
+              {anios.map((y) => (
+                <td key={y.anio} className="num dato-sec">
+                  {y.ef ? moneda(CONCEPTOS_EF.reduce((s, [k]) => s + (y.ef?.[k] ?? 0), 0)) : ""}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <td />
+              <td>
+                <strong>Va a la oficina del ajuste</strong>
+              </td>
+              {anios.map((y) => (
+                <td key={y.anio} className="num">
+                  <strong>{y.ef ? moneda(oficinaEfAnio(a, y)) : ""}</strong>
+                  {y.ef && personalDeEf(a, y) && <div className="dato-sec">con su personal</div>}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
@@ -361,8 +504,8 @@ export default function AjusteHistorico() {
         <div className="ajuste-nota">
           Minimo y auxilio de ley de cada año; basico conductor: lo que se les pagaba si no era el minimo (0 = el minimo); porcentajes de la empresa (salud de
           la empresa en 0 por la exoneracion; ARL de los conductores riesgo 4 y de la oficina riesgo 1). "Ya cargado": lo que el cuadro ya le cobraba al carro,
-          en % del basico (salud y pension 4 + 4 = 8). Otros gastos de oficina del año: arriendo, servicios, contador... (el personal va en su propia lista);
-          "ya repartida": lo que ya se les cobraba a los carros. Vienen precargados con los de ley: minimo y auxilio de los decretos de cada año (2015 a 2026);
+          en % del basico (salud y pension 4 + 4 = 8). Otros gastos de oficina del año: lo que no este en los estados financieros (abajo), sin el personal; "ya
+          repartida": lo que ya se les cobraba a los carros. Vienen precargados con los de ley: minimo y auxilio de los decretos de cada año (2015 a 2026);
           pension 12 % (Ley 797 de 2003), ARL riesgo IV 4,35 % y riesgo I 0,522 % (Decreto 1772 de 1994), caja 4 %, prima y cesantias 8,33 %, intereses 12 %,
           vacaciones 4,17 %; salud de la empresa, SENA e ICBF en 0 por la exoneracion de las sociedades (art. 114-1 del Estatuto Tributario, desde 2013). Si la
           empresa no tenia la exoneracion algun año (por ejemplo, si era persona natural), pon salud de la empresa en 8,5.
@@ -420,6 +563,8 @@ export default function AjusteHistorico() {
           Agregar un año despues
         </button>
       </div>
+
+      <EstadosFinancieros a={a} anios={a.anios.filter((y) => aniosRango.includes(y.anio))} cambiar={cambiar} />
 
       <div className="panel ajuste-panel" style={{ overflowX: "auto" }}>
         <h3>Carros</h3>
@@ -535,7 +680,7 @@ export default function AjusteHistorico() {
           Cada persona que trabajo en la oficina y desde/hasta cuando. Sueldo: "Minimo de cada año" toma el minimo de los parametros de cada año (no hay que
           cambiarlo a mano); "Valor fijo" para quien ganaba otro sueldo (si le cambio, otra fila desde ese mes). Con contrato: se le suman auxilio (si gana
           hasta 2 minimos y se marca), aportes y prestaciones con los valores de cada año; por servicios, solo el pago. Su costo va a la oficina de cada mes y
-          se reparte entre los carros.
+          se reparte entre los carros. En los años en que el personal sale de los estados financieros, esta lista no cuenta.
         </div>
         <div className="ajuste-scroll">
           <table className="tabla tabla-compacta">

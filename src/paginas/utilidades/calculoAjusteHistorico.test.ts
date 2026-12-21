@@ -8,6 +8,8 @@ import {
   costoConductorMes,
   costoPersonaMes,
   mesesEntre,
+  numeroPegado,
+  oficinaEfAnio,
   partirSocios,
 } from "./calculoAjusteHistorico";
 
@@ -110,6 +112,65 @@ describe("ajuste historico: oficina con su personal y otros cargos", () => {
     expect(r.carros[1].otros).toBe(4_000_000 + 500_000);
     expect(r.carros[0].otros).toBe(500_000);
     expect(r.sinRepartir).toBe(0);
+  });
+});
+
+describe("ajuste historico: oficina con los estados financieros", () => {
+  const conEf = () => {
+    const a = ajusteInicial([carroNuevo("AAA111", "Ana"), carroNuevo("BBB222", "Luis")]);
+    a.desde = "2023-01";
+    a.hasta = "2023-12";
+    a.aportesDesde = "2030-01";
+    a.oficinaDesde = "";
+    // Gastos de administracion de un año (valores de ejemplo).
+    a.anios = a.anios.map((x) =>
+      x.anio === 2023
+        ? {
+            ...x,
+            ef: {
+              personal: 5_000_000,
+              impuestos: 3_000_000,
+              arrendamiento: 10_000_000,
+              seguros: 2_000_000,
+              servicios: 1_000_000,
+              legales: 500_000,
+              diversos: 4_000_000,
+            },
+          }
+        : x,
+    );
+    a.personal = [{ id: "1", nombre: "Auxiliar", sueldo: 1_000_000, desde: "2023-01", hasta: "", auxilio: false, prestaciones: false }];
+    return a;
+  };
+  test("por defecto: arriendo, servicios, honorarios, legales, seguros y el personal; sin impuestos ni diversos", () => {
+    const a = conEf();
+    const p = a.anios.find((x) => x.anio === 2023);
+    expect(oficinaEfAnio(a, p)).toBe(10_000_000 + 2_000_000 + 1_000_000 + 500_000 + 5_000_000);
+    const r = calcularAjuste(a);
+    // La lista de personas no cuenta ese año: el personal ya viene en los estados financieros.
+    expect(r.personal).toEqual([{ id: "1", meses: 0, costo: 0 }]);
+    expect(r.carros[0].oficina + r.carros[1].oficina).toBe(18_500_000);
+  });
+  test("sin el personal de los estados financieros cuenta la lista de personas", () => {
+    const a = { ...conEf(), efPersonal: false };
+    const r = calcularAjuste(a);
+    expect(r.personal[0]).toEqual({ id: "1", meses: 12, costo: 12_000_000 });
+    expect(r.carros[0].oficina + r.carros[1].oficina).toBe(18_500_000 - 5_000_000 + 12_000_000);
+  });
+  test("los conceptos marcados mandan, y los otros gastos del año se suman", () => {
+    const a = { ...conEf(), efConceptos: ["impuestos" as const] };
+    a.anios = a.anios.map((x) => (x.anio === 2023 ? { ...x, oficinaAnual: 1_200_000 } : x));
+    const r = calcularAjuste(a);
+    // Redondeado a pesos en cada carro.
+    expect(Math.abs(r.carros[0].oficina + r.carros[1].oficina - (3_000_000 + 5_000_000 + 1_200_000))).toBeLessThanOrEqual(2);
+  });
+  test("numeros pegados de Excel o de los PDF", () => {
+    expect(numeroPegado("12.345.678")).toBe(12_345_678);
+    expect(numeroPegado("12,345,678")).toBe(12_345_678);
+    expect(numeroPegado(" $ 1.200.000 ")).toBe(1_200_000);
+    expect(numeroPegado("-")).toBeUndefined();
+    expect(numeroPegado("")).toBeUndefined();
+    expect(numeroPegado("(1.000.000)")).toBe(-1_000_000);
   });
 });
 

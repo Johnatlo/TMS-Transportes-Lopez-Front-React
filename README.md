@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1129 funciones, componentes, métodos y rutas en 167 archivos._
+_1134 funciones, componentes, métodos y rutas en 167 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (330)
@@ -319,7 +319,7 @@ _1129 funciones, componentes, métodos y rutas en 167 archivos._
 - [`src/paginas/seguimiento/liquidacionDuenos.ts`](#srcpaginasseguimientoliquidacionduenosts) (8)
 - [`src/paginas/seguimiento/liquidacionPago.ts`](#srcpaginasseguimientoliquidacionpagots) (3)
 - [`src/paginas/seguimiento/liquidacionTerceros.ts`](#srcpaginasseguimientoliquidaciontercerosts) (2)
-- [`src/paginas/utilidades/AjusteHistorico.tsx`](#srcpaginasutilidadesajustehistoricotsx) (4)
+- [`src/paginas/utilidades/AjusteHistorico.tsx`](#srcpaginasutilidadesajustehistoricotsx) (5)
 - [`src/paginas/utilidades/CuentaVehiculo.tsx`](#srcpaginasutilidadescuentavehiculotsx) (2)
 - [`src/paginas/utilidades/DesgloseVehiculo.tsx`](#srcpaginasutilidadesdesglosevehiculotsx) (5)
 - [`src/paginas/utilidades/Empresa.tsx`](#srcpaginasutilidadesempresatsx) (3)
@@ -331,7 +331,7 @@ _1129 funciones, componentes, métodos y rutas en 167 archivos._
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
-- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (13)
+- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (17)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
 - [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (14)
 - [`src/paginas/utilidades/excelReporteEmpresa.ts`](#srcpaginasutilidadesexcelreporteempresats) (11)
@@ -5227,6 +5227,12 @@ _1129 funciones, componentes, métodos y rutas en 167 archivos._
 - **`exportar(a, r)`** · _función_
   Descarga el ajuste en Excel: por carro, por socio, por carro y año, y los parametros.
 
+- **`EstadosFinancieros({...})`** · _componente React_
+  Gastos de administracion de los estados financieros por año: que conceptos
+  son de oficina y cuanto va a la oficina de cada año. Se puede pegar un
+  bloque copiado de Excel (conceptos en filas, años en columnas) desde la
+  celda donde se pega.
+
 - **`AjusteHistorico()`** · _componente React_
   Pantalla del ajuste historico.
 
@@ -5497,6 +5503,13 @@ _1129 funciones, componentes, métodos y rutas en 167 archivos._
 >   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
 >   los que les toca ese mes segun su peso (1 = parte igual). Les toca
 >   tambien a los que no se les va a cobrar: su parte la asume la empresa.
+>   Los gastos de administracion de los estados financieros de cada ano
+>   (nota "Gastos de administracion") tambien van a la oficina: los
+>   conceptos marcados como de oficina (por defecto arriendo, servicios,
+>   honorarios, gastos legales y seguros; no impuestos, depreciaciones ni
+>   diversos) y, si se elige, sus "gastos de personal" como el personal de
+>   oficina de ese ano: en los anos que lo traen la lista de personas no
+>   cuenta (seria contarlo dos veces).
 > - Otros cargos (gastos o creditos que quedaron sin repartir, liquidaciones
 >   extra): su valor en partes iguales en sus meses, entre los carros dados o,
 >   sin carros, entre todos los del mes segun su peso.
@@ -5527,6 +5540,22 @@ _1129 funciones, componentes, métodos y rutas en 167 archivos._
 
 - **`costoConductorMes(p, producido, pctSalarial, basicoFijo)`** · _función_
   Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba).
+
+- **`conceptosOficinaEf(a)`** · _función_
+  Conceptos de los estados financieros que cuentan como oficina en el ajuste.
+
+- **`personalDeEf(a, p)`** · _función_
+  true si ese ano el personal de oficina sale de los estados financieros (y no de la lista de personas).
+
+- **`oficinaEfAnio(a, p)`** · _función_
+  Oficina de un ano segun los estados financieros: los conceptos de oficina
+  mas, si sale de ahi, el personal. Ej.: arriendo 10.000.000, seguros 2.000.000
+  y personal 5.000.000 (impuestos sin marcar) = 17.000.000.
+
+- **`numeroPegado(texto)`** · _función_
+  Un valor en pesos pegado de Excel o de los estados financieros: sin
+  decimales, con puntos o comas de miles ("12.345.678", "12,345,678"),
+  negativo entre parentesis; "-" o vacio = sin valor.
 
 - **`sueldoPersona(p, x)`** · _función_
   Sueldo de una persona de la oficina en un año: el minimo de ese año si gana el minimo, si no su sueldo.
