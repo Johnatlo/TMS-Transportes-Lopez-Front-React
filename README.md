@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1134 funciones, componentes, métodos y rutas en 167 archivos._
+_1144 funciones, componentes, métodos y rutas en 169 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (330)
+- [`src/api/cliente.ts`](#srcapiclientets) (336)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -187,6 +187,7 @@ _1134 funciones, componentes, métodos y rutas en 167 archivos._
 - [`src/componentes/CambiarClave.tsx`](#srccomponentescambiarclavetsx) (1)
 - [`src/componentes/CampoFecha.tsx`](#srccomponentescampofechatsx) (2)
 - [`src/componentes/ComboBuscable.tsx`](#srccomponentescombobuscabletsx) (1)
+- [`src/componentes/ContratoPropietario.tsx`](#srccomponentescontratopropietariotsx) (3)
 - [`src/componentes/CumplirViaje.tsx`](#srccomponentescumplirviajetsx) (9)
 - [`src/componentes/DetalleViaje.tsx`](#srccomponentesdetalleviajetsx) (3)
 - [`src/componentes/DocumentosViaje.tsx`](#srccomponentesdocumentosviajetsx) (2)
@@ -228,6 +229,7 @@ _1134 funciones, componentes, métodos y rutas en 167 archivos._
 - [`src/ganchos/useSesion.tsx`](#srcganchosusesesiontsx) (2)
 - [`src/modoPantalla.ts`](#srcmodopantallats) (12)
 - [`src/paginas/Catalogo.tsx`](#srcpaginascatalogotsx) (21)
+- [`src/paginas/ContratoTerceros.tsx`](#srcpaginascontratotercerostsx) (1)
 - [`src/paginas/Despacho.tsx`](#srcpaginasdespachotsx) (7)
 - [`src/paginas/DocumentosEmpresas.tsx`](#srcpaginasdocumentosempresastsx) (3)
 - [`src/paginas/FormularioPlantilla.tsx`](#srcpaginasformularioplantillatsx) (4)
@@ -677,6 +679,24 @@ _1134 funciones, componentes, métodos y rutas en 167 archivos._
 
   - **`api.resolverContingencia(viajeId)`** · _método_
     Ya se imprimio el manifiesto oficial por fuera de SOFI: quita la contingencia pendiente.
+
+  - **`api.contratoViaje(viajeId)`** · _método_
+    Contrato del propietario (viajes de terceros): estado y propuesta para mandarlo.
+
+  - **`api.enviarContrato(viajeId, d)`** · _método_
+    Arma el contrato del viaje y devuelve el enlace de firma y el de WhatsApp.
+
+  - **`api.urlContratoViaje(viajeId)`** · _método_
+    El contrato del viaje para leer o imprimir (con la constancia de firma).
+
+  - **`api.urlOrdenViaje(viajeId)`** · _método_
+    La orden de viaje (documento aparte del contrato).
+
+  - **`api.contratoTerceros()`** · _método_
+    Plantilla del contrato con los terceros (Configuracion > Empresa).
+
+  - **`api.guardarContratoTerceros(texto)`** · _método_
+    Guarda una version nueva de la plantilla del contrato.
 
   - **`api.urlManifiestoContingencia(viajeId, motivo)`** · _método_
     Manifiesto de contingencia (HTML para imprimir) cuando el RNDC no deja expedir o imprimir el oficial.
@@ -1549,6 +1569,25 @@ _1134 funciones, componentes, métodos y rutas en 167 archivos._
   `K` es ese tipo; TypeScript lo deduce de `obtenerId`, asi que los usos
   existentes con ids numericos no cambian.
 
+### `src/componentes/ContratoPropietario.tsx`
+
+> Contrato del propietario en los documentos de un viaje de tercero: el
+> propietario firma el contrato de transporte de cada cargue por un enlace
+> que se le manda por WhatsApp. Mientras no este firmado (o si despues
+> cambiaron el flete, el anticipo, el vehiculo, el titular o la ruta), el
+> manifiesto no se imprime: avisa a DocumentosViaje con alCambiarBloqueo.
+> Tambien abre la orden de viaje (documento aparte) y el contrato para leerlo
+> o imprimirlo con su constancia de firma.
+
+- **`bloqueoPorContrato(e)`** · _función_
+  Por que el manifiesto no se puede imprimir (null = se puede).
+
+- **`ContratoPropietario({...})`** · _componente React_
+  Fila "Contrato del propietario" en los documentos del viaje: estado, mandar por WhatsApp, ver contrato y orden.
+
+- **`MandarContrato({...})`** · _componente React_
+  Ventana para revisar los datos del contrato, el celular y mandarlo por WhatsApp.
+
 ### `src/componentes/CumplirViaje.tsx`
 
 > Ventana para cumplir un viaje en el RNDC: cada remesa (proceso 5) con sus
@@ -1637,6 +1676,9 @@ _1134 funciones, componentes, métodos y rutas en 167 archivos._
   Contingencia: si el RNDC no entrega el PDF (o el viaje no se ha podido
   expedir), se ofrece el manifiesto de contingencia de la empresa. El viaje
   queda con alerta hasta que se imprime el oficial.
+
+  Viajes de terceros: arriba va el contrato del propietario. Hasta que lo
+  firme, el manifiesto (oficial o de contingencia) no se imprime.
 
 - **`VentanaDocumentosViaje({...})`** · _componente React_
   Los mismos documentos en una ventana, para abrirlos desde una lista.
@@ -2662,6 +2704,18 @@ _1134 funciones, componentes, métodos y rutas en 167 archivos._
 - **`SelectorGps({...})`** · _componente React_
   Cambia en linea el proveedor de GPS de un vehiculo ya registrado. Es lo que
   permite completar la flota que ya estaba cargada sin reimportarla.
+
+### `src/paginas/ContratoTerceros.tsx`
+
+> Configuracion > Empresa: plantilla del contrato de transporte que firma el
+> propietario de cada vehiculo de tercero en cada cargue (ver
+> backend contratosTerceros.ts). Texto con marcadores ({propietario},
+> {placa}...) que SOFI llena con los datos del viaje. Cada guardado es una
+> version nueva; los contratos ya mandados conservan la suya. Hasta que se
+> guarda la primera, no se le pide firma a nadie.
+
+- **`ContratoTerceros()`** · _componente React_
+  Editor de la plantilla del contrato con los terceros.
 
 ### `src/paginas/Despacho.tsx`
 

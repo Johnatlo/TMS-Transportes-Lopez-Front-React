@@ -697,3 +697,37 @@ export interface ErrorRndc {
   /** Estado actual del viaje. */
   estadoViaje: string | null;
 }
+
+/** Contrato del propietario de un viaje de tercero (GET /despacho/:id/contrato). */
+export interface EstadoContratoViaje {
+  /** Al viaje le toca contrato (tercero, despachado despues de la plantilla). */
+  aplica: boolean;
+  hayPlantilla: boolean;
+  /** No se pudieron armar los datos del viaje. */
+  error?: string;
+  /** La firma vale para el viaje (firmado y sin cambios). */
+  firmaVale?: boolean;
+  /** Lo que cambio despues de firmar ("el flete"...). */
+  cambios?: string[];
+  contrato?: {
+    estado: "PENDIENTE" | "FIRMADO" | "ANULADO";
+    creadoEn: string;
+    venceEn: string;
+    vencido: boolean;
+    firmadoEn: string | null;
+    celular: string | null;
+    intentos: number;
+  } | null;
+  propuesta?: { valores: Record<string, string>; editables: string[]; celular: string };
+  /** Marcadores de la plantilla que quedarian sin valor. */
+  faltan?: string[];
+}
+
+/** Plantilla del contrato de transporte con los terceros. */
+export interface PlantillaContratoTerceros {
+  texto: string;
+  actualizadoEn: string | null;
+  /** Desde cuando se pide firma (la primera version). */
+  desde: string | null;
+  marcadores: Array<[string, string]>;
+}

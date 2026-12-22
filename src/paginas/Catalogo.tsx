@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 import { api, fechaHora, hoyColombia, soloDia } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import DocumentosEmpresas from "./DocumentosEmpresas";
+import ContratoTerceros from "./ContratoTerceros";
 import { Cargando, ErrorCarga } from "../componentes/Estado";
 import Modal from "../componentes/Modal";
 import FormularioGenerico, { type Modelo, type SeccionFormulario } from "../componentes/FormularioGenerico";
@@ -931,6 +932,8 @@ function PanelEmpresa() {
       </div>
 
       <DocumentosEmpresas />
+
+      <ContratoTerceros />
     </>
   );
 }

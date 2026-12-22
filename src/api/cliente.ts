@@ -40,6 +40,8 @@ import type {
   SugerenciaVehiculo,
   Rol,
   Usuario,
+  EstadoContratoViaje,
+  PlantillaContratoTerceros,
 } from "./tipos";
 
 const BASE = "/api";
@@ -686,6 +688,19 @@ export const api = {
   urlPdfManifiesto: (viajeId: number, original = false) => `${BASE}/despacho/${viajeId}/manifiesto.pdf${original ? "?original=1" : ""}`,
   /** Ya se imprimio el manifiesto oficial por fuera de SOFI: quita la contingencia pendiente. */
   resolverContingencia: (viajeId: number) => post<{ ok: true }>(`/despacho/${viajeId}/contingencia/resuelta`, {}),
+  /** Contrato del propietario (viajes de terceros): estado y propuesta para mandarlo. */
+  contratoViaje: (viajeId: number) => get<EstadoContratoViaje>(`/despacho/${viajeId}/contrato`),
+  /** Arma el contrato del viaje y devuelve el enlace de firma y el de WhatsApp. */
+  enviarContrato: (viajeId: number, d: { valores: Record<string, string>; celular: string }) =>
+    post<{ enlace: string; mensaje: string; whatsapp: string | null }>(`/despacho/${viajeId}/contrato`, d),
+  /** El contrato del viaje para leer o imprimir (con la constancia de firma). */
+  urlContratoViaje: (viajeId: number) => `${BASE}/despacho/${viajeId}/contrato/documento`,
+  /** La orden de viaje (documento aparte del contrato). */
+  urlOrdenViaje: (viajeId: number) => `${BASE}/despacho/${viajeId}/orden`,
+  /** Plantilla del contrato con los terceros (Configuracion > Empresa). */
+  contratoTerceros: () => get<PlantillaContratoTerceros>("/catalogo/contrato-terceros"),
+  /** Guarda una version nueva de la plantilla del contrato. */
+  guardarContratoTerceros: (texto: string) => put<PlantillaContratoTerceros>("/catalogo/contrato-terceros", { texto }),
   /** Manifiesto de contingencia (HTML para imprimir) cuando el RNDC no deja expedir o imprimir el oficial. */
   urlManifiestoContingencia: (viajeId: number, motivo: string | null) =>
     `${BASE}/despacho/${viajeId}/manifiesto-contingencia${motivo ? `?motivo=${encodeURIComponent(motivo)}` : ""}`,

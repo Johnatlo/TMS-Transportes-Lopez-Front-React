@@ -5192,3 +5192,13 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales {
     padding: 0.9rem 0 0;
   }
 }
+
+/* Contrato del propietario (documentos del viaje): sus botones van debajo del texto y se acomodan. */
+.documento-fila.contrato-propietario {
+  flex-direction: column;
+  align-items: stretch;
+}
+.contrato-propietario .documento-acciones {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
