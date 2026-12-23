@@ -5225,3 +5225,24 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales {
   gap: 0.25rem;
   margin-right: 0.75rem;
 }
+
+/* Inventario (mantenimiento): formularios de dos columnas en las ventanas. */
+.inventario-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.2rem 0.9rem;
+}
+.inventario-form label {
+  display: block;
+  margin-top: 0.4rem;
+}
+.inventario-form input,
+.inventario-form select {
+  width: 100%;
+}
+.llanta-montada {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  background: var(--fondo-suave, rgba(127, 127, 127, 0.08));
+}

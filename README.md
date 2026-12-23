@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1153 funciones, componentes, métodos y rutas en 171 archivos._
+_1181 funciones, componentes, métodos y rutas en 173 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (336)
+- [`src/api/cliente.ts`](#srcapiclientets) (347)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -197,7 +197,7 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
 - [`src/componentes/FiltrosTabla.tsx`](#srccomponentesfiltrostablatsx) (2)
 - [`src/componentes/FormularioGenerico.tsx`](#srccomponentesformulariogenericotsx) (2)
 - [`src/componentes/HistorialCambios.tsx`](#srccomponenteshistorialcambiostsx) (6)
-- [`src/componentes/Iconos.tsx`](#srccomponentesiconostsx) (33)
+- [`src/componentes/Iconos.tsx`](#srccomponentesiconostsx) (34)
 - [`src/componentes/Indicador.tsx`](#srccomponentesindicadortsx) (1)
 - [`src/componentes/LeyendaColores.tsx`](#srccomponentesleyendacolorestsx) (1)
 - [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (6)
@@ -295,6 +295,8 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
 - [`src/paginas/inicio/TarjetasSofi.tsx`](#srcpaginasiniciotarjetassofitsx) (12)
 - [`src/paginas/inicio/catalogoInicio.ts`](#srcpaginasiniciocatalogoiniciots) (9)
 - [`src/paginas/inicio/reglasInicio.ts`](#srcpaginasinicioreglasiniciots) (10)
+- [`src/paginas/inventario/Inventario.tsx`](#srcpaginasinventarioinventariotsx) (13)
+- [`src/paginas/inventario/inventarioUtil.ts`](#srcpaginasinventarioinventarioutilts) (2)
 - [`src/paginas/nomina/Empleados.tsx`](#srcpaginasnominaempleadostsx) (4)
 - [`src/paginas/nomina/GastoLinea.tsx`](#srcpaginasnominagastolineatsx) (1)
 - [`src/paginas/nomina/Nomina.tsx`](#srcpaginasnominanominatsx) (10)
@@ -341,7 +343,7 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
 - [`src/paginas/vehiculos/ChasisAbajo.tsx`](#srcpaginasvehiculoschasisabajotsx) (6)
-- [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (1)
+- [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (2)
 - [`src/paginas/vehiculos/Vehiculos.tsx`](#srcpaginasvehiculosvehiculostsx) (4)
 - [`src/paginas/vehiculos/VisorCamion.tsx`](#srcpaginasvehiculosvisorcamiontsx) (2)
 - [`src/paginas/vehiculos/esquemaCamion.ts`](#srcpaginasvehiculosesquemacamionts) (6)
@@ -1049,6 +1051,39 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
 
   - **`apiPreoperacional.importarBase(d)`** · _método_
     Reemplaza la base de respuestas importada de la Matriz Control Integral.
+
+- **`apiInventario`** · _módulo_
+  Inventario de mantenimiento: compras por lote, llantas y repuestos.
+
+  - **`apiInventario.todo()`** · _método_
+    Compras, llantas, salidas, vehiculos y socios.
+
+  - **`apiInventario.vehiculo(id)`** · _método_
+    Llantas montadas y repuestos usados en un vehiculo.
+
+  - **`apiInventario.movimientos(id)`** · _método_
+    Historial de una llanta.
+
+  - **`apiInventario.comprar(d)`** · _método_
+    Registra una compra (si son llantas, SOFI las numera).
+
+  - **`apiInventario.anularCompra(id)`** · _método_
+    Anula una compra sin usar.
+
+  - **`apiInventario.montar(id, d)`** · _método_
+    Monta (o mueve) una llanta en una posicion de un vehiculo.
+
+  - **`apiInventario.desmontar(id, d)`** · _método_
+    Desmonta una llanta (queda disponible o de baja).
+
+  - **`apiInventario.baja(id, d)`** · _método_
+    Da de baja una llanta disponible.
+
+  - **`apiInventario.usar(d)`** · _método_
+    Usa repuestos de un lote en un vehiculo.
+
+  - **`apiInventario.anularSalida(id)`** · _método_
+    Anula una salida (el repuesto vuelve al lote).
 
 - **`apiVehiculos`** · _módulo_
   Perfiles de los vehiculos.
@@ -1900,6 +1935,9 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
 
 - **`IconoVolante()`** · _componente React_
   Icono del menu Vehiculos (volante).
+
+- **`IconoLlanta()`** · _componente React_
+  Llanta: inventario de llantas y repuestos.
 
 - **`IconoSol()`** · _componente React_
   Sol: pasar a modo claro.
@@ -4496,6 +4534,68 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
   Viajes confirmados por semana (lunes a domingo, hora de Colombia), por fecha
   de expedicion. Devuelve la semana actual y las 4 anteriores.
 
+### `src/paginas/inventario/Inventario.tsx`
+
+> Flota propia > Inventario (mantenimiento, fase 2).
+>
+> Lo mas sencillo posible, como lo pidio la gerencia: solo que existe, sin
+> bodegas ni ubicaciones. Cada compra es un lote con quien lo compro (un
+> socio o la empresa); las llantas las numera SOFI (LL-0001) y se montan en
+> una posicion del vehiculo (la misma de la vista desde abajo), y los demas
+> repuestos se descuentan del lote al usarlos en un vehiculo. Los km de cada
+> llanta salen del odometro del GPS.
+
+- **`nombrePosicion(vehiculos, vehiculoId, posicion)`** · _función_
+  Nombre de una posicion de llanta en un vehiculo ("Llanta 16 (eje 2 del remolque...)").
+
+- **`AvisoKm({...})`** · _componente React_
+  Aviso (sin bloquear) si el km escrito se aleja mas de 2.000 del odometro del GPS.
+
+- **`km(n)`** · _función_
+  Km con punto de miles.
+
+- **`Inventario()`** · _componente React_
+  Pantalla de inventario.
+
+- **`TablaLlantas({...})`** · _componente React_
+  Llantas con su estado, donde estan y sus km.
+
+- **`TablaRepuestos({...})`** · _componente React_
+  Repuestos por lote con lo que queda, y lo que se ha usado en cada vehiculo.
+
+- **`TablaCompras({...})`** · _componente React_
+  Todas las compras (lotes).
+
+- **`Pie({...})`** · _componente React_
+  Pie comun: cancelar y guardar.
+
+- **`useEnvio(alGuardar)`** · _función_
+  Envia y muestra el error en la ventana.
+
+- **`VentanaCompra({...})`** · _componente React_
+  Registrar una compra (lote de llantas o de un repuesto).
+
+- **`VentanaLlanta({...})`** · _componente React_
+  Detalle de una llanta: donde esta, sus km, su historial y que hacer con ella.
+
+- **`VentanaMontar({...})`** · _componente React_
+  Montar (o mover) una llanta en una posicion de un vehiculo.
+
+- **`VentanaUsar({...})`** · _componente React_
+  Usar repuestos de un lote en un vehiculo.
+
+### `src/paginas/inventario/inventarioUtil.ts`
+
+> Calculos de la pantalla de inventario sin React (se prueban aparte en
+> inventarioUtil.test.ts).
+
+- **`hoyLocal()`** · _función_
+  Hoy "AAAA-MM-DD" en hora de Colombia.
+
+- **`posicionesLlanta(configuracion, llantas, vehiculoId)`** · _función_
+  Posiciones de llanta de un vehiculo segun su configuracion (las mismas de
+  la vista desde abajo), con la llanta montada en cada una.
+
 ### `src/paginas/nomina/Empleados.tsx`
 
 > Empleados de las dos empresas: conductores (con su vehiculo por fechas,
@@ -5888,6 +5988,11 @@ _1153 funciones, componentes, métodos y rutas en 171 archivos._
 > lista (las del remolque y las que no se ven, como los ejes) para ver lo que
 > dijo de cada una el ultimo preoperacional. Alrededor: datos, documentos y
 > vencimientos, equipo y botiquin, ultimo mantenimiento y los ultimos viajes.
+
+- **`InventarioDeParte({...})`** · _componente React_
+  Lo del inventario en la parte elegida: la llanta montada en esa posicion
+  (con sus km) o un enlace para montar una; en las demas piezas, los
+  repuestos que se les han puesto. Se carga una vez por vehiculo.
 
 - **`PerfilVehiculo()`** · _componente React_
   Pagina del perfil.

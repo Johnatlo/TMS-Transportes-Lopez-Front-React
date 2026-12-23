@@ -267,6 +267,15 @@ export const IconoVolante = () => (
   </Icono>
 );
 
+/** Llanta: inventario de llantas y repuestos. */
+export const IconoLlanta = () => (
+  <Icono>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5" />
+  </Icono>
+);
+
 /** Sol: pasar a modo claro. */
 export const IconoSol = () => (
   <Icono>

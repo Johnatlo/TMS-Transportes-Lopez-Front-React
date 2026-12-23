@@ -2307,6 +2307,118 @@ export interface PerfilVehiculo {
   preoperacionales: number;
 }
 
+/** Compra de inventario (un lote): llantas o repuestos. */
+export interface CompraInventario {
+  id: number;
+  fecha: string;
+  tipo: "LLANTA" | "REPUESTO";
+  /** Llantas: la marca. Repuestos: que es. */
+  descripcion: string;
+  /** Medida de la llanta o referencia del repuesto. */
+  referencia: string | null;
+  cantidad: number;
+  costoUnitario: number;
+  /** Quien compro (null = la empresa). */
+  socioId: number | null;
+  socio: string | null;
+  proveedor: string | null;
+  nota: string | null;
+  /** Llantas disponibles o repuestos sin usar. */
+  disponibles: number;
+}
+
+/** Una llanta numerada por SOFI (LL-0001). */
+export interface LlantaInventario {
+  id: number;
+  numero: string;
+  compraId: number;
+  marca: string;
+  referencia: string | null;
+  estado: "DISPONIBLE" | "MONTADA" | "BAJA";
+  costo: number;
+  socio: string | null;
+  fechaCompra: string;
+  vehiculoId: number | null;
+  placa: string | null;
+  /** Posicion en el vehiculo ("llanta-16", la de la vista desde abajo). */
+  posicion: string | null;
+  montadaDesde: string | null;
+  kmMontada: number | null;
+  kmAnteriores: number;
+  /** Km rodados en total segun el odometro del GPS (null si no se sabe). */
+  kmRodados: number | null;
+  nota: string | null;
+}
+
+/** Repuesto usado en un vehiculo. */
+export interface SalidaRepuesto {
+  id: number;
+  compraId: number;
+  descripcion: string;
+  vehiculoId: number;
+  placa: string;
+  /** Pieza de la vista desde abajo (opcional). */
+  parte: string | null;
+  cantidad: number;
+  costo: number;
+  fecha: string;
+  km: number | null;
+  nota: string | null;
+}
+
+/** Vehiculo de la flota propia con su odometro del GPS. */
+export interface VehiculoInventario {
+  id: number;
+  placa: string;
+  configuracion: string | null;
+  odometro: number | null;
+  odometroEn: string | null;
+}
+
+/** Todo lo de la pantalla de inventario. */
+export interface DatosInventario {
+  compras: CompraInventario[];
+  llantas: LlantaInventario[];
+  salidas: SalidaRepuesto[];
+  vehiculos: VehiculoInventario[];
+  socios: Array<{ id: number; nombre: string }>;
+}
+
+/** Movimiento de una llanta. */
+export interface MovimientoLlanta {
+  tipo: string;
+  fecha: string;
+  placa: string | null;
+  posicion: string | null;
+  km: number | null;
+  kmRodados: number | null;
+  nota: string | null;
+}
+
+/** Inventario de mantenimiento: compras por lote, llantas y repuestos. */
+export const apiInventario = {
+  /** Compras, llantas, salidas, vehiculos y socios. */
+  todo: () => get<DatosInventario>("/inventario"),
+  /** Llantas montadas y repuestos usados en un vehiculo. */
+  vehiculo: (id: number) => get<{ llantas: LlantaInventario[]; salidas: SalidaRepuesto[] }>(`/inventario/vehiculo/${id}`),
+  /** Historial de una llanta. */
+  movimientos: (id: number) => get<MovimientoLlanta[]>(`/inventario/llantas/${id}/movimientos`),
+  /** Registra una compra (si son llantas, SOFI las numera). */
+  comprar: (d: Record<string, unknown>) => post<DatosInventario>("/inventario/compras", d),
+  /** Anula una compra sin usar. */
+  anularCompra: (id: number) => post<DatosInventario>(`/inventario/compras/${id}/anular`, {}),
+  /** Monta (o mueve) una llanta en una posicion de un vehiculo. */
+  montar: (id: number, d: Record<string, unknown>) => post<DatosInventario>(`/inventario/llantas/${id}/montar`, d),
+  /** Desmonta una llanta (queda disponible o de baja). */
+  desmontar: (id: number, d: Record<string, unknown>) => post<DatosInventario>(`/inventario/llantas/${id}/desmontar`, d),
+  /** Da de baja una llanta disponible. */
+  baja: (id: number, d: Record<string, unknown>) => post<DatosInventario>(`/inventario/llantas/${id}/baja`, d),
+  /** Usa repuestos de un lote en un vehiculo. */
+  usar: (d: Record<string, unknown>) => post<DatosInventario>("/inventario/salidas", d),
+  /** Anula una salida (el repuesto vuelve al lote). */
+  anularSalida: (id: number) => post<DatosInventario>(`/inventario/salidas/${id}/anular`, {}),
+};
+
 /** Perfiles de los vehiculos. */
 export const apiVehiculos = {
   /** Todos los vehiculos de los socios y la flota propia. */

@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { apiVehiculos } from "../../api/cliente";
+import { apiInventario, apiVehiculos, moneda, soloDia } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
 import { Pastilla } from "../../componentes/TablaDatos";
@@ -27,6 +27,49 @@ const TEXTO_ESTADO = {
   sinDato: "Sin dato",
 };
 const TONO_ESTADO = { ok: "ok", novedad: "error", sinDato: "neutro" } as const;
+
+/**
+ * Lo del inventario en la parte elegida: la llanta montada en esa posicion
+ * (con sus km) o un enlace para montar una; en las demas piezas, los
+ * repuestos que se les han puesto. Se carga una vez por vehiculo.
+ */
+function InventarioDeParte({ vehiculoId, parte }: { vehiculoId: number; parte: Parte }) {
+  const { datos } = useDatos(() => apiInventario.vehiculo(vehiculoId), [vehiculoId]);
+  if (!datos) return null;
+  if (parte.grupo === "llantas") {
+    const l = datos.llantas.find((x) => x.posicion === parte.id);
+    return l ? (
+      <div className="llanta-montada">
+        <strong>{l.numero}</strong> · {l.marca}
+        {l.referencia ? ` ${l.referencia}` : ""}
+        <div className="dato-sec">
+          Montada el {soloDia(l.montadaDesde)} · {l.kmRodados !== null ? `${l.kmRodados.toLocaleString("es-CO")} km rodados` : "km sin calcular"} · costo{" "}
+          {moneda(l.costo)}
+          {l.socio ? ` (compro ${l.socio})` : ""}
+        </div>
+        <Link to="/inventario">Ver en el inventario</Link>
+      </div>
+    ) : (
+      <div className="llanta-montada">
+        <div className="dato-sec">No hay llanta registrada en esta posicion.</div>
+        <Link to={`/inventario?vehiculo=${vehiculoId}&posicion=${parte.id}`}>Montar una llanta aqui</Link>
+      </div>
+    );
+  }
+  const usados = datos.salidas.filter((x) => x.parte === parte.id);
+  return usados.length ? (
+    <div className="llanta-montada">
+      <div className="dato-sec">Repuestos puestos:</div>
+      {usados.slice(0, 5).map((x) => (
+        <div key={x.id}>
+          {soloDia(x.fecha)} · {x.cantidad} {x.descripcion} · {moneda(x.costo)}
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div className="dato-sec">Aun no se le han puesto repuestos del inventario.</div>
+  );
+}
 
 /** Pagina del perfil. */
 export default function PerfilVehiculo() {
@@ -130,7 +173,7 @@ export default function PerfilVehiculo() {
                     Revisado el {fechaCorta(preop.fecha)} por {preop.conductor}.
                   </div>
                 )}
-                <div className="dato-sec">Mantenimientos de esta parte: se registraran en el modulo de mantenimiento.</div>
+                <InventarioDeParte vehiculoId={v.id} parte={parte} />
                 <button type="button" className="btn-link" style={{ alignSelf: "flex-start" }} onClick={() => setParte(null)}>
                   Cerrar
                 </button>

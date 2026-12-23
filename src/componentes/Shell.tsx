@@ -44,6 +44,7 @@ import {
   IconoTorta,
   IconoTransferencia,
   IconoVolante,
+  IconoLlanta,
 } from "./Iconos";
 import type { ResumenAlertas } from "../api/tipos";
 import type { TipoAlerta } from "../api/cliente";
@@ -79,6 +80,7 @@ const GRUPOS: Array<{ id: string; titulo: string | null; secciones: Seccion[] }>
     secciones: [
       { ruta: "/vehiculos", etiqueta: "Vehiculos", icono: <IconoVolante /> },
       { ruta: "/preoperacional", etiqueta: "Preoperacional", icono: <IconoCheck /> },
+      { ruta: "/inventario", etiqueta: "Inventario", icono: <IconoLlanta /> },
     ],
   },
   {

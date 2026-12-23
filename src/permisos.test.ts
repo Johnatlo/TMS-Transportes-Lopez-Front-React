@@ -18,6 +18,7 @@ const RUTAS = [
   "/reparto",
   "/preoperacional",
   "/vehiculos",
+  "/inventario",
   "/plantillas",
   "/clientes",
   "/flota",
