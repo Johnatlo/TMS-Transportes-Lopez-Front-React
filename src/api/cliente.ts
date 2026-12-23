@@ -2395,6 +2395,62 @@ export interface MovimientoLlanta {
   nota: string | null;
 }
 
+/** Lo que le toca a un socio de algo usado en un vehiculo. */
+export interface LineaCuentaRepuestos {
+  que: string;
+  fecha: string;
+  placa: string;
+  costo: number;
+  porcentaje: number;
+  monto: number;
+}
+
+/** Saldo entre dos socios por repuestos (acreedorId null = la empresa). */
+export interface SaldoRepuestos {
+  deudorId: number;
+  deudor: string;
+  acreedorId: number | null;
+  acreedor: string;
+  /** Lo que el deudor ha usado de lo que compro el acreedor. */
+  cargado: number;
+  /** Lo que el acreedor ha usado de lo del deudor (se cruza). */
+  cruzado: number;
+  /** Pagos netos del deudor al acreedor. */
+  pagado: number;
+  saldo: number;
+  lineas: LineaCuentaRepuestos[];
+}
+
+/** Pago entre socios por repuestos. */
+export interface PagoRepuestos {
+  id: number;
+  fecha: string;
+  deudorId: number;
+  deudor: string;
+  acreedorId: number | null;
+  acreedor: string;
+  monto: number;
+  nota: string | null;
+}
+
+/** Cuentas entre socios por repuestos. */
+export interface CuentasRepuestos {
+  saldos: SaldoRepuestos[];
+  pagos: PagoRepuestos[];
+  /** Usado en vehiculos sin participacion registrada en esa fecha. */
+  sinDueno: Array<{ que: string; fecha: string; placa: string; monto: number }>;
+}
+
+/** Cuentas entre socios por repuestos (solo quien ve el reparto de los socios). */
+export const apiCuentasRepuestos = {
+  /** Saldos, pagos y lo usado sin dueno. */
+  ver: () => get<CuentasRepuestos>("/inventario/cuentas"),
+  /** Registra un pago entre socios. */
+  pagar: (d: Record<string, unknown>) => post<CuentasRepuestos>("/inventario/cuentas/pagos", d),
+  /** Anula un pago. */
+  anular: (id: number) => post<CuentasRepuestos>(`/inventario/cuentas/pagos/${id}/anular`, {}),
+};
+
 /** Inventario de mantenimiento: compras por lote, llantas y repuestos. */
 export const apiInventario = {
   /** Compras, llantas, salidas, vehiculos y socios. */

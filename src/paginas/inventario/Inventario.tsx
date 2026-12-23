@@ -13,6 +13,9 @@ import { useSearchParams } from "react-router-dom";
 import { apiInventario, moneda, soloDia } from "../../api/cliente";
 import type { CompraInventario, DatosInventario, LlantaInventario, MovimientoLlanta, SalidaRepuesto, VehiculoInventario } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
+import { useSesion } from "../../ganchos/useSesion";
+import { puede } from "../../permisos";
+import CuentasSocios from "./CuentasSocios";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
 import Indicador from "../../componentes/Indicador";
 import Modal from "../../componentes/Modal";
@@ -21,7 +24,7 @@ import type { Columna } from "../../componentes/TablaDatos";
 import { esquemaCamion, nombreCorto } from "../vehiculos/esquemaCamion";
 import { hoyLocal, posicionesLlanta } from "./inventarioUtil";
 
-type Vista = "llantas" | "repuestos" | "compras";
+type Vista = "llantas" | "repuestos" | "compras" | "cuentas";
 /** Ventana abierta. */
 type Ventana =
   | { tipo: "compra" }
@@ -60,6 +63,8 @@ export default function Inventario() {
   const [vista, setVista] = useState<Vista>("llantas");
   const [ventana, setVentana] = useState<Ventana | null>(null);
   const [params, setParams] = useSearchParams();
+  // Las cuentas entre socios son plata de los socios: solo quien ve el reparto.
+  const veCuentas = puede(useSesion().usuario?.rol, "REPARTO");
   const d = propios ?? datos;
 
   // Desde el perfil del vehiculo: /inventario?vehiculo=7&posicion=llanta-16 abre "Montar llanta" con eso.
@@ -108,11 +113,12 @@ export default function Inventario() {
             ["llantas", "Llantas", d.llantas.filter((l) => l.estado !== "BAJA").length],
             ["repuestos", "Repuestos", repuestos.length],
             ["compras", "Compras", d.compras.length],
+            ...(veCuentas ? [["cuentas", "Cuentas entre socios", null] as const] : []),
           ] as const
         ).map(([id, texto, n]) => (
           <button key={id} className={vista === id ? "activa" : ""} onClick={() => setVista(id)}>
             {texto}
-            <span className="contador">{n}</span>
+            {n !== null && <span className="contador">{n}</span>}
           </button>
         ))}
       </div>
@@ -123,6 +129,7 @@ export default function Inventario() {
       {vista === "repuestos" && (
         <TablaRepuestos d={d} alUsar={(c) => setVentana({ tipo: "usar", compra: c })} alComprar={() => setVentana({ tipo: "compra" })} alCambiar={setPropios} />
       )}
+      {vista === "cuentas" && veCuentas && <CuentasSocios socios={d.socios} />}
       {vista === "compras" && <TablaCompras d={d} alComprar={() => setVentana({ tipo: "compra" })} alCambiar={setPropios} />}
 
       {ventana?.tipo === "compra" && <VentanaCompra d={d} alCerrar={() => setVentana(null)} alGuardar={cambiar} />}

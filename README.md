@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1181 funciones, componentes, métodos y rutas en 173 archivos._
+_1188 funciones, componentes, métodos y rutas en 174 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (347)
+- [`src/api/cliente.ts`](#srcapiclientets) (351)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -295,6 +295,7 @@ _1181 funciones, componentes, métodos y rutas en 173 archivos._
 - [`src/paginas/inicio/TarjetasSofi.tsx`](#srcpaginasiniciotarjetassofitsx) (12)
 - [`src/paginas/inicio/catalogoInicio.ts`](#srcpaginasiniciocatalogoiniciots) (9)
 - [`src/paginas/inicio/reglasInicio.ts`](#srcpaginasinicioreglasiniciots) (10)
+- [`src/paginas/inventario/CuentasSocios.tsx`](#srcpaginasinventariocuentassociostsx) (3)
 - [`src/paginas/inventario/Inventario.tsx`](#srcpaginasinventarioinventariotsx) (13)
 - [`src/paginas/inventario/inventarioUtil.ts`](#srcpaginasinventarioinventarioutilts) (2)
 - [`src/paginas/nomina/Empleados.tsx`](#srcpaginasnominaempleadostsx) (4)
@@ -1051,6 +1052,18 @@ _1181 funciones, componentes, métodos y rutas en 173 archivos._
 
   - **`apiPreoperacional.importarBase(d)`** · _método_
     Reemplaza la base de respuestas importada de la Matriz Control Integral.
+
+- **`apiCuentasRepuestos`** · _módulo_
+  Cuentas entre socios por repuestos (solo quien ve el reparto de los socios).
+
+  - **`apiCuentasRepuestos.ver()`** · _método_
+    Saldos, pagos y lo usado sin dueno.
+
+  - **`apiCuentasRepuestos.pagar(d)`** · _método_
+    Registra un pago entre socios.
+
+  - **`apiCuentasRepuestos.anular(id)`** · _método_
+    Anula un pago.
 
 - **`apiInventario`** · _módulo_
   Inventario de mantenimiento: compras por lote, llantas y repuestos.
@@ -4533,6 +4546,22 @@ _1181 funciones, componentes, métodos y rutas en 173 archivos._
 - **`viajesPorSemana(viajes, ahora)`** · _función_
   Viajes confirmados por semana (lunes a domingo, hora de Colombia), por fecha
   de expedicion. Devuelve la semana actual y las 4 anteriores.
+
+### `src/paginas/inventario/CuentasSocios.tsx`
+
+> Inventario > Cuentas entre socios: lo que cada socio le debe a otro (o a la
+> empresa) por llantas y repuestos que uso en sus vehiculos y que compro el
+> otro. Se paga por aparte del reparto de utilidades (decision de la gerencia,
+> 23/12/2026). El calculo esta en el backend (cuentasRepuestos.ts).
+
+- **`CuentasSocios({...})`** · _componente React_
+  Pestana de cuentas entre socios.
+
+- **`FilaSaldo({...})`** · _componente React_
+  Un saldo con su detalle desplegable.
+
+- **`VentanaPago({...})`** · _componente React_
+  Registrar un pago de un socio a otro (o a la empresa).
 
 ### `src/paginas/inventario/Inventario.tsx`
 
