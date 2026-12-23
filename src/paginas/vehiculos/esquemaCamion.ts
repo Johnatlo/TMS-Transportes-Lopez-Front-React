@@ -90,11 +90,26 @@ export function esquemaCamion(configuracion: string | null | undefined): Esquema
     parte(`eje-${i + 1}`, `${eje[0].toUpperCase()}${eje.slice(1)} y frenos`, "ejes", ["frenos"]);
   }
   for (let i = 1; i <= traseros; i++) parte(`diferencial-${i}`, `Diferencial del eje de traccion ${i}`, "ejes", [], true);
+  // Frenos y suspension de cada eje, por lado (se eligen en la vista desde abajo).
+  for (let i = 0; i < totalEjes; i++) {
+    const eje = nombreEje(i, traseros);
+    parte(`freno-${i + 1}-izq`, `Freno del ${eje}, izquierdo`, "ejes", ["frenos"], true);
+    parte(`freno-${i + 1}-der`, `Freno del ${eje}, derecho`, "ejes", ["frenos"], true);
+    parte(`muelle-${i + 1}-izq`, `Suspension del ${eje}, izquierda`, "ejes", [], true);
+    parte(`muelle-${i + 1}-der`, `Suspension del ${eje}, derecha`, "ejes", [], true);
+  }
+  parte("direccion", "Direccion (caja y barras)", "ejes", [], true);
+  parte("tanques-aire", "Tanques de aire de los frenos", "ejes", ["frenos"], true);
 
   parte("radiador", "Radiador (rejilla)", "motor");
   parte("motor", "Motor", "motor", [], true);
   parte("transmision", "Transmision (caja)", "motor", [], true);
   parte("cardan", "Cardan", "motor", [], true);
+  if (traseros > 1) parte("cardan-intermedio", "Cardan intermedio (entre ejes de traccion)", "motor", [], true);
+  parte("embrague", "Embrague", "motor", [], true);
+  parte("filtro-aire", "Filtro de aire", "motor", [], true);
+  parte("alternador", "Alternador", "motor", [], true);
+  parte("escape", "Escape y silenciador", "motor", [], true);
   parte("tanque", "Tanque de combustible izquierdo", "motor", ["tanque"]);
   parte("tanque-der", "Tanque de combustible derecho", "motor", ["tanque"]);
   parte("baterias", "Caja de baterias", "motor");
@@ -111,6 +126,11 @@ export function esquemaCamion(configuracion: string | null | undefined): Esquema
     "paredesPisos",
     "puertas",
   ]);
+  if (articulado) {
+    parte("king-pin", "King pin del remolque", "estructura", [], true);
+    parte("pata-izq", "Pata de apoyo izquierda del remolque", "estructura");
+    parte("pata-der", "Pata de apoyo derecha del remolque", "estructura");
+  }
 
   parte("parachoques", "Parachoques", "seguridad", ["parachoques"]);
   parte("espejo-izq", "Espejo izquierdo", "seguridad", ["espejos"]);
@@ -151,11 +171,20 @@ const CORTOS: Record<string, string> = {
   baterias: "Baterias",
   transmision: "Transmision",
   radiador: "Radiador",
+  "cardan-intermedio": "Cardan intermedio",
+  "filtro-aire": "Filtro de aire",
+  "tanques-aire": "Tanques de aire",
+  "king-pin": "King pin",
+  "pata-izq": "Pata izq.",
+  "pata-der": "Pata der.",
+  escape: "Escape",
 };
 
 /** Nombre corto de una parte para la lista ("Llanta 7", "Eje 2", "Tanque der."). */
 export function nombreCorto(p: Pick<Parte, "id" | "nombre">): string {
   const m = /^(llanta|eje|diferencial)-(\d+)$/.exec(p.id);
   if (m) return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}`;
+  const l = /^(freno|muelle)-(\d+)-(izq|der)$/.exec(p.id);
+  if (l) return `${l[1] === "freno" ? "Freno" : "Susp."} eje ${l[2]} ${l[3]}.`;
   return CORTOS[p.id] ?? p.nombre.replace(/ \(.*\)$/, "");
 }

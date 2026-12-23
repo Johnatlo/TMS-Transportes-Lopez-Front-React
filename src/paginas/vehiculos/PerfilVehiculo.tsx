@@ -14,6 +14,7 @@ import { Pastilla } from "../../componentes/TablaDatos";
 import { fechaCorta } from "../cuadro/estadosCuadro";
 import { PREGUNTAS } from "../preoperacional/preguntasPreoperacional";
 import { CamionFrente, VisorMantenimiento } from "./VisorCamion";
+import { ChasisAbajo } from "./ChasisAbajo";
 import { esquemaCamion, estadoParte, GRUPOS, nombreCorto, tipoDe } from "./esquemaCamion";
 import type { GrupoParte, Parte } from "./esquemaCamion";
 import { estadoVencimiento } from "./Vehiculos";
@@ -33,6 +34,8 @@ export default function PerfilVehiculo() {
   const datos = useDatos(() => apiVehiculos.perfil(placa), [placa]);
   const [grupo, setGrupo] = useState<GrupoParte | null>(null);
   const [parte, setParte] = useState<Parte | null>(null);
+  /** Vista del camion: desde abajo (todas las llantas y piezas internas) o las fotos por fuera. */
+  const [vista, setVista] = useState<"abajo" | "fuera">("abajo");
 
   if (datos.cargando && !datos.datos) return <Cargando que="el vehiculo" />;
   if (datos.error || !datos.datos) return <ErrorCarga mensaje={datos.error ?? "Sin datos"} alReintentar={datos.recargar} />;
@@ -69,6 +72,14 @@ export default function PerfilVehiculo() {
 
       <div className="panel panel-body">
         <div className="grupos-partes">
+          <span className="vistas-camion" role="group" aria-label="Vista del camion">
+            <button className={`chip-grupo${vista === "abajo" ? " activo" : ""}`} aria-pressed={vista === "abajo"} onClick={() => setVista("abajo")}>
+              Desde abajo
+            </button>
+            <button className={`chip-grupo${vista === "fuera" ? " activo" : ""}`} aria-pressed={vista === "fuera"} onClick={() => setVista("fuera")}>
+              Por fuera
+            </button>
+          </span>
           <span className="dato-sec">Iluminar:</span>
           {GRUPOS.map((g) => (
             <button key={g.id} className={`chip-grupo${grupo === g.id ? " activo" : ""}`} onClick={() => setGrupo(grupo === g.id ? null : g.id)}>
@@ -80,15 +91,19 @@ export default function PerfilVehiculo() {
           </span>
         </div>
         <div className="perfil-3d">
-          <VisorMantenimiento
-            marca={v.marca}
-            configuracion={v.configuracion}
-            esquema={esquema}
-            respuestas={r}
-            grupo={grupo}
-            elegida={parte?.id ?? null}
-            alElegir={setParte}
-          />
+          {vista === "abajo" ? (
+            <ChasisAbajo configuracion={v.configuracion} esquema={esquema} respuestas={r} grupo={grupo} elegida={parte?.id ?? null} alElegir={setParte} />
+          ) : (
+            <VisorMantenimiento
+              marca={v.marca}
+              configuracion={v.configuracion}
+              esquema={esquema}
+              respuestas={r}
+              grupo={grupo}
+              elegida={parte?.id ?? null}
+              alElegir={setParte}
+            />
+          )}
           <aside className="detalle-parte">
             {parte ? (
               <>
@@ -124,8 +139,8 @@ export default function PerfilVehiculo() {
               <>
                 <strong className="detalle-parte-nombre">Elige una parte</strong>
                 <div className="dato-sec">
-                  Gira el camion y haz clic en una llanta, el radiador, los tanques, los espejos, las luces o la cabina, o elige la parte en la lista de abajo
-                  (ahi estan tambien las del remolque), para ver lo que dijo el ultimo preoperacional.
+                  Haz clic en una pieza del camion (desde abajo se ven todas las llantas, tambien las de adentro, y el motor, la caja, los frenos y la
+                  suspension; por fuera, la cabina, los espejos y las luces) o eligela en la lista de abajo, para ver lo que dijo el ultimo preoperacional.
                 </div>
                 {novedades.length > 0 ? (
                   <div className="alert danger">Novedades del ultimo preoperacional: {novedades.map((p) => p.nombre).join(", ")}.</div>

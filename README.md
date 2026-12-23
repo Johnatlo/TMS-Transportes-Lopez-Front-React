@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1143 funciones, componentes, métodos y rutas en 169 archivos._
+_1153 funciones, componentes, métodos y rutas en 171 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (336)
@@ -340,10 +340,12 @@ _1143 funciones, componentes, métodos y rutas en 169 archivos._
 - [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
+- [`src/paginas/vehiculos/ChasisAbajo.tsx`](#srcpaginasvehiculoschasisabajotsx) (6)
 - [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (1)
 - [`src/paginas/vehiculos/Vehiculos.tsx`](#srcpaginasvehiculosvehiculostsx) (4)
 - [`src/paginas/vehiculos/VisorCamion.tsx`](#srcpaginasvehiculosvisorcamiontsx) (2)
 - [`src/paginas/vehiculos/esquemaCamion.ts`](#srcpaginasvehiculosesquemacamionts) (6)
+- [`src/paginas/vehiculos/geometriaChasis.ts`](#srcpaginasvehiculosgeometriachasists) (4)
 - [`src/paginas/vehiculos/vistasMantenimiento.ts`](#srcpaginasvehiculosvistasmantenimientots) (8)
 - [`src/permisos.ts`](#srcpermisosts) (3)
 
@@ -5852,6 +5854,33 @@ _1143 funciones, componentes, métodos y rutas en 169 archivos._
   para el desglose: las categorias en el orden del libro de gastos y, dentro
   de cada una, los gastos de mayor a menor.
 
+### `src/paginas/vehiculos/ChasisAbajo.tsx`
+
+> Vista desde abajo del camion para mantenimiento: ilustracion realista del
+> chasis (como desde un foso) segun su configuracion, con cada llanta (tambien
+> las interiores), frenos, suspension, motor, caja, cardanes, diferenciales,
+> tanques, quinta rueda y el remolque. Encima van las zonas que se tocan,
+> con los mismos estados que el visor de fotos (estado-novedad, iluminada,
+> elegida). La geometria sale de geometriaChasis.ts.
+
+- **`remaches(x0, x1, y, paso)`** · _función_
+  Remaches a lo largo de un riel.
+
+- **`Llanta({...})`** · _componente React_
+  Una llanta vista desde abajo: banda con labrado y costados.
+
+- **`Eje({...})`** · _componente React_
+  Un eje con sus llantas, frenos (campana, pulmon y ajustador) y suspension.
+
+- **`Dibujo({...})`** · _componente React_
+  El dibujo completo (sin zonas).
+
+- **`Defs({...})`** · _componente React_
+  Definiciones de colores y texturas del dibujo.
+
+- **`ChasisAbajo({...})`** · _componente React_
+  La vista desde abajo con sus zonas.
+
 ### `src/paginas/vehiculos/PerfilVehiculo.tsx`
 
 > Perfil de un vehiculo: su costado y el camion de su marca, que se gira
@@ -5925,6 +5954,29 @@ _1143 funciones, componentes, métodos y rutas en 169 archivos._
 
 - **`nombreCorto(p)`** · _función_
   Nombre corto de una parte para la lista ("Llanta 7", "Eje 2", "Tanque der.").
+
+### `src/paginas/vehiculos/geometriaChasis.ts`
+
+> Vista desde abajo del camion (mantenimiento): donde va cada eje, cada
+> llanta (tambien las interiores de los ejes dobles) y cada pieza, segun la
+> configuracion RNDC ("3S3", "2S2", "3", "2"...). De aqui salen el dibujo
+> (ChasisAbajo.tsx) y las zonas que se tocan, con las mismas coordenadas.
+>
+> Coordenadas en un lienzo de ANCHO x ALTO. Visto desde abajo con el frente a
+> la izquierda, el lado del conductor (izquierdo) queda ARRIBA.
+> No depende de React: se prueba aparte (geometriaChasis.test.ts).
+
+- **`alrededor(centro, n, paso)`** · _función_
+  Reparte n ejes alrededor de un centro, separados `paso`.
+
+- **`disposicion(configuracion)`** · _función_
+  Arma la disposicion de una configuracion.
+
+- **`primeraLlanta(n)`** · _función_
+  Numero de la primera llanta de un eje (la izquierda de afuera), como en esquemaCamion.
+
+- **`zonasAbajo(d)`** · _función_
+  Las zonas de todas las partes que se ven desde abajo.
 
 ### `src/paginas/vehiculos/vistasMantenimiento.ts`
 
