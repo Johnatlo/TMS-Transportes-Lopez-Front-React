@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1188 funciones, componentes, métodos y rutas en 174 archivos._
+_1189 funciones, componentes, métodos y rutas en 174 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (351)
+- [`src/api/cliente.ts`](#srcapiclientets) (352)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -1079,6 +1079,9 @@ _1188 funciones, componentes, métodos y rutas en 174 archivos._
 
   - **`apiInventario.comprar(d)`** · _método_
     Registra una compra (si son llantas, SOFI las numera).
+
+  - **`apiInventario.editarCompra(id, d)`** · _método_
+    Corrige una compra (el tipo no cambia).
 
   - **`apiInventario.anularCompra(id)`** · _método_
     Anula una compra sin usar.
@@ -4552,7 +4555,8 @@ _1188 funciones, componentes, métodos y rutas en 174 archivos._
 > Inventario > Cuentas entre socios: lo que cada socio le debe a otro (o a la
 > empresa) por llantas y repuestos que uso en sus vehiculos y que compro el
 > otro. Se paga por aparte del reparto de utilidades (decision de la gerencia,
-> 23/12/2026). El calculo esta en el backend (cuentasRepuestos.ts).
+> 23/12/2026). La ven todos los que ven el inventario, tambien las
+> administrativas. El calculo esta en el backend (cuentasRepuestos.ts).
 
 - **`CuentasSocios({...})`** · _componente React_
   Pestana de cuentas entre socios.
@@ -6072,7 +6076,10 @@ _1188 funciones, componentes, métodos y rutas en 174 archivos._
 > React ni de Three.js: se prueba aparte (esquemaCamion.test.ts).
 
 - **`ejesDe(configuracion)`** · _función_
-  Ejes del tracto y del remolque segun la configuracion ("3S3" -> 3 y 3; "3" -> 3 y 0). Sin dato, 3S3.
+  Ejes del tracto y del remolque segun la configuracion ("3S3" -> 3 y 3; "3"
+  -> 3 y 0). Tambien entiende como se escribe a mano: "2 ejes", "3EJES",
+  "2E" (rigido) y "2S" o "3S" sin los ejes del remolque (se toma de 3, el mas
+  comun en la flota). Sin dato, 3S3.
 
 - **`tipoDe(configuracion)`** · _función_
   Tipo del vehiculo en palabras, como en el preoperacional.

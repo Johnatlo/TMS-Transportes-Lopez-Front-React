@@ -2,7 +2,8 @@
  * Inventario > Cuentas entre socios: lo que cada socio le debe a otro (o a la
  * empresa) por llantas y repuestos que uso en sus vehiculos y que compro el
  * otro. Se paga por aparte del reparto de utilidades (decision de la gerencia,
- * 23/12/2026). El calculo esta en el backend (cuentasRepuestos.ts).
+ * 23/12/2026). La ven todos los que ven el inventario, tambien las
+ * administrativas. El calculo esta en el backend (cuentasRepuestos.ts).
  */
 import { useState } from "react";
 import { apiCuentasRepuestos, moneda, soloDia } from "../../api/cliente";

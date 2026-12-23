@@ -2461,6 +2461,8 @@ export const apiInventario = {
   movimientos: (id: number) => get<MovimientoLlanta[]>(`/inventario/llantas/${id}/movimientos`),
   /** Registra una compra (si son llantas, SOFI las numera). */
   comprar: (d: Record<string, unknown>) => post<DatosInventario>("/inventario/compras", d),
+  /** Corrige una compra (el tipo no cambia). */
+  editarCompra: (id: number, d: Record<string, unknown>) => put<DatosInventario>(`/inventario/compras/${id}`, d),
   /** Anula una compra sin usar. */
   anularCompra: (id: number) => post<DatosInventario>(`/inventario/compras/${id}/anular`, {}),
   /** Monta (o mueve) una llanta en una posicion de un vehiculo. */

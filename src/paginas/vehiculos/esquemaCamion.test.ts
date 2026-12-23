@@ -19,6 +19,16 @@ describe("esquema del camion", () => {
     expect([tipoDe("3S3"), tipoDe("3"), tipoDe("2")]).toEqual(["Tractomula de tres troques", "Dobletroque", "Camion sencillo"]);
   });
 
+  it("entiende la configuracion escrita a mano", () => {
+    expect(ejesDe("2 ejes")).toEqual({ tracto: 2, remolque: 0 });
+    expect(ejesDe("3EJES")).toEqual({ tracto: 3, remolque: 0 });
+    expect(ejesDe("2e")).toEqual({ tracto: 2, remolque: 0 });
+    expect(ejesDe("2S")).toEqual({ tracto: 2, remolque: 3 });
+    expect(ejesDe("3 s 2")).toEqual({ tracto: 3, remolque: 2 });
+    expect(ejesDe("2-S-3")).toEqual({ tracto: 2, remolque: 3 });
+    expect(esquemaCamion("2 ejes").llantas).toBe(6);
+  });
+
   it("nombres cortos para la lista de partes", () => {
     const e = esquemaCamion("3S3");
     const corto = (id: string) => nombreCorto(e.partes.find((p) => p.id === id)!);

@@ -37,14 +37,20 @@ export interface Esquema {
   partes: Parte[];
 }
 
-/** Ejes del tracto y del remolque segun la configuracion ("3S3" -> 3 y 3; "3" -> 3 y 0). Sin dato, 3S3. */
+/**
+ * Ejes del tracto y del remolque segun la configuracion ("3S3" -> 3 y 3; "3"
+ * -> 3 y 0). Tambien entiende como se escribe a mano: "2 ejes", "3EJES",
+ * "2E" (rigido) y "2S" o "3S" sin los ejes del remolque (se toma de 3, el mas
+ * comun en la flota). Sin dato, 3S3.
+ */
 export function ejesDe(configuracion: string | null | undefined): { tracto: number; remolque: number } {
   const c = String(configuracion ?? "")
     .toUpperCase()
-    .replace(/\s/g, "");
-  const art = /^(\d)S(\d)$/.exec(c);
-  if (art) return { tracto: Math.max(2, Number(art[1])), remolque: Math.max(1, Number(art[2])) };
-  const rig = /^(\d)$/.exec(c);
+    .replace(/\s/g, "")
+    .replace(/-/g, "");
+  const art = /^(\d)S(\d)?$/.exec(c);
+  if (art) return { tracto: Math.max(2, Number(art[1])), remolque: art[2] ? Math.max(1, Number(art[2])) : 3 };
+  const rig = /^(\d)(?:E|EJES?)?$/.exec(c);
   if (rig) return { tracto: Math.max(2, Number(rig[1])), remolque: 0 };
   return { tracto: 3, remolque: 3 };
 }

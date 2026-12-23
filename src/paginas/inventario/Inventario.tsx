@@ -13,8 +13,6 @@ import { useSearchParams } from "react-router-dom";
 import { apiInventario, moneda, soloDia } from "../../api/cliente";
 import type { CompraInventario, DatosInventario, LlantaInventario, MovimientoLlanta, SalidaRepuesto, VehiculoInventario } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
-import { useSesion } from "../../ganchos/useSesion";
-import { puede } from "../../permisos";
 import CuentasSocios from "./CuentasSocios";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
 import Indicador from "../../componentes/Indicador";
@@ -27,7 +25,7 @@ import { hoyLocal, posicionesLlanta } from "./inventarioUtil";
 type Vista = "llantas" | "repuestos" | "compras" | "cuentas";
 /** Ventana abierta. */
 type Ventana =
-  | { tipo: "compra" }
+  | { tipo: "compra"; compra?: CompraInventario }
   | { tipo: "llanta"; llanta: LlantaInventario }
   | { tipo: "montar"; llanta: LlantaInventario | null; vehiculoId?: number; posicion?: string }
   | { tipo: "usar"; compra: CompraInventario | null };
@@ -63,8 +61,6 @@ export default function Inventario() {
   const [vista, setVista] = useState<Vista>("llantas");
   const [ventana, setVentana] = useState<Ventana | null>(null);
   const [params, setParams] = useSearchParams();
-  // Las cuentas entre socios son plata de los socios: solo quien ve el reparto.
-  const veCuentas = puede(useSesion().usuario?.rol, "REPARTO");
   const d = propios ?? datos;
 
   // Desde el perfil del vehiculo: /inventario?vehiculo=7&posicion=llanta-16 abre "Montar llanta" con eso.
@@ -113,7 +109,7 @@ export default function Inventario() {
             ["llantas", "Llantas", d.llantas.filter((l) => l.estado !== "BAJA").length],
             ["repuestos", "Repuestos", repuestos.length],
             ["compras", "Compras", d.compras.length],
-            ...(veCuentas ? [["cuentas", "Cuentas entre socios", null] as const] : []),
+            ["cuentas", "Cuentas entre socios", null],
           ] as const
         ).map(([id, texto, n]) => (
           <button key={id} className={vista === id ? "activa" : ""} onClick={() => setVista(id)}>
@@ -127,12 +123,25 @@ export default function Inventario() {
         <TablaLlantas d={d} alAbrir={(l) => setVentana({ tipo: "llanta", llanta: l })} alComprar={() => setVentana({ tipo: "compra" })} />
       )}
       {vista === "repuestos" && (
-        <TablaRepuestos d={d} alUsar={(c) => setVentana({ tipo: "usar", compra: c })} alComprar={() => setVentana({ tipo: "compra" })} alCambiar={setPropios} />
+        <TablaRepuestos
+          d={d}
+          alUsar={(c) => setVentana({ tipo: "usar", compra: c })}
+          alComprar={() => setVentana({ tipo: "compra" })}
+          alEditar={(c) => setVentana({ tipo: "compra", compra: c })}
+          alCambiar={setPropios}
+        />
       )}
-      {vista === "cuentas" && veCuentas && <CuentasSocios socios={d.socios} />}
-      {vista === "compras" && <TablaCompras d={d} alComprar={() => setVentana({ tipo: "compra" })} alCambiar={setPropios} />}
+      {vista === "cuentas" && <CuentasSocios socios={d.socios} />}
+      {vista === "compras" && (
+        <TablaCompras
+          d={d}
+          alComprar={() => setVentana({ tipo: "compra" })}
+          alEditar={(c) => setVentana({ tipo: "compra", compra: c })}
+          alCambiar={setPropios}
+        />
+      )}
 
-      {ventana?.tipo === "compra" && <VentanaCompra d={d} alCerrar={() => setVentana(null)} alGuardar={cambiar} />}
+      {ventana?.tipo === "compra" && <VentanaCompra d={d} compra={ventana.compra} alCerrar={() => setVentana(null)} alGuardar={cambiar} />}
       {ventana?.tipo === "llanta" && (
         <VentanaLlanta
           d={d}
@@ -211,11 +220,13 @@ function TablaRepuestos({
   d,
   alUsar,
   alComprar,
+  alEditar,
   alCambiar,
 }: {
   d: DatosInventario;
   alUsar: (c: CompraInventario | null) => void;
   alComprar: () => void;
+  alEditar: (c: CompraInventario) => void;
   alCambiar: (d: DatosInventario) => void;
 }) {
   const [aviso, setAviso] = useState<string | null>(null);
@@ -236,18 +247,30 @@ function TablaRepuestos({
     {
       id: "usar",
       titulo: "",
-      celda: (c) =>
-        c.disponibles > 0 ? (
+      celda: (c) => (
+        <span style={{ whiteSpace: "nowrap" }}>
+          {c.disponibles > 0 && (
+            <button
+              className="btn-link"
+              onClick={(e) => {
+                e.stopPropagation();
+                alUsar(c);
+              }}
+            >
+              Usar en un vehiculo
+            </button>
+          )}{" "}
           <button
             className="btn-link"
             onClick={(e) => {
               e.stopPropagation();
-              alUsar(c);
+              alEditar(c);
             }}
           >
-            Usar en un vehiculo
+            Editar
           </button>
-        ) : null,
+        </span>
+      ),
     },
   ];
   const anular = async (s: SalidaRepuesto) => {
@@ -320,7 +343,17 @@ function TablaRepuestos({
 }
 
 /** Todas las compras (lotes). */
-function TablaCompras({ d, alComprar, alCambiar }: { d: DatosInventario; alComprar: () => void; alCambiar: (d: DatosInventario) => void }) {
+function TablaCompras({
+  d,
+  alComprar,
+  alEditar,
+  alCambiar,
+}: {
+  d: DatosInventario;
+  alComprar: () => void;
+  alEditar: (c: CompraInventario) => void;
+  alCambiar: (d: DatosInventario) => void;
+}) {
   const [aviso, setAviso] = useState<string | null>(null);
   const anular = async (c: CompraInventario) => {
     if (!window.confirm(`¿Anular la compra de ${c.cantidad} ${c.descripcion} del ${soloDia(c.fecha)}?`)) return;
@@ -367,15 +400,26 @@ function TablaCompras({ d, alComprar, alCambiar }: { d: DatosInventario; alCompr
       id: "anular",
       titulo: "",
       celda: (c) => (
-        <button
-          className="btn-link"
-          onClick={(e) => {
-            e.stopPropagation();
-            void anular(c);
-          }}
-        >
-          Anular
-        </button>
+        <span style={{ whiteSpace: "nowrap" }}>
+          <button
+            className="btn-link"
+            onClick={(e) => {
+              e.stopPropagation();
+              alEditar(c);
+            }}
+          >
+            Editar
+          </button>{" "}
+          <button
+            className="btn-link"
+            onClick={(e) => {
+              e.stopPropagation();
+              void anular(c);
+            }}
+          >
+            Anular
+          </button>
+        </span>
       ),
     },
   ];
@@ -444,18 +488,33 @@ function useEnvio(alGuardar: (d: DatosInventario) => void) {
 }
 
 /** Registrar una compra (lote de llantas o de un repuesto). */
-function VentanaCompra({ d, alCerrar, alGuardar }: { d: DatosInventario; alCerrar: () => void; alGuardar: (d: DatosInventario) => void }) {
-  const [f, setF] = useState({
-    tipo: "LLANTA",
-    fecha: hoyLocal(),
-    descripcion: "",
-    referencia: "",
-    cantidad: "1",
-    costoUnitario: "",
-    socioId: "",
-    proveedor: "",
-    nota: "",
-  });
+function VentanaCompra({
+  d,
+  compra,
+  alCerrar,
+  alGuardar,
+}: {
+  d: DatosInventario;
+  /** Si viene, se corrige esa compra (el tipo no cambia). */
+  compra?: CompraInventario;
+  alCerrar: () => void;
+  alGuardar: (d: DatosInventario) => void;
+}) {
+  const [f, setF] = useState(
+    compra
+      ? {
+          tipo: compra.tipo as string,
+          fecha: compra.fecha,
+          descripcion: compra.descripcion,
+          referencia: compra.referencia ?? "",
+          cantidad: String(compra.cantidad),
+          costoUnitario: String(Math.round(compra.costoUnitario)),
+          socioId: compra.socioId === null ? "" : String(compra.socioId),
+          proveedor: compra.proveedor ?? "",
+          nota: compra.nota ?? "",
+        }
+      : { tipo: "LLANTA", fecha: hoyLocal(), descripcion: "", referencia: "", cantidad: "1", costoUnitario: "", socioId: "", proveedor: "", nota: "" },
+  );
   const { enviando, aviso, enviar } = useEnvio(alGuardar);
   const marcas = useMemo(() => [...new Set(d.llantas.map((l) => l.marca))].sort(), [d.llantas]);
   const medidas = useMemo(() => [...new Set(d.llantas.map((l) => l.referencia).filter(Boolean) as string[])].sort(), [d.llantas]);
@@ -466,20 +525,31 @@ function VentanaCompra({ d, alCerrar, alGuardar }: { d: DatosInventario; alCerra
   const ultimo = d.llantas.length ? Math.max(...d.llantas.map((l) => Number(l.numero.slice(3)))) : 0;
   return (
     <Modal
-      titulo="Registrar compra"
+      titulo={compra ? `Editar compra del ${soloDia(compra.fecha)}` : "Registrar compra"}
       alCerrar={alCerrar}
       pie={
         <Pie
           alCerrar={alCerrar}
           enviando={enviando}
-          texto="Registrar"
+          texto={compra ? "Guardar cambios" : "Registrar"}
           listo={!!f.descripcion.trim() && cant > 0}
-          alGuardar={() => enviar(() => apiInventario.comprar({ ...f, cantidad: cant, costoUnitario: costo, socioId: f.socioId || null }))}
+          alGuardar={() => {
+            const datos = { ...f, cantidad: cant, costoUnitario: costo, socioId: f.socioId || null };
+            return enviar(() => (compra ? apiInventario.editarCompra(compra.id, datos) : apiInventario.comprar(datos)));
+          }}
         />
       }
     >
       {aviso && <div className="alert danger">{aviso}</div>}
-      <div className="grupos-partes" style={{ marginBottom: "0.6rem" }}>
+      {compra && (
+        <div className="dato-sec" style={{ marginBottom: "0.6rem" }}>
+          {llanta
+            ? "La marca y la medida se corrigen en todas las llantas de esta compra. Subir la cantidad agrega llantas nuevas; bajarla quita las ultimas que nunca se han montado."
+            : "La cantidad no puede quedar por debajo de lo que ya se uso."}{" "}
+          Las cuentas entre socios se recalculan con el costo y el comprador nuevos.
+        </div>
+      )}
+      <div className="grupos-partes" style={{ marginBottom: "0.6rem", display: compra ? "none" : undefined }}>
         <button className={`chip-grupo${llanta ? " activo" : ""}`} aria-pressed={llanta} onClick={() => setF({ ...f, tipo: "LLANTA" })}>
           Llantas
         </button>
@@ -550,7 +620,7 @@ function VentanaCompra({ d, alCerrar, alGuardar }: { d: DatosInventario; alCerra
       </div>
       <div className="dato-sec" style={{ marginTop: "0.6rem" }}>
         Total: <strong>{moneda(cant * costo)}</strong>
-        {llanta && cant > 0 && (
+        {llanta && cant > 0 && !compra && (
           <>
             {" "}
             · SOFI las numera de LL-{String(ultimo + 1).padStart(4, "0")} a LL-{String(ultimo + cant).padStart(4, "0")}. Escribe el numero en cada llanta (con
