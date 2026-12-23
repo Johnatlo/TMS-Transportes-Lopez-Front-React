@@ -11,6 +11,7 @@ import { useDatos } from "../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "./Estado";
 import Modal from "./Modal";
 import ContratoPropietario from "./ContratoPropietario";
+import PreopConductor from "./PreopConductor";
 import type { Viaje } from "../api/tipos";
 
 /**
@@ -28,6 +29,10 @@ import type { Viaje } from "../api/tipos";
  *
  * Viajes de terceros: arriba va el contrato del propietario (para mandarlo
  * por WhatsApp cuando se decida; no bloquea la impresion).
+ *
+ * Preoperacional del conductor (23/12/2026): el manifiesto (oficial o de
+ * contingencia) no se entrega hasta que el conductor llene el preoperacional
+ * del viaje desde el enlace de WhatsApp. El servidor tambien lo bloquea.
  */
 export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?: () => void }) {
   const remesas = useDatos(() => api.getRemesasDeViaje(viaje.id), [viaje.id]);
@@ -39,7 +44,17 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
   const [pidiendo, setPidiendo] = useState(false);
   const anulado = viaje.estado === "ANULADO";
   const delPortal = viaje.origen === "PORTAL";
-  const contrato = !anulado && !delPortal && <ContratoPropietario viajeId={viaje.id} />;
+  /** El conductor aun no llena el preoperacional: el manifiesto no se entrega. */
+  const [sinPreop, setSinPreop] = useState(false);
+  const contrato = !anulado && !delPortal && (
+    <>
+      <PreopConductor viajeId={viaje.id} titulo={`Manifiesto ${viaje.consecutivoManifiesto ?? ""}`} alCambiarBloqueo={setSinPreop} />
+      <ContratoPropietario viajeId={viaje.id} />
+    </>
+  );
+  const avisoPreop = sinPreop && (
+    <div className="alert warning">El manifiesto se entrega cuando el conductor llene el preoperacional. Mandale el enlace por WhatsApp.</div>
+  );
 
   /**
    * Pide el PDF oficial antes de abrirlo para saber si el RNDC lo entrego. La
@@ -106,6 +121,7 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
     return (
       <div className="documentos-viaje">
         {contrato}
+        {avisoPreop}
         {avisoContingencia}
         <p className="section-desc">
           Este viaje no tiene manifiesto radicado en el RNDC: no hay manifiesto oficial que imprimir.
@@ -116,6 +132,7 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
         {!anulado && !delPortal && (
           <button
             className="btn-secondary"
+            disabled={sinPreop}
             onClick={() =>
               imprimirContingencia(viaje.mensajeError ? `No se pudo expedir: ${viaje.mensajeError.slice(0, 200)}` : "No se pudo expedir en el RNDC")
             }
@@ -130,6 +147,7 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
   return (
     <div className="documentos-viaje">
       {contrato}
+      {avisoPreop}
       {avisoContingencia}
       <div className="documento-fila">
         <div>
@@ -137,10 +155,15 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
           <span className="dato-sec">PDF oficial del RNDC · radicado {viaje.numeroManifiestoRndc} · con el logo de la empresa</span>
         </div>
         <div className="documento-acciones">
-          <button className="btn-primary" disabled={pidiendo} onClick={() => imprimirOficial()}>
+          <button className="btn-primary" disabled={pidiendo || sinPreop} onClick={() => imprimirOficial()}>
             {pidiendo ? "Pidiendo al RNDC..." : "🖨 Imprimir manifiesto"}
           </button>
-          <button className="btn-link" title="El PDF tal como lo entrega el RNDC, sin el logo" disabled={pidiendo} onClick={() => imprimirOficial(true)}>
+          <button
+            className="btn-link"
+            title="El PDF tal como lo entrega el RNDC, sin el logo"
+            disabled={pidiendo || sinPreop}
+            onClick={() => imprimirOficial(true)}
+          >
             sin logo
           </button>
         </div>
@@ -150,7 +173,11 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
           No se pudo imprimir el manifiesto oficial: {errorPdf}
           {!delPortal && (
             <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <button className="btn-secondary" onClick={() => imprimirContingencia(`No se pudo imprimir el oficial: ${errorPdf.slice(0, 200)}`)}>
+              <button
+                className="btn-secondary"
+                disabled={sinPreop}
+                onClick={() => imprimirContingencia(`No se pudo imprimir el oficial: ${errorPdf.slice(0, 200)}`)}
+              >
                 Imprimir manifiesto de contingencia
               </button>
               <button className="btn-link" onClick={() => imprimirOficial()}>

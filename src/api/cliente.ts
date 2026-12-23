@@ -688,6 +688,11 @@ export const api = {
   urlPdfManifiesto: (viajeId: number, original = false) => `${BASE}/despacho/${viajeId}/manifiesto.pdf${original ? "?original=1" : ""}`,
   /** Ya se imprimio el manifiesto oficial por fuera de SOFI: quita la contingencia pendiente. */
   resolverContingencia: (viajeId: number) => post<{ ok: true }>(`/despacho/${viajeId}/contingencia/resuelta`, {}),
+  /** Preoperacional que llena el conductor por WhatsApp: si hace falta, si ya esta, el enlace y su celular. */
+  preopConductor: (viajeId: number) => get<EstadoPreopConductor>(`/despacho/${viajeId}/preoperacional-conductor`),
+  /** Crea el enlace del preoperacional del conductor y devuelve el de WhatsApp. */
+  enviarPreopConductor: (viajeId: number, d: { celular: string }) =>
+    post<{ enlace: string; mensaje: string; whatsapp: string | null }>(`/despacho/${viajeId}/preoperacional-conductor`, d),
   /** Contrato del propietario (viajes de terceros): estado y propuesta para mandarlo. */
   contratoViaje: (viajeId: number) => get<EstadoContratoViaje>(`/despacho/${viajeId}/contrato`),
   /** Arma el contrato del viaje y devuelve el enlace de firma y el de WhatsApp. */
@@ -2226,6 +2231,22 @@ export interface Preoperacional {
   respuestas: Record<string, string>;
   creadoPor: string | null;
   creadoEn: string;
+  /** Quien lo lleno: la oficina o el conductor desde el enlace de WhatsApp. */
+  origen?: "OFICINA" | "CONDUCTOR";
+  /** Cuando la oficina reviso lo que reporto el conductor. */
+  revisadoEn?: string | null;
+  revisadoPor?: string | null;
+}
+
+/** Preoperacional del conductor de un viaje (GET /despacho/:id/preoperacional-conductor). */
+export interface EstadoPreopConductor {
+  /** El manifiesto de este viaje no se entrega sin preoperacional. */
+  aplica: boolean;
+  /** Aun no hay preoperacional: el manifiesto no se entrega. */
+  bloqueado: boolean;
+  lleno: { id: number; origen: "OFICINA" | "CONDUCTOR"; aprobo: boolean; en: string; problemas: string[] } | null;
+  enlace: { creadoEn: string; venceEn: string; vencido: boolean; celular: string | null } | null;
+  conductor: { nombre: string; celular: string } | null;
 }
 
 /** Viaje con manifiesto de los ultimos 30 dias que aun no tiene inspeccion. */
@@ -2257,6 +2278,8 @@ export const apiPreoperacional = {
   guardar: (viajeId: number | null, respuestas: Record<string, string>) => post<Preoperacional>("/preoperacional", { viajeId, respuestas }),
   /** Corrige una inspeccion. */
   actualizar: (id: number, viajeId: number | null, respuestas: Record<string, string>) => put<Preoperacional>(`/preoperacional/${id}`, { viajeId, respuestas }),
+  /** La oficina reviso lo que reporto el conductor (quita el aviso). */
+  revisado: (id: number) => post<Preoperacional>(`/preoperacional/${id}/revisado`, {}),
   /** Borra una inspeccion. */
   borrar: (id: number) => del<{ ok: boolean }>(`/preoperacional/${id}`),
   /** Reemplaza la base de respuestas importada de la Matriz Control Integral. */

@@ -1,11 +1,12 @@
 /**
  * Ventana de la inspeccion preoperacional de un viaje (o suelta): las 38
  * preguntas del formulario por secciones, ya contestadas con lo sugerido (todo
- * en Si / Cumple, con los datos del vehiculo y el conductor). Sale sola al
- * expedir un manifiesto; "Despues" la deja pendiente en el modulo
- * Preoperacional, sin frenar el despacho.
+ * en Si / Cumple, con los datos del vehiculo y el conductor). Desde el
+ * 23/12/2026 lo llena el conductor por WhatsApp (componentes/PreopConductor);
+ * este es el de la oficina, para cuando el conductor no puede o para corregir.
  */
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { apiPreoperacional } from "../../api/cliente";
 import type { Preoperacional } from "../../api/cliente";
 import Modal from "../../componentes/Modal";
@@ -20,7 +21,10 @@ export default function FormularioPreoperacional({
   existente,
   alCerrar,
   alGuardar,
+  arriba,
 }: {
+  /** Algo que va arriba del formulario (p. ej. lo que reporto el conductor). */
+  arriba?: ReactNode;
   viajeId: number | null;
   /** "Manifiesto 00006950 · SPS199" */
   titulo?: string;
@@ -81,7 +85,12 @@ export default function FormularioPreoperacional({
       const otroValor = p.otro && valor && !p.opciones!.includes(valor);
       return (
         <>
-          <select aria-label={p.titulo} style={estilo} value={otroValor ? "__otro" : valor} onChange={(e) => cambiar(p.clave, e.target.value === "__otro" ? " " : e.target.value)}>
+          <select
+            aria-label={p.titulo}
+            style={estilo}
+            value={otroValor ? "__otro" : valor}
+            onChange={(e) => cambiar(p.clave, e.target.value === "__otro" ? " " : e.target.value)}
+          >
             {!valor && <option value="">Elige...</option>}
             {p.opciones!.map((o) => (
               <option key={o} value={o}>
@@ -90,12 +99,27 @@ export default function FormularioPreoperacional({
             ))}
             {p.otro && <option value="__otro">Otro...</option>}
           </select>
-          {otroValor && <input aria-label={`${p.titulo} (otro)`} value={valor.trimStart()} onChange={(e) => cambiar(p.clave, e.target.value || " ")} placeholder="Escribe cual" />}
+          {otroValor && (
+            <input
+              aria-label={`${p.titulo} (otro)`}
+              value={valor.trimStart()}
+              onChange={(e) => cambiar(p.clave, e.target.value || " ")}
+              placeholder="Escribe cual"
+            />
+          )}
         </>
       );
     }
     if (p.tipo === "largo") return <textarea aria-label={p.titulo} rows={3} value={valor} onChange={(e) => cambiar(p.clave, e.target.value)} />;
-    return <input aria-label={p.titulo} style={estilo} type={p.tipo === "fecha" ? "date" : "text"} value={valor} onChange={(e) => cambiar(p.clave, e.target.value)} />;
+    return (
+      <input
+        aria-label={p.titulo}
+        style={estilo}
+        type={p.tipo === "fecha" ? "date" : "text"}
+        value={valor}
+        onChange={(e) => cambiar(p.clave, e.target.value)}
+      />
+    );
   };
 
   return (
@@ -114,14 +138,15 @@ export default function FormularioPreoperacional({
         </>
       }
     >
+      {arriba}
       {error && <div className="alert danger">{error}</div>}
       {!r ? (
         <Cargando que="las respuestas sugeridas" />
       ) : (
         <>
           <div className="dato-sec" style={{ marginBottom: "0.6rem" }}>
-            Todo viene en Si / Cumple con los datos del vehiculo y del conductor (de su ultima inspeccion o de la matriz). Cambia solo lo
-            que tenga novedad.{!existente && " \"Despues\" la deja pendiente en el modulo Preoperacional."}
+            Todo viene en Si / Cumple con los datos del vehiculo y del conductor (de su ultima inspeccion o de la matriz). Cambia solo lo que tenga novedad.
+            {!existente && ' "Despues" la deja pendiente en el modulo Preoperacional.'}
           </div>
           {SECCIONES.map((s) => (
             <section key={s}>
@@ -144,7 +169,12 @@ export default function FormularioPreoperacional({
                         </td>
                         <td style={{ width: 170 }}>{campo(p)}</td>
                         <td>
-                          <input aria-label={`${p.titulo} - novedad`} value={r[p.novedad!] ?? ""} onChange={(e) => cambiar(p.novedad!, e.target.value)} placeholder="Sin novedad" />
+                          <input
+                            aria-label={`${p.titulo} - novedad`}
+                            value={r[p.novedad!] ?? ""}
+                            onChange={(e) => cambiar(p.novedad!, e.target.value)}
+                            placeholder="Sin novedad"
+                          />
                         </td>
                       </tr>
                     ))}

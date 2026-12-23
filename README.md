@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1189 funciones, componentes, métodos y rutas en 174 archivos._
+_1194 funciones, componentes, métodos y rutas en 175 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (352)
+- [`src/api/cliente.ts`](#srcapiclientets) (355)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -209,6 +209,7 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
 - [`src/componentes/MiniTabla.tsx`](#srccomponentesminitablatsx) (1)
 - [`src/componentes/Modal.tsx`](#srccomponentesmodaltsx) (1)
 - [`src/componentes/PantallaAcceso.tsx`](#srccomponentespantallaaccesotsx) (2)
+- [`src/componentes/PreopConductor.tsx`](#srccomponentespreopconductortsx) (2)
 - [`src/componentes/ReintentarViaje.tsx`](#srccomponentesreintentarviajetsx) (3)
 - [`src/componentes/Seccion.tsx`](#srccomponentessecciontsx) (1)
 - [`src/componentes/Shell.tsx`](#srccomponentesshelltsx) (6)
@@ -685,6 +686,12 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
   - **`api.resolverContingencia(viajeId)`** · _método_
     Ya se imprimio el manifiesto oficial por fuera de SOFI: quita la contingencia pendiente.
 
+  - **`api.preopConductor(viajeId)`** · _método_
+    Preoperacional que llena el conductor por WhatsApp: si hace falta, si ya esta, el enlace y su celular.
+
+  - **`api.enviarPreopConductor(viajeId, d)`** · _método_
+    Crea el enlace del preoperacional del conductor y devuelve el de WhatsApp.
+
   - **`api.contratoViaje(viajeId)`** · _método_
     Contrato del propietario (viajes de terceros): estado y propuesta para mandarlo.
 
@@ -1046,6 +1053,9 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
 
   - **`apiPreoperacional.actualizar(id, viajeId, respuestas)`** · _método_
     Corrige una inspeccion.
+
+  - **`apiPreoperacional.revisado(id)`** · _método_
+    La oficina reviso lo que reporto el conductor (quita el aviso).
 
   - **`apiPreoperacional.borrar(id)`** · _método_
     Borra una inspeccion.
@@ -1731,6 +1741,10 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
   Viajes de terceros: arriba va el contrato del propietario (para mandarlo
   por WhatsApp cuando se decida; no bloquea la impresion).
 
+  Preoperacional del conductor (23/12/2026): el manifiesto (oficial o de
+  contingencia) no se entrega hasta que el conductor llene el preoperacional
+  del viaje desde el enlace de WhatsApp. El servidor tambien lo bloquea.
+
 - **`VentanaDocumentosViaje({...})`** · _componente React_
   Los mismos documentos en una ventana, para abrirlos desde una lista.
 
@@ -2156,6 +2170,22 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
   (solo se descarga el que toca). Mientras carga se ve su primera imagen.
 
   En pantallas angostas la mitad del video se oculta y queda solo el formulario.
+
+### `src/componentes/PreopConductor.tsx`
+
+> Preoperacional del conductor de un viaje: la oficina le manda por WhatsApp
+> el enlace para que haga la revision del vehiculo en el celular (ver
+> backend/src/preopConductor.ts). Hasta que lo llene, el manifiesto no se
+> entrega (lo dice `alCambiarBloqueo` a los documentos del viaje).
+>
+> "Llenar en la oficina" abre el formulario completo, para cuando el
+> conductor no puede (la pagina del conductor no lo menciona).
+
+- **`PreopConductor({...})`** · _componente React_
+  Fila "Preoperacional del conductor". No se muestra si el viaje no lo necesita y no tiene.
+
+- **`MandarPreop({...})`** · _componente React_
+  Ventana para mandar el enlace: solo el celular del conductor.
 
 ### `src/componentes/ReintentarViaje.tsx`
 
@@ -4751,9 +4781,9 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
 
 > Ventana de la inspeccion preoperacional de un viaje (o suelta): las 38
 > preguntas del formulario por secciones, ya contestadas con lo sugerido (todo
-> en Si / Cumple, con los datos del vehiculo y el conductor). Sale sola al
-> expedir un manifiesto; "Despues" la deja pendiente en el modulo
-> Preoperacional, sin frenar el despacho.
+> en Si / Cumple, con los datos del vehiculo y el conductor). Desde el
+> 23/12/2026 lo llena el conductor por WhatsApp (componentes/PreopConductor);
+> este es el de la oficina, para cuando el conductor no puede o para corregir.
 
 - **`FormularioPreoperacional({...})`** · _componente React_
   Ventana del formulario. Con `existente` corrige esa inspeccion.
@@ -4763,6 +4793,10 @@ _1189 funciones, componentes, métodos y rutas en 174 archivos._
 > Modulo Preoperacional: el historico de inspecciones preoperacionales (antes
 > en el Excel de respuestas del Google Forms) y los viajes despachados que aun
 > no la tienen. Exportar descarga el Excel con una columna por pregunta.
+>
+> Desde el 23/12/2026 lo llena el conductor desde el enlace de WhatsApp
+> (columna "Lo lleno"). Lo que reporta queda con aviso en "Sofi te cuenta"
+> hasta que alguien lo marque revisado (?ver=id abre esa inspeccion).
 >
 > "Cargar matriz" importa la MATRIZ CONTROL INTEGRAL CONDUCTORES (enlaces
 > precargados, mantenimientos, extintores y EPS / ARL / pension) para que el
