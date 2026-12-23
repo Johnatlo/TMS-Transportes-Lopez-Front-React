@@ -691,7 +691,7 @@ export const api = {
   /** Contrato del propietario (viajes de terceros): estado y propuesta para mandarlo. */
   contratoViaje: (viajeId: number) => get<EstadoContratoViaje>(`/despacho/${viajeId}/contrato`),
   /** Arma el contrato del viaje y devuelve el enlace de firma y el de WhatsApp. */
-  enviarContrato: (viajeId: number, d: { valores: Record<string, string>; celular: string }) =>
+  enviarContrato: (viajeId: number, d: { celular: string }) =>
     post<{ enlace: string; mensaje: string; whatsapp: string | null }>(`/despacho/${viajeId}/contrato`, d),
   /** El contrato del viaje para leer o imprimir (con la constancia de firma). */
   urlContratoViaje: (viajeId: number) => `${BASE}/despacho/${viajeId}/contrato/documento`,

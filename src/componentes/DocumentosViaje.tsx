@@ -26,8 +26,8 @@ import type { Viaje } from "../api/tipos";
  * expedir), se ofrece el manifiesto de contingencia de la empresa. El viaje
  * queda con alerta hasta que se imprime el oficial.
  *
- * Viajes de terceros: arriba va el contrato del propietario. Hasta que lo
- * firme, el manifiesto (oficial o de contingencia) no se imprime.
+ * Viajes de terceros: arriba va el contrato del propietario (para mandarlo
+ * por WhatsApp cuando se decida; no bloquea la impresion).
  */
 export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?: () => void }) {
   const remesas = useDatos(() => api.getRemesasDeViaje(viaje.id), [viaje.id]);
@@ -39,10 +39,7 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
   const [pidiendo, setPidiendo] = useState(false);
   const anulado = viaje.estado === "ANULADO";
   const delPortal = viaje.origen === "PORTAL";
-  /** Falta la firma del contrato del propietario (viajes de terceros): no se imprime el manifiesto. */
-  const [sinFirma, setSinFirma] = useState<string | null>(null);
-  const contrato = !anulado && !delPortal && <ContratoPropietario viajeId={viaje.id} alCambiarBloqueo={setSinFirma} />;
-  const avisoFirma = sinFirma && <div className="alert warning">{sinFirma}</div>;
+  const contrato = !anulado && !delPortal && <ContratoPropietario viajeId={viaje.id} />;
 
   /**
    * Pide el PDF oficial antes de abrirlo para saber si el RNDC lo entrego. La
@@ -109,7 +106,6 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
     return (
       <div className="documentos-viaje">
         {contrato}
-        {avisoFirma}
         {avisoContingencia}
         <p className="section-desc">
           Este viaje no tiene manifiesto radicado en el RNDC: no hay manifiesto oficial que imprimir.
@@ -120,7 +116,6 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
         {!anulado && !delPortal && (
           <button
             className="btn-secondary"
-            disabled={!!sinFirma}
             onClick={() =>
               imprimirContingencia(viaje.mensajeError ? `No se pudo expedir: ${viaje.mensajeError.slice(0, 200)}` : "No se pudo expedir en el RNDC")
             }
@@ -135,7 +130,6 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
   return (
     <div className="documentos-viaje">
       {contrato}
-      {avisoFirma}
       {avisoContingencia}
       <div className="documento-fila">
         <div>
@@ -143,15 +137,10 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
           <span className="dato-sec">PDF oficial del RNDC · radicado {viaje.numeroManifiestoRndc} · con el logo de la empresa</span>
         </div>
         <div className="documento-acciones">
-          <button className="btn-primary" disabled={pidiendo || !!sinFirma} onClick={() => imprimirOficial()}>
+          <button className="btn-primary" disabled={pidiendo} onClick={() => imprimirOficial()}>
             {pidiendo ? "Pidiendo al RNDC..." : "🖨 Imprimir manifiesto"}
           </button>
-          <button
-            className="btn-link"
-            title="El PDF tal como lo entrega el RNDC, sin el logo"
-            disabled={pidiendo || !!sinFirma}
-            onClick={() => imprimirOficial(true)}
-          >
+          <button className="btn-link" title="El PDF tal como lo entrega el RNDC, sin el logo" disabled={pidiendo} onClick={() => imprimirOficial(true)}>
             sin logo
           </button>
         </div>

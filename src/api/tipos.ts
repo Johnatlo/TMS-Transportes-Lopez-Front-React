@@ -700,7 +700,7 @@ export interface ErrorRndc {
 
 /** Contrato del propietario de un viaje de tercero (GET /despacho/:id/contrato). */
 export interface EstadoContratoViaje {
-  /** Al viaje le toca contrato (tercero, despachado despues de la plantilla). */
+  /** Al viaje se le puede mandar contrato (tercero, despachado desde SOFI, ya hay plantilla). */
   aplica: boolean;
   hayPlantilla: boolean;
   /** No se pudieron armar los datos del viaje. */
@@ -716,9 +716,9 @@ export interface EstadoContratoViaje {
     vencido: boolean;
     firmadoEn: string | null;
     celular: string | null;
-    intentos: number;
   } | null;
-  propuesta?: { valores: Record<string, string>; editables: string[]; celular: string };
+  /** Para mandarlo: el propietario, su documento y el celular que se conoce. */
+  propuesta?: { propietario: string; documento: string; celular: string };
   /** Marcadores de la plantilla que quedarian sin valor. */
   faltan?: string[];
 }
@@ -727,7 +727,7 @@ export interface EstadoContratoViaje {
 export interface PlantillaContratoTerceros {
   texto: string;
   actualizadoEn: string | null;
-  /** Desde cuando se pide firma (la primera version). */
+  /** Fecha de la primera version. */
   desde: string | null;
   marcadores: Array<[string, string]>;
 }

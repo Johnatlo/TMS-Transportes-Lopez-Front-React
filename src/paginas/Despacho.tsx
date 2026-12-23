@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ESTADOS_REINTENTABLES } from "../componentes/ReintentarViaje";
 import { DocumentosViaje } from "../componentes/DocumentosViaje";
+import ContratoPropietario from "../componentes/ContratoPropietario";
 import { api, moneda, aInputLocal, radicadoDuplicado } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import { useMunicipios } from "../ganchos/useMunicipios";
@@ -953,6 +954,10 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
             >
               Imprimir manifiesto de contingencia
             </button>
+          </div>
+          {/* Vehiculo de tercero: el contrato se puede mandar ya, sin esperar al RNDC. */}
+          <div className="documentos-viaje" style={{ marginTop: "0.75rem" }}>
+            <ContratoPropietario viajeId={viajeEnCurso.id} />
           </div>
         </div>
       )}

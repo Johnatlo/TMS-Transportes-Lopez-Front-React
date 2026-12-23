@@ -4,7 +4,7 @@
  * backend contratosTerceros.ts). Texto con marcadores ({propietario},
  * {placa}...) que SOFI llena con los datos del viaje. Cada guardado es una
  * version nueva; los contratos ya mandados conservan la suya. Hasta que se
- * guarda la primera, no se le pide firma a nadie.
+ * guarda la primera, no aparece el boton de mandar contrato.
  */
 import { useState } from "react";
 import { api, fechaHora } from "../api/cliente";
@@ -28,11 +28,6 @@ export default function ContratoTerceros() {
   const desconocidos = [...new Set([...actual.matchAll(/\{([a-z_]+)\}/g)].map((m) => m[1]))].filter((k) => !conocidos.has(k));
 
   async function guardar() {
-    if (
-      !datos?.texto &&
-      !window.confirm("Desde ahora cada viaje de un tercero va a necesitar el contrato firmado por el propietario para imprimir el manifiesto. ¿Seguir?")
-    )
-      return;
     setGuardando(true);
     setAviso(null);
     try {
@@ -52,10 +47,11 @@ export default function ContratoTerceros() {
       <div>
         <div className="section-title">Contrato con los terceros</div>
         <div className="section-desc">
-          El propietario de cada vehiculo de tercero firma este contrato en cada cargue, por un enlace que se le manda por WhatsApp desde los documentos del
-          viaje. Hasta que lo firme, el manifiesto se transmite al RNDC pero no se imprime. Escribe los datos que cambian con marcadores entre llaves; SOFI los
-          llena con los datos del viaje. Cada guardado es una version nueva: los contratos ya mandados no cambian.
-          {datos.desde ? ` Se pide firma a los viajes despachados desde el ${fechaHora(datos.desde)}.` : " Aun no hay contrato: no se pide firma a nadie."}
+          El propietario de cada vehiculo de tercero firma este contrato en cada cargue, con el dedo, por un enlace que se le manda por WhatsApp desde el
+          despacho o desde los documentos del viaje, cuando la oficina lo decida (no bloquea la impresion del manifiesto). Escribe los datos que cambian con
+          marcadores entre llaves; SOFI los llena con los datos del viaje. El membrete, el cuadro con los datos del viaje y las firmas los pone SOFI. Cada
+          guardado es una version nueva: los contratos ya mandados no cambian.
+          {datos.texto ? "" : " Aun no hay contrato: no aparece el boton de mandarlo."}
         </div>
       </div>
       <div>

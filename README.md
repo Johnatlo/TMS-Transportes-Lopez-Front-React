@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1144 funciones, componentes, métodos y rutas en 169 archivos._
+_1143 funciones, componentes, métodos y rutas en 169 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (336)
@@ -187,7 +187,7 @@ _1144 funciones, componentes, métodos y rutas en 169 archivos._
 - [`src/componentes/CambiarClave.tsx`](#srccomponentescambiarclavetsx) (1)
 - [`src/componentes/CampoFecha.tsx`](#srccomponentescampofechatsx) (2)
 - [`src/componentes/ComboBuscable.tsx`](#srccomponentescombobuscabletsx) (1)
-- [`src/componentes/ContratoPropietario.tsx`](#srccomponentescontratopropietariotsx) (3)
+- [`src/componentes/ContratoPropietario.tsx`](#srccomponentescontratopropietariotsx) (2)
 - [`src/componentes/CumplirViaje.tsx`](#srccomponentescumplirviajetsx) (9)
 - [`src/componentes/DetalleViaje.tsx`](#srccomponentesdetalleviajetsx) (3)
 - [`src/componentes/DocumentosViaje.tsx`](#srccomponentesdocumentosviajetsx) (2)
@@ -1571,22 +1571,20 @@ _1144 funciones, componentes, métodos y rutas en 169 archivos._
 
 ### `src/componentes/ContratoPropietario.tsx`
 
-> Contrato del propietario en los documentos de un viaje de tercero: el
-> propietario firma el contrato de transporte de cada cargue por un enlace
-> que se le manda por WhatsApp. Mientras no este firmado (o si despues
-> cambiaron el flete, el anticipo, el vehiculo, el titular o la ruta), el
-> manifiesto no se imprime: avisa a DocumentosViaje con alCambiarBloqueo.
-> Tambien abre la orden de viaje (documento aparte) y el contrato para leerlo
-> o imprimirlo con su constancia de firma.
-
-- **`bloqueoPorContrato(e)`** · _función_
-  Por que el manifiesto no se puede imprimir (null = se puede).
+> Contrato del propietario de un viaje de tercero: la oficina le manda por
+> WhatsApp el enlace para que firme (con el dedo) el contrato de transporte de
+> ese cargue, cuando lo decida: desde el despacho apenas se guarda el viaje o
+> despues desde los documentos del viaje. No bloquea nada.
+>
+> Todo el contrato sale del viaje; al mandarlo solo se pide el celular (la
+> primera vez, luego se recuerda). Tambien abre la orden de viaje (documento
+> aparte) y el contrato para leerlo o imprimirlo con su firma.
 
 - **`ContratoPropietario({...})`** · _componente React_
-  Fila "Contrato del propietario" en los documentos del viaje: estado, mandar por WhatsApp, ver contrato y orden.
+  Fila "Contrato del propietario": estado, mandar por WhatsApp, ver contrato y orden. No se muestra si al viaje no le toca.
 
 - **`MandarContrato({...})`** · _componente React_
-  Ventana para revisar los datos del contrato, el celular y mandarlo por WhatsApp.
+  Ventana para mandar el contrato: solo el celular del propietario.
 
 ### `src/componentes/CumplirViaje.tsx`
 
@@ -1677,8 +1675,8 @@ _1144 funciones, componentes, métodos y rutas en 169 archivos._
   expedir), se ofrece el manifiesto de contingencia de la empresa. El viaje
   queda con alerta hasta que se imprime el oficial.
 
-  Viajes de terceros: arriba va el contrato del propietario. Hasta que lo
-  firme, el manifiesto (oficial o de contingencia) no se imprime.
+  Viajes de terceros: arriba va el contrato del propietario (para mandarlo
+  por WhatsApp cuando se decida; no bloquea la impresion).
 
 - **`VentanaDocumentosViaje({...})`** · _componente React_
   Los mismos documentos en una ventana, para abrirlos desde una lista.
@@ -2712,7 +2710,7 @@ _1144 funciones, componentes, métodos y rutas en 169 archivos._
 > backend contratosTerceros.ts). Texto con marcadores ({propietario},
 > {placa}...) que SOFI llena con los datos del viaje. Cada guardado es una
 > version nueva; los contratos ya mandados conservan la suya. Hasta que se
-> guarda la primera, no se le pide firma a nadie.
+> guarda la primera, no aparece el boton de mandar contrato.
 
 - **`ContratoTerceros()`** · _componente React_
   Editor de la plantilla del contrato con los terceros.
