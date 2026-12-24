@@ -10,6 +10,7 @@ import {
   mesesEntre,
   numeroPegado,
   oficinaEfAnio,
+  parteOficinaPorIngresos,
   partirSocios,
 } from "./calculoAjusteHistorico";
 
@@ -194,5 +195,54 @@ describe("minimo de cada año", () => {
     expect(basicoConductor({ ...p, basicoConductor: 1_500_000 })).toBe(1_500_000);
     expect(basicoConductor({ ...p, basicoConductor: 1_500_000 }, 2_000_000)).toBe(2_000_000);
     expect(costoConductorMes(p, 0, 4, 2_000_000)).toBeGreaterThan(costoConductorMes(p, 0, 4));
+  });
+});
+
+describe("ajuste historico: oficina por ingresos", () => {
+  const porIngresos = () => {
+    const a = ajusteInicial([carroNuevo("AAA111", "Ana"), carroNuevo("BBB222", "Luis")]);
+    a.desde = "2023-01";
+    a.hasta = "2023-12";
+    a.aportesDesde = "2030-01";
+    a.oficinaDesde = "";
+    a.oficinaPor = "ingresos";
+    // Oficina de 12.000.000 al año (1.000.000 al mes); la empresa factura 1.200.000.000 (100.000.000 al mes).
+    a.anios = a.anios.map((x) => (x.anio === 2023 ? { ...x, oficinaAnual: 12_000_000, ingresos: 1_200_000_000 } : x));
+    a.carros[0].producido = { 2023: 10_000_000 };
+    a.carros[1].producido = { 2023: 5_000_000 };
+    return a;
+  };
+
+  test("cada carro paga la parte de su producido frente a los ingresos, sin importar los demas", () => {
+    const r = calcularAjuste(porIngresos());
+    expect(r.carros.map((c) => c.oficina)).toEqual([1_200_000, 600_000]);
+    const solo = porIngresos();
+    solo.carros = [solo.carros[0]];
+    expect(calcularAjuste(solo).carros[0].oficina).toBe(1_200_000);
+    expect(calcularAjuste(solo).sinRepartir).toBe(0);
+  });
+
+  test("sin los ingresos del año no suma oficina y avisa", () => {
+    const a = porIngresos();
+    a.anios = a.anios.map((x) => (x.anio === 2023 ? { ...x, ingresos: undefined } : x));
+    const r = calcularAjuste(a);
+    expect(r.carros.map((c) => c.oficina)).toEqual([0, 0]);
+    expect(r.faltanIngresos).toEqual([2023]);
+  });
+
+  test("con la plata sin repartir, muestra lo que queda despues del ajuste (si se le cobra)", () => {
+    const a = porIngresos();
+    a.carros[0].saldoSinRepartir = 10_000_000;
+    a.carros[1].saldoSinRepartir = 5_000_000;
+    a.carros[1].cobrar = false;
+    const r = calcularAjuste(a);
+    expect(r.carros.map((c) => c.quedaParaRepartir)).toEqual([8_800_000, 5_000_000]);
+    expect(calcularAjuste(porIngresos()).carros[0].quedaParaRepartir).toBeUndefined();
+  });
+
+  test("la parte nunca pasa de toda la oficina", () => {
+    expect(parteOficinaPorIngresos(40_000_000, 4_800_000_000)).toBeCloseTo(0.1);
+    expect(parteOficinaPorIngresos(50_000_000, 120_000_000)).toBe(1);
+    expect(parteOficinaPorIngresos(50_000_000, undefined)).toBe(0);
   });
 });

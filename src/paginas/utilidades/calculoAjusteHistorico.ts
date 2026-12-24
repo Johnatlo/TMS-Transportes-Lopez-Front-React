@@ -22,6 +22,10 @@
  *   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
  *   los que les toca ese mes segun su peso (1 = parte igual). Les toca
  *   tambien a los que no se les va a cobrar: su parte la asume la empresa.
+ *   O, si se elige "por ingresos", a cada carro le toca la parte de la
+ *   oficina de su producido frente a los ingresos de la empresa de ese año
+ *   (estado de resultados): el resto es de los demas ingresos (otros carros,
+ *   terceros) y no depende de que carros esten en el ajuste.
  *   Los gastos de administracion de los estados financieros de cada ano
  *   (nota "Gastos de administracion") tambien van a la oficina: los
  *   conceptos marcados como de oficina (por defecto arriendo, servicios,
@@ -60,6 +64,8 @@ export interface AnioAjuste {
   oficinaYaRepartida: number;
   /** Gastos de administracion del estado financiero del ano, por concepto (vacio = no hay). */
   ef?: Partial<Record<ConceptoEf, number>>;
+  /** Ingresos de la empresa en el ano (estado de resultados), para repartir la oficina por ingresos. */
+  ingresos?: number;
 }
 
 /** Conceptos de "Gastos de administracion" de los estados financieros, en el orden de las notas. */
@@ -105,6 +111,8 @@ export interface CarroAjuste {
   peso: number;
   /** Se le cobra (si no, lo asume la empresa). */
   cobrar: boolean;
+  /** Plata del carro que esta sin repartir al final del ajuste (de sus cuadros); de ahi se descuenta el ajuste. */
+  saldoSinRepartir?: number;
   nota: string;
 }
 
@@ -153,6 +161,8 @@ export interface AjusteHistorico {
   efConceptos?: ConceptoEf[];
   /** Los "gastos de personal" de los estados financieros son el personal de oficina de su ano (por defecto si). */
   efPersonal?: boolean;
+  /** Como se reparte la oficina: por peso entre los carros del ajuste (por defecto) o por su producido frente a los ingresos de la empresa. */
+  oficinaPor?: "peso" | "ingresos";
 }
 
 /** Lo de un carro en un ano. */
@@ -177,6 +187,9 @@ export interface ResultadoCarro {
   otros: number;
   total: number;
   anios: AnioCarro[];
+  /** Su plata sin repartir (si se dio) y lo que queda para repartir despues de descontar el ajuste (si se le cobra). */
+  saldoSinRepartir?: number;
+  quedaParaRepartir?: number;
 }
 
 /** Resultado de un socio (solo lo que se cobra). */
@@ -195,6 +208,8 @@ export interface ResultadoAjuste {
   asumido: number;
   /** Anos con meses en el calculo que no tienen parametros. */
   faltanAnios: number[];
+  /** Con la oficina por ingresos: anos con oficina sin los ingresos de la empresa (no suman oficina). */
+  faltanIngresos: number[];
   /** Lo de cada persona de la oficina en el periodo. */
   personal: Array<{ id: string; meses: number; costo: number }>;
   /** Lo de la oficina que no le toco a ningun carro (meses sin carros con oficina). */
@@ -328,6 +343,17 @@ export function costoConductorMes(p: AnioAjuste, producido: number, pctSalarial:
   return Math.max(0, aportes + prestaciones - (basico * n(p.yaCargado)) / 100);
 }
 
+/**
+ * Parte de la oficina de un mes que le toca a un carro por ingresos: su
+ * producido del mes frente a los ingresos de la empresa del mes (maximo
+ * todo). Ej.: produce 40.000.000 al mes y la empresa factura 4.800.000.000 al
+ * año (400.000.000 al mes) = 10 %. Sin ingresos del año = 0.
+ */
+export function parteOficinaPorIngresos(producidoMes: number, ingresosAnio: number | undefined): number {
+  const ing = n(ingresosAnio);
+  return ing > 0 ? Math.min(1, Math.max(0, n(producidoMes)) / (ing / 12)) : 0;
+}
+
 /** Conceptos de los estados financieros que cuentan como oficina en el ajuste. */
 export function conceptosOficinaEf(a: Pick<AjusteHistorico, "efConceptos">): ConceptoEf[] {
   return (a.efConceptos ?? OFICINA_EF_POR_DEFECTO).filter((c) => c !== "personal");
@@ -400,6 +426,8 @@ export function partirSocios(texto: string): Array<[string, number]> {
 export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
   const anios = new Map(a.anios.map((x) => [x.anio, x]));
   const faltan = new Set<number>();
+  const porIngresos = a.oficinaPor === "ingresos";
+  const faltanIngresos = new Set<number>();
   const meses = mesesEntre(a.desde, a.hasta);
   const rango = (c: CarroAjuste) => ({ desde: c.desde && c.desde > a.desde ? c.desde : a.desde, hasta: c.hasta && c.hasta < a.hasta ? c.hasta : a.hasta });
   const enMes = (c: CarroAjuste, mes: string) => {
@@ -462,7 +490,8 @@ export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
       });
     }
   }
-  for (const mes of meses) if ((oficinaMes.get(mes) ?? 0) > 0 && !pesoMes.get(mes)) sinRepartir += oficinaMes.get(mes)!;
+  // Por peso, la oficina de un mes sin carros queda sin repartir; por ingresos, lo que no es de los carros es de los demas ingresos.
+  if (!porIngresos) for (const mes of meses) if ((oficinaMes.get(mes) ?? 0) > 0 && !pesoMes.get(mes)) sinRepartir += oficinaMes.get(mes)!;
 
   const carros: ResultadoCarro[] = a.carros.map((c) => {
     const porAnio = new Map<number, AnioCarro>();
@@ -490,7 +519,11 @@ export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
       }
       if (conOficina(c, mes)) {
         fila.mesesOficina += 1;
-        fila.oficina += ((oficinaMes.get(mes) ?? 0) * n(c.peso)) / (pesoMes.get(mes) || 1);
+        const oficina = oficinaMes.get(mes) ?? 0;
+        if (porIngresos) {
+          if (oficina > 0 && !(n(p.ingresos) > 0)) faltanIngresos.add(anio);
+          fila.oficina += oficina * parteOficinaPorIngresos(n(c.producido[anio]), p.ingresos);
+        } else fila.oficina += (oficina * n(c.peso)) / (pesoMes.get(mes) || 1);
       }
     }
     const filas = [...porAnio.values()]
@@ -499,7 +532,10 @@ export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
     const aportes = filas.reduce((s, f) => s + f.aportes, 0);
     const oficina = filas.reduce((s, f) => s + f.oficina, 0);
     const otros = filas.reduce((s, f) => s + f.otros, 0);
+    const saldo = c.saldoSinRepartir === undefined || c.saldoSinRepartir === null ? undefined : n(c.saldoSinRepartir);
     return {
+      saldoSinRepartir: saldo,
+      quedaParaRepartir: saldo === undefined ? undefined : saldo - (c.cobrar ? aportes + oficina + otros : 0),
       id: c.id,
       placa: c.placa || "(sin placa)",
       cobrar: c.cobrar,
@@ -532,6 +568,7 @@ export function calcularAjuste(a: AjusteHistorico): ResultadoAjuste {
     cobrado,
     asumido: total - cobrado,
     faltanAnios: [...faltan].sort(),
+    faltanIngresos: [...faltanIngresos].sort(),
     personal: personal.map((x) => ({ ...x, costo: c0(x.costo) })),
     sinRepartir: c0(sinRepartir),
   };

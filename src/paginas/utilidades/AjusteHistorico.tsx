@@ -94,6 +94,8 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
           { titulo: "Oficina", valores: r.carros.map((c) => c.oficina), derecha: true },
           { titulo: "Otros cargos", valores: r.carros.map((c) => c.otros), derecha: true },
           { titulo: "Total", valores: r.carros.map((c) => c.total), derecha: true },
+          { titulo: "Sin repartir", valores: r.carros.map((c) => c.saldoSinRepartir ?? ""), derecha: true },
+          { titulo: "Queda para repartir", valores: r.carros.map((c) => c.quedaParaRepartir ?? ""), derecha: true },
           { titulo: "Nota", valores: a.carros.map((c) => c.nota) },
         ],
       },
@@ -144,7 +146,7 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
       {
         nombre: "Estados financieros",
         columnas: [
-          { titulo: "Concepto", valores: [...CONCEPTOS_EF.map(([, t]) => t), "Va a la oficina del ajuste"] },
+          { titulo: "Concepto", valores: [...CONCEPTOS_EF.map(([, t]) => t), "Va a la oficina del ajuste", "Ingresos de la empresa"] },
           {
             titulo: "Es oficina",
             valores: [
@@ -152,11 +154,16 @@ async function exportar(a: Ajuste, r: ResultadoAjuste) {
                 k === "personal" ? (a.efPersonal !== false ? "Si (personal de oficina)" : "No") : conceptosOficinaEf(a).includes(k) ? "Si" : "No",
               ),
               "",
+              a.oficinaPor === "ingresos" ? "La oficina se reparte por ingresos" : "",
             ],
           },
           ...a.anios
-            .filter((y) => y.ef)
-            .map((y) => ({ titulo: String(y.anio), valores: [...CONCEPTOS_EF.map(([k]) => y.ef?.[k] ?? 0), oficinaEfAnio(a, y)], derecha: true })),
+            .filter((y) => y.ef || y.ingresos)
+            .map((y) => ({
+              titulo: String(y.anio),
+              valores: [...CONCEPTOS_EF.map(([k]) => y.ef?.[k] ?? 0), oficinaEfAnio(a, y), y.ingresos ?? 0],
+              derecha: true,
+            })),
         ],
       },
       {
@@ -278,6 +285,23 @@ function EstadosFinancieros({ a, anios, cambiar }: { a: Ajuste; anios: AnioAjust
                 </td>
               ))}
             </tr>
+            <tr>
+              <td />
+              <td>
+                Ingresos de la empresa
+                <div className="dato-sec">estado de resultados (para la oficina por ingresos)</div>
+              </td>
+              {anios.map((y) => (
+                <td key={y.anio} className="num">
+                  <Numero
+                    valor={y.ingresos}
+                    vacio
+                    ancho="8rem"
+                    alCambiar={(v) => cambiar({ anios: a.anios.map((x) => (x.anio === y.anio ? { ...x, ingresos: v } : x)) })}
+                  />
+                </td>
+              ))}
+            </tr>
           </tbody>
         </table>
       </div>
@@ -342,6 +366,8 @@ export default function AjusteHistorico() {
     }
   };
   const carroDe = new Map(r.carros.map((c) => [c.id, c]));
+  /** Algun carro tiene su plata sin repartir: el resultado muestra lo que queda despues del ajuste. */
+  const conSaldo = r.carros.some((c) => c.saldoSinRepartir !== undefined);
   /** Minimo del ultimo año con parametros (para arrancar un valor fijo). */
   const minimoUltimo = [...a.anios].sort((x, y) => y.anio - x.anio)[0]?.smmlv ?? 0;
 
@@ -398,6 +424,12 @@ export default function AjusteHistorico() {
             Faltan los valores de {r.faltanAnios.join(", ")}: esos meses no suman. Agregalos en "Valores por año".
           </div>
         )}
+        {r.faltanIngresos.length > 0 && (
+          <div className="alert warning" style={{ marginBottom: "0.6rem" }}>
+            La oficina se reparte por ingresos y faltan los ingresos de la empresa de {r.faltanIngresos.join(", ")}: esos años no suman oficina. Agregalos en
+            "Estados financieros".
+          </div>
+        )}
         {r.sinRepartir > 0 && (
           <div className="alert warning" style={{ marginBottom: "0.6rem" }}>
             {moneda(r.sinRepartir)} de oficina u otros cargos cayeron en meses sin carros a quien darselos (revisa sus fechas): no estan en el total.
@@ -434,6 +466,8 @@ export default function AjusteHistorico() {
                   <th className="num">Oficina</th>
                   <th className="num">Otros cargos</th>
                   <th className="num">Total</th>
+                  {conSaldo && <th className="num">Sin repartir</th>}
+                  {conSaldo && <th className="num">Queda para repartir</th>}
                 </tr>
               </thead>
               <tbody>
@@ -451,10 +485,16 @@ export default function AjusteHistorico() {
                       <td className="num">
                         <strong>{moneda(c.total)}</strong>
                       </td>
+                      {conSaldo && <td className="num">{c.saldoSinRepartir === undefined ? "" : moneda(c.saldoSinRepartir)}</td>}
+                      {conSaldo && (
+                        <td className="num">
+                          <strong>{c.quedaParaRepartir === undefined ? "" : moneda(c.quedaParaRepartir)}</strong>
+                        </td>
+                      )}
                     </tr>
                     {abierto === c.id &&
                       c.anios.map((y) => (
-                        <tr key={`${c.id}-${y.anio}`} className="dato-sec">
+                        <tr key={`${c.id}-${y.anio}`} className="dato-sec-inline">
                           <td style={{ paddingLeft: "1.5rem" }}>{y.anio}</td>
                           <td className="num">{y.meses}</td>
                           <td className="num">
@@ -465,6 +505,8 @@ export default function AjusteHistorico() {
                           </td>
                           <td className="num">{moneda(y.otros)}</td>
                           <td className="num">{moneda(y.aportes + y.oficina + y.otros)}</td>
+                          {conSaldo && <td />}
+                          {conSaldo && <td />}
                         </tr>
                       ))}
                   </Fragment>
@@ -491,11 +533,20 @@ export default function AjusteHistorico() {
             <Mes valor={a.oficinaHasta} alCambiar={(v) => cambiar({ oficinaHasta: v })} />
           </label>
           <label>
+            Reparto de la oficina{" "}
+            <select value={a.oficinaPor ?? "peso"} onChange={(e) => cambiar({ oficinaPor: e.target.value as "peso" | "ingresos" })}>
+              <option value="peso">Entre los carros del ajuste, por su peso</option>
+              <option value="ingresos">Por ingresos: producido del carro frente a los ingresos de la empresa</option>
+            </select>
+          </label>
+          <label>
             % salarial del producido <Numero valor={a.pctSalarial} alCambiar={(v) => cambiar({ pctSalarial: v ?? 0 })} ancho="4rem" />
           </label>
         </div>
         <div className="ajuste-nota" style={{ marginTop: "0.6rem", marginBottom: 0 }}>
-          Un "a" vacio es hasta el final del periodo. Cada carro puede tener sus propias fechas abajo.
+          Un "a" vacio es hasta el final del periodo. Cada carro puede tener sus propias fechas abajo. Oficina por ingresos: a cada carro le toca la parte de la
+          oficina de cada año igual a su producido frente a los ingresos de la empresa ese año (fila "Ingresos de la empresa" en los estados financieros); el
+          resto es de los demas ingresos (otros carros y terceros), asi que no importa que carros esten en el ajuste ni su peso.
         </div>
       </div>
 
@@ -571,7 +622,8 @@ export default function AjusteHistorico() {
         <div className="ajuste-nota">
           Dueños: "Nombre 50%; Otro 50%" (sin % se parte igual). Fechas vacias = las generales. Basico: el de cada año (el minimo, o el "basico conductor" de
           los parametros) o un valor fijo para ese carro. Producido: lo que producia el carro en un mes promedio de ese año (vacio = solo el basico). Peso: su
-          parte de la oficina (1 = igual a los demas, 0 = nada). Sin "Cobrar", su parte la asume la empresa.
+          parte de la oficina (1 = igual a los demas, 0 = nada). Sin "Cobrar", su parte la asume la empresa. Sin repartir: la plata del carro que esta sin
+          repartir al final del ajuste (de sus cuadros); el resultado muestra lo que queda para repartir despues de descontarle el ajuste.
         </div>
         <div className="ajuste-scroll">
           <table className="tabla tabla-compacta">
@@ -592,6 +644,7 @@ export default function AjusteHistorico() {
                   </th>
                 ))}
                 <th className="num">Total</th>
+                <th className="num">Sin repartir</th>
                 <th>Nota</th>
                 <th />
               </tr>
@@ -653,6 +706,9 @@ export default function AjusteHistorico() {
                     </td>
                   ))}
                   <td className="num">{moneda(carroDe.get(c.id)?.total ?? 0)}</td>
+                  <td className="num">
+                    <Numero valor={c.saldoSinRepartir} vacio ancho="8rem" alCambiar={(v) => cambiarCarro(c.id, { saldoSinRepartir: v })} />
+                  </td>
                   <td>
                     <input value={c.nota} onChange={(e) => cambiarCarro(c.id, { nota: e.target.value })} style={{ width: "12rem" }} />
                   </td>

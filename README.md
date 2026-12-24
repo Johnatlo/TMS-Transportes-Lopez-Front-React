@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1194 funciones, componentes, métodos y rutas en 175 archivos._
+_1195 funciones, componentes, métodos y rutas en 175 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (355)
@@ -337,7 +337,7 @@ _1194 funciones, componentes, métodos y rutas en 175 archivos._
 - [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
 - [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
 - [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
-- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (17)
+- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (18)
 - [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
 - [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (14)
 - [`src/paginas/utilidades/excelReporteEmpresa.ts`](#srcpaginasutilidadesexcelreporteempresats) (11)
@@ -5724,6 +5724,10 @@ _1194 funciones, componentes, métodos y rutas en 175 archivos._
 >   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
 >   los que les toca ese mes segun su peso (1 = parte igual). Les toca
 >   tambien a los que no se les va a cobrar: su parte la asume la empresa.
+>   O, si se elige "por ingresos", a cada carro le toca la parte de la
+>   oficina de su producido frente a los ingresos de la empresa de ese año
+>   (estado de resultados): el resto es de los demas ingresos (otros carros,
+>   terceros) y no depende de que carros esten en el ajuste.
 >   Los gastos de administracion de los estados financieros de cada ano
 >   (nota "Gastos de administracion") tambien van a la oficina: los
 >   conceptos marcados como de oficina (por defecto arriendo, servicios,
@@ -5761,6 +5765,12 @@ _1194 funciones, componentes, métodos y rutas en 175 archivos._
 
 - **`costoConductorMes(p, producido, pctSalarial, basicoFijo)`** · _función_
   Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba).
+
+- **`parteOficinaPorIngresos(producidoMes, ingresosAnio)`** · _función_
+  Parte de la oficina de un mes que le toca a un carro por ingresos: su
+  producido del mes frente a los ingresos de la empresa del mes (maximo
+  todo). Ej.: produce 40.000.000 al mes y la empresa factura 4.800.000.000 al
+  año (400.000.000 al mes) = 10 %. Sin ingresos del año = 0.
 
 - **`conceptosOficinaEf(a)`** · _función_
   Conceptos de los estados financieros que cuentan como oficina en el ajuste.
