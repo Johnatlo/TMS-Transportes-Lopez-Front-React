@@ -2236,6 +2236,8 @@ export interface Preoperacional {
   /** Cuando la oficina reviso lo que reporto el conductor. */
   revisadoEn?: string | null;
   revisadoPor?: string | null;
+  /** Copia de la revision del dia de otro viaje del mismo vehiculo y conductor (no es otra inspeccion). */
+  copiaDeId?: number | null;
 }
 
 /** Preoperacional del conductor de un viaje (GET /despacho/:id/preoperacional-conductor). */
@@ -2506,6 +2508,68 @@ export const apiCuentasRepuestos = {
   pagar: (d: Record<string, unknown>) => post<CuentasRepuestos>("/inventario/cuentas/pagos", d),
   /** Anula un pago. */
   anular: (id: number) => post<CuentasRepuestos>(`/inventario/cuentas/pagos/${id}/anular`, {}),
+};
+
+/** Orden de carga: vehiculo y conductor asignados a una carga antes del manifiesto (ver backend/src/ordenesCarga.ts). */
+export interface OrdenCarga {
+  id: number;
+  numero: number;
+  /** "OC-0007". */
+  codigo: string;
+  /** PENDIENTE tambien si su manifiesto fallo en el RNDC o se anulo (se puede volver a despachar). */
+  estado: "PENDIENTE" | "DESPACHADA" | "ANULADA";
+  /** Pendiente hace mas de 3 dias: ya no se junta sola con un manifiesto. */
+  vencida: boolean;
+  vehiculoId: number;
+  placa: string;
+  configuracion: string | null;
+  remolqueId: number | null;
+  remolque: string | null;
+  conductorId: number;
+  conductor: string;
+  cedula: string;
+  celularConductor: string | null;
+  /** Lugar de cargue (tercero del catalogo). */
+  remitenteId: number;
+  /** La carga si ya se sabe (cliente y destino); null = se define al despachar. */
+  plantillaId: number | null;
+  plantilla: string | null;
+  cliente: string | null;
+  /** Sitio de cargue. */
+  cargue: { nombre: string; nit: string; sede: string | null; direccion: string | null; ciudad: string | null };
+  origenCodigo: string | null;
+  origen: string | null;
+  destinatario: string | null;
+  destino: string | null;
+  producto: string | null;
+  /** "AAAA-MM-DD HH:mm" en hora de Colombia. */
+  citaCargue: string;
+  observaciones: string | null;
+  viajeId: number | null;
+  manifiesto: string | null;
+  creadoEn: string;
+  creadoPor: string | null;
+  /** El preoperacional del conductor (desde la orden o el del viaje). */
+  preop: { id: number; origen: string; aprobo: boolean; en: string } | null;
+}
+
+/** Ordenes de carga: crear, mandar al conductor (con el preoperacional), enlace para el cliente y anular. */
+export const apiOrdenesCarga = {
+  /** Las ultimas ordenes. */
+  listar: () => get<OrdenCarga[]>("/ordenes-carga"),
+  /** Las pendientes (sin manifiesto), para elegirlas al despachar. */
+  pendientes: () => get<OrdenCarga[]>("/ordenes-carga/pendientes"),
+  /** Crea una orden. */
+  crear: (d: Record<string, unknown>) => post<OrdenCarga>("/ordenes-carga", d),
+  /** Arma el mensaje de WhatsApp para el conductor: la orden y el enlace del preoperacional. */
+  enviar: (id: number, d: { celular: string }) =>
+    post<{ enlaceOrden: string; enlacePreop: string | null; mensaje: string; whatsapp: string | null }>(`/ordenes-carga/${id}/enviar`, d),
+  /** El enlace publico de la orden (para el cliente). */
+  enlace: (id: number) => get<{ enlace: string }>(`/ordenes-carga/${id}/enlace`),
+  /** Anula una orden pendiente. */
+  anular: (id: number) => post<OrdenCarga>(`/ordenes-carga/${id}/anular`, {}),
+  /** La orden para leer o imprimir. */
+  urlDocumento: (id: number) => `${BASE}/ordenes-carga/${id}/documento`,
 };
 
 /** Inventario de mantenimiento: compras por lote, llantas y repuestos. */

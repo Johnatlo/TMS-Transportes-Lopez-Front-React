@@ -626,6 +626,8 @@ export interface RemesaADespachar {
 }
 
 export interface PeticionDespacho {
+  /** Orden de carga elegida (se junta con el viaje, con su preoperacional). Sin ella, el backend busca la pendiente del vehiculo y conductor. */
+  ordenCargaId?: number | null;
   vehiculoId: number;
   conductorId: number;
   /** null: vehiculo rigido, sin remolque. */

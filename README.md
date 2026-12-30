@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1208 funciones, componentes, métodos y rutas en 176 archivos._
+_1222 funciones, componentes, métodos y rutas en 177 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (357)
+- [`src/api/cliente.ts`](#srcapiclientets) (365)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -197,7 +197,7 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
 - [`src/componentes/FiltrosTabla.tsx`](#srccomponentesfiltrostablatsx) (2)
 - [`src/componentes/FormularioGenerico.tsx`](#srccomponentesformulariogenericotsx) (2)
 - [`src/componentes/HistorialCambios.tsx`](#srccomponenteshistorialcambiostsx) (6)
-- [`src/componentes/Iconos.tsx`](#srccomponentesiconostsx) (34)
+- [`src/componentes/Iconos.tsx`](#srccomponentesiconostsx) (35)
 - [`src/componentes/Indicador.tsx`](#srccomponentesindicadortsx) (1)
 - [`src/componentes/LeyendaColores.tsx`](#srccomponentesleyendacolorestsx) (1)
 - [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (6)
@@ -236,6 +236,7 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
 - [`src/paginas/FormularioPlantilla.tsx`](#srcpaginasformularioplantillatsx) (4)
 - [`src/paginas/Historial.tsx`](#srcpaginashistorialtsx) (2)
 - [`src/paginas/Login.tsx`](#srcpaginaslogintsx) (3)
+- [`src/paginas/OrdenesCarga.tsx`](#srcpaginasordenescargatsx) (5)
 - [`src/paginas/Plantillas.tsx`](#srcpaginasplantillastsx) (2)
 - [`src/paginas/Usuarios.tsx`](#srcpaginasusuariostsx) (4)
 - [`src/paginas/conductores/CuentasViaje.tsx`](#srcpaginasconductorescuentasviajetsx) (4)
@@ -1076,6 +1077,30 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
   - **`apiCuentasRepuestos.anular(id)`** · _método_
     Anula un pago.
 
+- **`apiOrdenesCarga`** · _módulo_
+  Ordenes de carga: crear, mandar al conductor (con el preoperacional), enlace para el cliente y anular.
+
+  - **`apiOrdenesCarga.listar()`** · _método_
+    Las ultimas ordenes.
+
+  - **`apiOrdenesCarga.pendientes()`** · _método_
+    Las pendientes (sin manifiesto), para elegirlas al despachar.
+
+  - **`apiOrdenesCarga.crear(d)`** · _método_
+    Crea una orden.
+
+  - **`apiOrdenesCarga.enviar(id, d)`** · _método_
+    Arma el mensaje de WhatsApp para el conductor: la orden y el enlace del preoperacional.
+
+  - **`apiOrdenesCarga.enlace(id)`** · _método_
+    El enlace publico de la orden (para el cliente).
+
+  - **`apiOrdenesCarga.anular(id)`** · _método_
+    Anula una orden pendiente.
+
+  - **`apiOrdenesCarga.urlDocumento(id)`** · _método_
+    La orden para leer o imprimir.
+
 - **`apiInventario`** · _módulo_
   Inventario de mantenimiento: compras por lote, llantas y repuestos.
 
@@ -1897,6 +1922,9 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
 
 - **`IconoPlantillas()`** · _componente React_
   Icono del menu Plantillas.
+
+- **`IconoOrdenCarga()`** · _componente React_
+  Icono del menu Ordenes de carga: tablero con una hoja y un visto.
 
 - **`IconoClientes()`** · _componente React_
   Icono del menu Clientes.
@@ -2836,7 +2864,10 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
 - **`Despacho({...})`** · _componente React_
   Pantalla Despachar: asistente de tres pasos para expedir un viaje.
 
-  1. Vehiculo y conductor (con el remolque y conductor habituales sugeridos).
+  1. Vehiculo y conductor (con el remolque y conductor habituales sugeridos),
+     o desde una orden de carga pendiente (llena vehiculo, conductor,
+     remolque, carga y cita; al expedir se junta con el viaje y con el
+     preoperacional que el conductor ya lleno). ?orden=N la deja elegida.
   2. Cargas: una o varias remesas, cada una desde una plantilla, con citas y peso.
   3. Valores: flete, anticipo y via con su piso SICETAC.
   Al enviar, el backend expide las remesas y el manifiesto en el RNDC y la
@@ -2923,6 +2954,39 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
 - **`Recuperar({...})`** · _componente React_
   Recuperar la contraseña en dos pasos: pedir un codigo al correo y luego,
   con ese codigo, crear la contraseña nueva.
+
+### `src/paginas/OrdenesCarga.tsx`
+
+> Operacion > Ordenes de carga (30/12/2026).
+>
+> Antes del manifiesto se asigna un vehiculo y un conductor a un lugar de
+> cargue con su cita. La carga (plantilla: cliente y destino) es opcional:
+> en sitios que cargan para varios clientes se sabe solo al salir, y en el
+> despacho todo se puede cambiar. La orden es un
+> documento que dice que el vehiculo lo envia la empresa y a donde va a
+> cargar: se le manda al conductor por WhatsApp junto con el enlace del
+> preoperacional (asi lo hace antes de salir, con el carro quieto) y su
+> enlace se le puede pasar al cliente para que verifique el vehiculo.
+> "Despachar" abre el despacho con la orden elegida; al expedir, el
+> preoperacional queda como el del viaje y el manifiesto sale sin bloqueo.
+> Si ese manifiesto falla o se anula, la orden vuelve a pendientes. Una
+> pendiente de mas de 3 dias queda "vencida" (ya no se junta sola). La orden
+> nueva se arma como la ultima del vehiculo (lugar, carga y remolque).
+
+- **`cita(c)`** · _función_
+  "2026-12-31 14:30" -> "31/12 2:30 p. m.".
+
+- **`preop(o)`** · _función_
+  Como va el preoperacional de la orden.
+
+- **`OrdenesCarga()`** · _componente React_
+  Pagina del modulo.
+
+- **`NuevaOrden({...})`** · _componente React_
+  Crear una orden: vehiculo (con su conductor y remolque habituales), la carga y la cita.
+
+- **`MandarOrden({...})`** · _componente React_
+  Mandar la orden al conductor por WhatsApp (con el enlace del preoperacional si aun no lo ha llenado).
 
 ### `src/paginas/Plantillas.tsx`
 
@@ -4829,6 +4893,9 @@ _1208 funciones, componentes, métodos y rutas en 176 archivos._
 > en el Excel de respuestas del Google Forms) y los viajes despachados que aun
 > no la tienen. Exportar descarga el Excel con una columna por pregunta.
 >
+> Desde el 30/12/2026 la revision es diaria: la del dia sirve para los demas
+> manifiestos del mismo vehiculo y conductor (quedan como copia, "la del
+> dia", y no salen en el Excel).
 > Desde el 23/12/2026 lo llena el conductor desde el enlace de WhatsApp
 > (columna "Lo lleno"). Lo que reporta queda con aviso en "Sofi te cuenta"
 > hasta que alguien lo marque revisado (?ver=id abre esa inspeccion).

@@ -3,6 +3,9 @@
  * en el Excel de respuestas del Google Forms) y los viajes despachados que aun
  * no la tienen. Exportar descarga el Excel con una columna por pregunta.
  *
+ * Desde el 30/12/2026 la revision es diaria: la del dia sirve para los demas
+ * manifiestos del mismo vehiculo y conductor (quedan como copia, "la del
+ * dia", y no salen en el Excel).
  * Desde el 23/12/2026 lo llena el conductor desde el enlace de WhatsApp
  * (columna "Lo lleno"). Lo que reporta queda con aviso en "Sofi te cuenta"
  * hasta que alguien lo marque revisado (?ver=id abre esa inspeccion).
@@ -67,11 +70,17 @@ const COLUMNAS: Columna<Inspeccion>[] = [
     id: "lleno",
     titulo: "Lo lleno",
     filtrable: true,
-    valor: (p) => (p.origen === "CONDUCTOR" ? "Conductor" : "Oficina"),
+    valor: (p) => `${p.origen === "CONDUCTOR" ? "Conductor" : "Oficina"}${p.copiaDeId ? " (del dia)" : ""}`,
     celda: (p) =>
       p.origen === "CONDUCTOR" ? (
         <span>
           Conductor
+          {p.copiaDeId && (
+            <span className="dato-sec" title="La revision del dia de otro viaje del mismo vehiculo y conductor">
+              {" "}
+              · la del dia
+            </span>
+          )}
           {!p.aprobo && (p.revisadoEn ? <span className="dato-sec"> · revisado</span> : <span className="texto-vencido"> · sin revisar</span>)}
         </span>
       ) : (
@@ -219,7 +228,13 @@ export default function Preoperacional() {
             vacio="Aun no hay inspecciones."
             acciones={acciones}
             alClicFila={(p) => setAbierto({ viajeId: p.viajeId, titulo: `${p.placa} · ${fechaCorta(p.fecha)}`, existente: p })}
-            alExportar={(visibles) => descargarPreoperacionales(visibles, `preoperacional-${hoy}`)}
+            // Las copias del dia no son otra inspeccion: el Excel lleva solo las revisiones hechas.
+            alExportar={(visibles) =>
+              descargarPreoperacionales(
+                visibles.filter((p) => !p.copiaDeId),
+                `preoperacional-${hoy}`,
+              )
+            }
           />
         ) : (
           <TablaDatos

@@ -42,6 +42,7 @@ export const puede = (rol: Rol | null | undefined, area: Area) => (AREAS[rol ?? 
 const AREA_RUTA: Array<[string, Area]> = [
   ["/dashboard", "RNDC"],
   ["/despacho", "RNDC"],
+  ["/ordenes-carga", "RNDC"],
   ["/historial", "RNDC"],
   ["/cuadro", "OPERACION"],
   ["/anticipos", "OPERACION"],

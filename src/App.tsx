@@ -35,6 +35,7 @@ const Preoperacional = lazy(() => import("./paginas/preoperacional/Preoperaciona
 const Vehiculos = lazy(() => import("./paginas/vehiculos/Vehiculos"));
 const PerfilVehiculo = lazy(() => import("./paginas/vehiculos/PerfilVehiculo"));
 const Inventario = lazy(() => import("./paginas/inventario/Inventario"));
+const OrdenesCarga = lazy(() => import("./paginas/OrdenesCarga"));
 const Plantillas = lazy(() => import("./paginas/Plantillas"));
 const Catalogo = lazy(() => import("./paginas/Catalogo"));
 const Usuarios = lazy(() => import("./paginas/Usuarios"));
@@ -76,6 +77,14 @@ export default function App() {
           element={
             <ConPermiso ruta="/dashboard">
               <Inicio />
+            </ConPermiso>
+          }
+        />
+        <Route
+          path="/ordenes-carga"
+          element={
+            <ConPermiso ruta="/ordenes-carga">
+              <OrdenesCarga />
             </ConPermiso>
           }
         />

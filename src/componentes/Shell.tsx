@@ -34,6 +34,7 @@ import {
   IconoBomba,
   IconoReloj,
   IconoPlantillas,
+  IconoOrdenCarga,
   IconoViajes,
   IconoUsuarios,
   IconoChevron,
@@ -69,6 +70,7 @@ const GRUPOS: Array<{ id: string; titulo: string | null; secciones: Seccion[] }>
     id: "operacion",
     titulo: "Operacion",
     secciones: [
+      { ruta: "/ordenes-carga", etiqueta: "Ordenes de carga", icono: <IconoOrdenCarga /> },
       { ruta: "/despacho", etiqueta: "Despachar", icono: <IconoCamion /> },
       { ruta: "/historial", etiqueta: "RNDC", icono: <IconoViajes /> },
       { ruta: "/plantillas", etiqueta: "Plantillas", icono: <IconoPlantillas /> },

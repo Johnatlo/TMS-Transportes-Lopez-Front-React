@@ -7,7 +7,8 @@ import { useSearchParams } from "react-router-dom";
 import { ESTADOS_REINTENTABLES } from "../componentes/ReintentarViaje";
 import { DocumentosViaje } from "../componentes/DocumentosViaje";
 import ContratoPropietario from "../componentes/ContratoPropietario";
-import { api, moneda, aInputLocal, radicadoDuplicado } from "../api/cliente";
+import { api, apiOrdenesCarga, moneda, aInputLocal, radicadoDuplicado } from "../api/cliente";
+import type { OrdenCarga } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import { useMunicipios } from "../ganchos/useMunicipios";
 import { Avisos, Cargando } from "../componentes/Estado";
@@ -129,7 +130,10 @@ function filaVacia(): FilaRemesa {
 /**
  * Pantalla Despachar: asistente de tres pasos para expedir un viaje.
  *
- * 1. Vehiculo y conductor (con el remolque y conductor habituales sugeridos).
+ * 1. Vehiculo y conductor (con el remolque y conductor habituales sugeridos),
+ *    o desde una orden de carga pendiente (llena vehiculo, conductor,
+ *    remolque, carga y cita; al expedir se junta con el viaje y con el
+ *    preoperacional que el conductor ya lleno). ?orden=N la deja elegida.
  * 2. Cargas: una o varias remesas, cada una desde una plantilla, con citas y peso.
  * 3. Valores: flete, anticipo y via con su piso SICETAC.
  * Al enviar, el backend expide las remesas y el manifiesto en el RNDC y la
@@ -142,8 +146,11 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
   const conductores = useDatos(() => api.getConductores(), []);
   const remolques = useDatos(() => api.getRemolques(), []);
   const empresasMonitoreo = useDatos(() => api.getEmpresasMonitoreo(), []);
+  const ordenesPendientes = useDatos(() => apiOrdenesCarga.pendientes(), []);
 
   const [paso, setPaso] = useState(0);
+  /** Orden de carga de la que sale este despacho (se manda al expedir). */
+  const [ordenCargaId, setOrdenCargaId] = useState<number | null>(null);
 
   const [vehiculoId, setVehiculoId] = useState<number | null>(null);
   const [conductorId, setConductorId] = useState<number | null>(null);
@@ -247,6 +254,14 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
   const listaMonitoreo = empresasMonitoreo.datos ?? [];
   const nitMonitoreo = listaMonitoreo.find((e) => e.id === monitoreoId)?.nit ?? null;
   const vehiculoElegido = listaVehiculos.find((v) => v.id === vehiculoId) ?? null;
+  /** La orden elegida y, si no se eligio, la pendiente del vehiculo elegido (para ofrecerla). */
+  const ordenElegida = (ordenesPendientes.datos ?? []).find((o) => o.id === ordenCargaId) ?? null;
+  const ordenDelVehiculo =
+    !ordenCargaId && vehiculoId ? ((ordenesPendientes.datos ?? []).find((o) => o.vehiculoId === vehiculoId && !o.vencida) ?? null) : null;
+  // Con una orden sin carga definida, primero las plantillas que cargan en su lugar.
+  const plantillasParaCargas = ordenElegida
+    ? [...listaPlantillas].sort((a, b) => Number(b.remitenteId === ordenElegida.remitenteId) - Number(a.remitenteId === ordenElegida.remitenteId))
+    : listaPlantillas;
 
   const plantillaDe = (fila: FilaRemesa): PlantillaViaje | null => listaPlantillas.find((p) => p.id === fila.plantillaId) ?? null;
 
@@ -660,6 +675,7 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
             remesas: cargas,
           })
         : await api.despachar({
+            ordenCargaId,
             vehiculoId,
             conductorId,
             remolqueId: llevaRemolque ? remolqueId : null,
@@ -687,6 +703,9 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
       if (viajeParaEditar) setParametros({}, { replace: true });
       // El preoperacional ya no sale solo en la oficina: lo llena el conductor por WhatsApp (ver DocumentosViaje).
       setViajeExpedido(viaje);
+      // La orden ya quedo juntada con el viaje: sale de las pendientes.
+      setOrdenCargaId(null);
+      ordenesPendientes.recargar();
       setMensaje({
         tipo: "success",
         texto: `Manifiesto ${viaje.numeroManifiestoRndc} generado con ${remesas.length} remesa(s).`,
@@ -866,6 +885,45 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
     }
   }
 
+  /** Llena el despacho con una orden de carga: vehiculo, conductor, remolque, la carga y su cita. */
+  function usarOrden(o: OrdenCarga) {
+    setConductorManual(true);
+    setConductorId(o.conductorId);
+    setPorqueConductor("orden de carga");
+    if (o.remolqueId) {
+      setRemolqueManual(true);
+      setRemolqueId(o.remolqueId);
+      setPorqueRemolque("orden de carga");
+    }
+    setVehiculoId(o.vehiculoId);
+    // La carga solo si la orden ya la trae (a veces el destino se sabe al salir); la cita siempre. Todo se puede cambiar.
+    const p = o.plantillaId ? listaPlantillas.find((x) => x.id === o.plantillaId) : undefined;
+    // El descargue se pone un dia despues de la cita de cargue de la orden (como en una carga nueva).
+    const cargue = o.citaCargue.replace(" ", "T");
+    const descargue = new Date(`${cargue}:00`);
+    descargue.setDate(descargue.getDate() + 1);
+    setRemesas((r) => [
+      {
+        ...r[0],
+        ...(p ? { plantillaId: p.id, ...tiemposDePlantilla(p) } : {}),
+        fechaHoraCargue: cargue,
+        ...(r[0].descargueEditado ? {} : { fechaHoraDescargue: aInputLocal(descargue) }),
+      },
+      ...r.slice(1),
+    ]);
+  }
+
+  // Desde Ordenes de carga: /despacho?orden=N deja esa orden elegida.
+  const ordenParam = Number(parametros.get("orden")) || null;
+  useEffect(() => {
+    const o = ordenParam ? ordenesPendientes.datos?.find((x) => x.id === ordenParam) : undefined;
+    if (!o || !plantillas.datos) return;
+    setOrdenCargaId(o.id);
+    usarOrden(o);
+    // Solo cuando llegan la orden y las plantillas.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ordenParam, ordenesPendientes.datos, plantillas.datos]);
+
   /** Deja el viaje fallido en RNDC (para reintentarlo o anularlo alla) y arranca uno nuevo. */
   function empezarOtroDespacho() {
     setViajeEnCurso(null);
@@ -983,7 +1041,48 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
             <div className="section-desc">El sistema valida SOAT, tecnomecanica y licencia contra la fecha de descargue mas tardia de todas las cargas.</div>
           </div>
           <div>
+            {(ordenesPendientes.datos ?? []).length > 0 && !viajeParaEditar && (
+              <>
+                <label>Orden de carga (opcional)</label>
+                <ComboBuscable
+                  opciones={ordenesPendientes.datos ?? []}
+                  valor={ordenCargaId}
+                  alCambiar={(id) => {
+                    setOrdenCargaId(id);
+                    const o = ordenesPendientes.datos?.find((x) => x.id === id);
+                    if (o) usarOrden(o);
+                  }}
+                  obtenerId={(o) => o.id}
+                  obtenerEtiqueta={(o) => `${o.codigo} · ${o.placa} · ${o.conductor} · ${o.cargue.nombre} (${o.citaCargue})`}
+                  placeholder="Busca por orden, placa o conductor..."
+                />
+                <p className="section-desc">
+                  {ordenCargaId
+                    ? "Vehiculo, conductor, carga y cita vienen de la orden; todo se puede cambiar (otro cliente, destino o peso). Al expedir, el preoperacional que lleno el conductor desde la orden queda como el del viaje."
+                    : "Si el viaje sale de una orden de carga, eligela: llena todo y trae el preoperacional que ya hizo el conductor."}
+                </p>
+              </>
+            )}
             <label>Vehiculo</label>
+            {ordenDelVehiculo && (
+              <div className="alert info" style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
+                <span>
+                  Este vehiculo tiene la orden de carga <strong>{ordenDelVehiculo.codigo}</strong> ({ordenDelVehiculo.cargue.nombre},{" "}
+                  {ordenDelVehiculo.citaCargue}
+                  {ordenDelVehiculo.preop ? ", preoperacional listo" : ""}).
+                </span>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => {
+                    setOrdenCargaId(ordenDelVehiculo.id);
+                    usarOrden(ordenDelVehiculo);
+                  }}
+                >
+                  Usar la orden
+                </button>
+              </div>
+            )}
             <ComboBuscable
               opciones={listaVehiculos}
               valor={vehiculoId}
@@ -1137,7 +1236,7 @@ export default function Despacho({ alCerrar }: { alCerrar?: () => void } = {}) {
                   <fieldset disabled={cargaCreada(i)}>
                     <label>Plantilla (cliente y mercancia)</label>
                     <ComboBuscable
-                      opciones={listaPlantillas}
+                      opciones={plantillasParaCargas}
                       valor={r.plantillaId}
                       alCambiar={(id) =>
                         actualizarFila(i, {

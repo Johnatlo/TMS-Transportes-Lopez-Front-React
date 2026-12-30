@@ -58,6 +58,14 @@ export const IconoPlantillas = () => (
   </Icono>
 );
 
+/** Icono del menu Ordenes de carga: tablero con una hoja y un visto. */
+export const IconoOrdenCarga = () => (
+  <Icono>
+    <rect x="5" y="4" width="14" height="17" rx="2" />
+    <path d="M9 4V3h6v1M9 13l2 2 4-4" />
+  </Icono>
+);
+
 /** Icono del menu Clientes. */
 export const IconoClientes = () => (
   <Icono>
