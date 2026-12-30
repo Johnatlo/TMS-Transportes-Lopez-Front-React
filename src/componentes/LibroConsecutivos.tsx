@@ -1,6 +1,9 @@
 /**
  * Libro de consecutivos de manifiestos y remesas: una fila por remesa, con
- * las columnas de la hoja de control de la empresa.
+ * las columnas de la hoja de control de la empresa. Desde el 31/12/2026 van
+ * tambien los viajes del Cuadro pagos sin manifiesto (urbanos...) con sus
+ * datos de carga (municipios, producto, remitente y destinatario), para el
+ * reporte a la UIAF: pestana "Sin manifiesto" y en el mismo Excel.
  */
 import { api, fechaHora, moneda } from "../api/cliente";
 import type { FilaConsecutivo } from "../api/cliente";
@@ -14,6 +17,7 @@ import LinksViaje from "./LinksViaje";
 
 /** Estado de la fila: el del viaje, salvo que la remesa ya este cumplida. */
 function estadoFila(f: FilaConsecutivo): string {
+  if (f.sinManifiesto) return "Sin manifiesto";
   if (f.estadoViaje === "ANULADO") return "Anulado";
   if (f.estadoViaje === "CUMPLIDO" || f.estadoRemesa === "CUMPLIDA") return "Cumplido";
   return ETIQUETA_ESTADO[f.estadoViaje] ?? f.estadoViaje;
@@ -23,6 +27,7 @@ function estadoFila(f: FilaConsecutivo): string {
  * el tono del estado del viaje.
  */
 function tonoFila(f: FilaConsecutivo) {
+  if (f.sinManifiesto) return f.faltan?.length ? ("aviso" as const) : ("info" as const);
   if (f.estadoViaje === "ANULADO") return "neutro" as const;
   if (f.estadoViaje === "CUMPLIDO" || f.estadoRemesa === "CUMPLIDA") return "ok" as const;
   return tonoEstado(f.estadoViaje);
@@ -33,12 +38,13 @@ const dia = (fecha: string) =>
   new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(fecha));
 
 /** "julio de 2026", para filtrar por mes como las hojas mensuales del Excel. */
-const mesDe = (fecha: string) =>
-  new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", year: "numeric", month: "long" }).format(new Date(fecha));
+const mesDe = (fecha: string) => new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", year: "numeric", month: "long" }).format(new Date(fecha));
 
 const PESTANAS: PestanaTabla<FilaConsecutivo>[] = [
   { id: "todos", etiqueta: "Todos", incluye: () => true },
   { id: "expedidos", etiqueta: "Por cumplir", incluye: (f) => f.estadoViaje === "CONFIRMADO" && f.estadoRemesa !== "CUMPLIDA" },
+  { id: "sinManifiesto", etiqueta: "Sin manifiesto", incluye: (f) => !!f.sinManifiesto },
+  { id: "faltan", etiqueta: "Sin manifiesto con datos por completar", incluye: (f) => !!f.faltan?.length },
   { id: "cumplidos", etiqueta: "Cumplidos", incluye: (f) => estadoFila(f) === "Cumplido" },
   { id: "anulados", etiqueta: "Anulados", incluye: (f) => f.estadoViaje === "ANULADO" },
   { id: "errores", etiqueta: "Con error", incluye: (f) => ERRORES.includes(f.estadoViaje) },
@@ -48,7 +54,11 @@ const PESTANAS: PestanaTabla<FilaConsecutivo>[] = [
 const persona = (tipo: string | null, nit: string | null, nombre: string | null) => (
   <>
     <span className="principal">{nombre ?? "-"}</span>
-    {nit && <span className="dato-sec">{tipo === "N" ? "NIT" : tipo === "C" ? "CC" : tipo} {nit}</span>}
+    {nit && (
+      <span className="dato-sec">
+        {tipo === "N" ? "NIT" : tipo === "C" ? "CC" : tipo} {nit}
+      </span>
+    )}
   </>
 );
 
@@ -68,7 +78,13 @@ const COLUMNAS: Columna<FilaConsecutivo>[] = [
       </>
     ),
   },
-  { id: "valor", titulo: "Valor manifiesto", alinear: "derecha", valor: (f) => f.valorManifiesto ?? 0, celda: (f) => (f.valorManifiesto === null ? "-" : moneda(f.valorManifiesto)) },
+  {
+    id: "valor",
+    titulo: "Valor manifiesto",
+    alinear: "derecha",
+    valor: (f) => f.valorManifiesto ?? 0,
+    celda: (f) => (f.valorManifiesto === null ? "-" : moneda(f.valorManifiesto)),
+  },
   {
     id: "facturar",
     titulo: "Valor a facturar",
@@ -76,7 +92,13 @@ const COLUMNAS: Columna<FilaConsecutivo>[] = [
     valor: (f) => f.valorFacturar ?? 0,
     celda: (f) => (f.valorFacturar === null ? <span className="dato-sec">Sin tarifa</span> : moneda(f.valorFacturar)),
   },
-  { id: "fopat", titulo: "FOPAT 0,1%", alinear: "derecha", valor: (f) => f.retencionFopat ?? 0, celda: (f) => (f.retencionFopat === null ? "-" : moneda(f.retencionFopat)) },
+  {
+    id: "fopat",
+    titulo: "FOPAT 0,1%",
+    alinear: "derecha",
+    valor: (f) => f.retencionFopat ?? 0,
+    celda: (f) => (f.retencionFopat === null ? "-" : moneda(f.retencionFopat)),
+  },
   {
     id: "citas",
     titulo: "Cita cargue y descargue",
@@ -88,7 +110,12 @@ const COLUMNAS: Columna<FilaConsecutivo>[] = [
       </>
     ),
   },
-  { id: "manifiesto", titulo: "N° manifiesto", valor: (f) => f.consecutivoManifiesto, celda: (f) => <span className="codigo principal">{f.consecutivoManifiesto ?? "-"}</span> },
+  {
+    id: "manifiesto",
+    titulo: "N° manifiesto",
+    valor: (f) => f.consecutivoManifiesto,
+    celda: (f) => <span className="codigo principal">{f.consecutivoManifiesto ?? "-"}</span>,
+  },
   {
     id: "remesa",
     titulo: "N° remesa",
@@ -103,7 +130,18 @@ const COLUMNAS: Columna<FilaConsecutivo>[] = [
     ),
   },
   { id: "radicado", titulo: "Radicado remesa", valor: (f) => f.radicadoRemesa, celda: (f) => <span className="codigo">{f.radicadoRemesa ?? "-"}</span> },
-  { id: "estado", titulo: "Estado", filtrable: true, valor: (f) => estadoFila(f), celda: (f) => <Pastilla tono={tonoFila(f)}>{estadoFila(f)}</Pastilla> },
+  {
+    id: "estado",
+    titulo: "Estado",
+    filtrable: true,
+    valor: (f) => estadoFila(f),
+    celda: (f) => (
+      <>
+        <Pastilla tono={tonoFila(f)}>{estadoFila(f)}</Pastilla>
+        {!!f.faltan?.length && <span className="dato-sec">Falta: {f.faltan.join(", ")}</span>}
+      </>
+    ),
+  },
   {
     id: "cargue",
     titulo: "Municipio de cargue",
@@ -117,7 +155,12 @@ const COLUMNAS: Columna<FilaConsecutivo>[] = [
     ),
   },
   { id: "producto", titulo: "Producto transportado", filtrable: true, valor: (f) => f.producto, celda: (f) => f.producto ?? "-" },
-  { id: "remitente", titulo: "Remitente", valor: (f) => `${f.remitenteNombre ?? ""} ${f.remitenteNit ?? ""}`, celda: (f) => persona(f.remitenteTipoId, f.remitenteNit, f.remitenteNombre) },
+  {
+    id: "remitente",
+    titulo: "Remitente",
+    valor: (f) => `${f.remitenteNombre ?? ""} ${f.remitenteNit ?? ""}`,
+    celda: (f) => persona(f.remitenteTipoId, f.remitenteNit, f.remitenteNombre),
+  },
   {
     id: "descargue",
     titulo: "Municipio de descargue",
@@ -130,8 +173,19 @@ const COLUMNAS: Columna<FilaConsecutivo>[] = [
       </>
     ),
   },
-  { id: "destinatario", titulo: "Destinatario", valor: (f) => `${f.destinatarioNombre ?? ""} ${f.destinatarioNit ?? ""}`, celda: (f) => persona(f.destinatarioTipoId, f.destinatarioNit, f.destinatarioNombre) },
-  { id: "anticipo", titulo: "Anticipo", alinear: "derecha", valor: (f) => f.valorAnticipo ?? 0, celda: (f) => (f.valorAnticipo === null ? "-" : moneda(f.valorAnticipo)) },
+  {
+    id: "destinatario",
+    titulo: "Destinatario",
+    valor: (f) => `${f.destinatarioNombre ?? ""} ${f.destinatarioNit ?? ""}`,
+    celda: (f) => persona(f.destinatarioTipoId, f.destinatarioNit, f.destinatarioNombre),
+  },
+  {
+    id: "anticipo",
+    titulo: "Anticipo",
+    alinear: "derecha",
+    valor: (f) => f.valorAnticipo ?? 0,
+    celda: (f) => (f.valorAnticipo === null ? "-" : moneda(f.valorAnticipo)),
+  },
   { id: "conductor", titulo: "Conductor", filtrable: true, valor: (f) => f.conductor, celda: (f) => f.conductor ?? "-" },
 ];
 
@@ -156,7 +210,8 @@ export default function LibroConsecutivos({ alAbrirViaje }: { alAbrirViaje: (via
       alExportar={(filas) => descargarConsecutivos(filas, `consecutivos-manifiestos-remesas-${new Date().toISOString().slice(0, 10)}`)}
       placeholderBusqueda="Buscar placa, numero, remision, radicado, NIT..."
       vacio="No hay remesas con estos criterios."
-      alClicFila={(f) => alAbrirViaje(f.viajeId)}
+      // Los viajes sin manifiesto no tienen despacho que abrir.
+      alClicFila={(f) => !f.sinManifiesto && alAbrirViaje(f.viajeId)}
     />
   );
 }

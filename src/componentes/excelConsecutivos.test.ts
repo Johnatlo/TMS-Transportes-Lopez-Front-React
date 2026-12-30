@@ -74,6 +74,37 @@ describe("excel de consecutivos", () => {
     expect([anulado[2], anulado[3], anulado[4], anulado[5], anulado[10]]).toEqual(["ANULADO", null, "ANULADO", "ANULADO", "ANULADO"]);
   });
 
+  it("un viaje sin manifiesto sale con sus datos de carga y estado SIN MANIFIESTO", () => {
+    const v = filaExcel(
+      fila({
+        sinManifiesto: true,
+        estadoViaje: "SIN_MANIFIESTO",
+        estadoRemesa: "",
+        consecutivoManifiesto: null,
+        consecutivoRemesa: null,
+        radicadoRemesa: null,
+        valorManifiesto: null,
+        retencionFopat: null,
+        cliente: "COOPERATIVA DE SERVICIOS DE CARGA DE LA SABANA",
+        clienteNit: "8320055691",
+        valorFacturar: 900000,
+        codMunicipioCargue: "25473000",
+        codMunicipioDescargue: "25473000",
+        producto: "ROLLOS",
+        remitenteTipoId: "N",
+        remitenteNit: "8320055691",
+      }),
+    );
+    expect(v[3]).toBe(8320055691);
+    expect(v[4]).toBe(900000);
+    expect(v[7]).toBe("");
+    expect(v[10]).toBe("SIN MANIFIESTO");
+    expect(v[11]).toBe(25473);
+    expect(v[12]).toBe("ROLLOS");
+    expect(v[13]).toBe("(31) NIT");
+    expect(v[20]).toBe(900000);
+  });
+
   it("la hoja del mes", () => {
     expect(hojaDelMes("2026-07-01T15:00:00.000Z")).toBe("JULIO 2026");
   });

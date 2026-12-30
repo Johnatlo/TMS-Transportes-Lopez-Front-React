@@ -166,6 +166,11 @@ export interface FilaConsecutivo {
   destinatarioNombre: string | null;
   conductor: string | null;
   creadoPor: string | null;
+  /** Viaje del Cuadro pagos sin manifiesto (urbanos...), con sus datos de carga deducidos (desde el 1/9/2026). */
+  sinManifiesto?: boolean;
+  cuadroViajeId?: number;
+  /** Datos de carga que no se pudieron deducir (para completarlos). */
+  faltan?: string[];
 }
 
 export interface TerceroDetalle {

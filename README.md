@@ -2035,7 +2035,10 @@ _1222 funciones, componentes, métodos y rutas en 177 archivos._
 ### `src/componentes/LibroConsecutivos.tsx`
 
 > Libro de consecutivos de manifiestos y remesas: una fila por remesa, con
-> las columnas de la hoja de control de la empresa.
+> las columnas de la hoja de control de la empresa. Desde el 31/12/2026 van
+> tambien los viajes del Cuadro pagos sin manifiesto (urbanos...) con sus
+> datos de carga (municipios, producto, remitente y destinatario), para el
+> reporte a la UIAF: pestana "Sin manifiesto" y en el mismo Excel.
 
 - **`estadoFila(f)`** · _función_
   Estado de la fila: el del viaje, salvo que la remesa ya este cumplida.
