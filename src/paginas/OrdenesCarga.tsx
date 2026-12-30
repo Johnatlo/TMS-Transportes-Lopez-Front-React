@@ -14,6 +14,9 @@
  * Si ese manifiesto falla o se anula, la orden vuelve a pendientes. Una
  * pendiente de mas de 3 dias queda "vencida" (ya no se junta sola). La orden
  * nueva se arma como la ultima del vehiculo (lugar, carga y remolque).
+ * "Editar" corrige una pendiente con la misma ventana; si cambia el vehiculo
+ * o el conductor, la revision y el enlace anteriores se sueltan y se vuelve a
+ * mandar al conductor nuevo.
  */
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -46,6 +49,7 @@ function preop(o: OrdenCarga): { texto: string; tono: "ok" | "error" | "aviso" |
 export default function OrdenesCarga() {
   const ordenes = useDatos(() => apiOrdenesCarga.listar(), []);
   const [nueva, setNueva] = useState(false);
+  const [editando, setEditando] = useState<OrdenCarga | null>(null);
   const [mandar, setMandar] = useState<OrdenCarga | null>(null);
   const [aviso, setAviso] = useState<{ tipo: "success" | "danger"; texto: string } | null>(null);
 
@@ -136,6 +140,10 @@ export default function OrdenesCarga() {
           {o.estado === "PENDIENTE" && (
             <>
               {" · "}
+              <button className="btn-link" onClick={() => setEditando(o)}>
+                Editar
+              </button>
+              {" · "}
               <button className="btn-link" onClick={() => setMandar(o)}>
                 Mandar al conductor
               </button>
@@ -193,6 +201,21 @@ export default function OrdenesCarga() {
           </>
         }
       />
+      {editando && (
+        <NuevaOrden
+          anteriores={lista}
+          orden={editando}
+          alCerrar={() => setEditando(null)}
+          alCrear={(o, volverAMandar) => {
+            setEditando(null);
+            ordenes.recargar();
+            if (volverAMandar) {
+              setAviso({ tipo: "success", texto: `Orden ${o.codigo} corregida. Cambio el vehiculo o el conductor: mandasela al conductor nuevo.` });
+              setMandar(o);
+            } else setAviso({ tipo: "success", texto: `Orden ${o.codigo} corregida. El enlace que ya tienen sigue sirviendo con los datos nuevos.` });
+          }}
+        />
+      )}
       {nueva && (
         <NuevaOrden
           anteriores={lista}
@@ -219,23 +242,35 @@ export default function OrdenesCarga() {
 }
 
 /** Crear una orden: vehiculo (con su conductor y remolque habituales), la carga y la cita. */
-function NuevaOrden({ anteriores, alCerrar, alCrear }: { anteriores: OrdenCarga[]; alCerrar: () => void; alCrear: (o: OrdenCarga) => void }) {
+function NuevaOrden({
+  anteriores,
+  orden,
+  alCerrar,
+  alCrear,
+}: {
+  anteriores: OrdenCarga[];
+  /** Si viene, se corrige esa orden (pendiente). */
+  orden?: OrdenCarga;
+  alCerrar: () => void;
+  alCrear: (o: OrdenCarga, volverAMandar?: boolean) => void;
+}) {
   const vehiculos = useDatos(() => api.getVehiculos(), []);
   const conductores = useDatos(() => api.getConductores(), []);
   const remolques = useDatos(() => api.getRemolques(), []);
   const plantillas = useDatos(() => api.getPlantillas(), []);
   const terceros = useDatos(() => api.getTerceros(), []);
-  const [remitenteId, setRemitenteId] = useState<number | null>(null);
-  const [vehiculoId, setVehiculoId] = useState<number | null>(null);
-  const [conductorId, setConductorId] = useState<number | null>(null);
-  const [remolqueId, setRemolqueId] = useState<number | null>(null);
-  const [plantillaId, setPlantillaId] = useState<number | null>(null);
+  const [remitenteId, setRemitenteId] = useState<number | null>(orden?.remitenteId ?? null);
+  const [vehiculoId, setVehiculoId] = useState<number | null>(orden?.vehiculoId ?? null);
+  const [conductorId, setConductorId] = useState<number | null>(orden?.conductorId ?? null);
+  const [remolqueId, setRemolqueId] = useState<number | null>(orden?.remolqueId ?? null);
+  const [plantillaId, setPlantillaId] = useState<number | null>(orden?.plantillaId ?? null);
   const [citaCargue, setCitaCargue] = useState(() => {
+    if (orden) return orden.citaCargue.replace(" ", "T");
     const d = new Date();
     d.setHours(d.getHours() + 1, 0, 0, 0);
     return aInputLocal(d);
   });
-  const [observaciones, setObservaciones] = useState("");
+  const [observaciones, setObservaciones] = useState(orden?.observaciones ?? "");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** La ultima orden del vehiculo, si de ahi se tomaron lugar, carga y remolque. */
@@ -248,7 +283,9 @@ function NuevaOrden({ anteriores, alCerrar, alCrear }: { anteriores: OrdenCarga[
    */
   const elegirVehiculo = async (id: number | null) => {
     setVehiculoId(id);
-    const ultima = id ? (anteriores.filter((o) => o.vehiculoId === id && o.estado !== "ANULADA").sort((a, b) => b.numero - a.numero)[0] ?? null) : null;
+    // Al corregir una orden no se toma la ultima del vehiculo (se cambia solo lo que se toque).
+    const ultima =
+      !orden && id ? (anteriores.filter((o) => o.vehiculoId === id && o.estado !== "ANULADA").sort((a, b) => b.numero - a.numero)[0] ?? null) : null;
     setComo(ultima);
     if (ultima) {
       setRemitenteId(ultima.remitenteId);
@@ -269,7 +306,11 @@ function NuevaOrden({ anteriores, alCerrar, alCrear }: { anteriores: OrdenCarga[
     setEnviando(true);
     setError(null);
     try {
-      alCrear(await apiOrdenesCarga.crear({ vehiculoId, conductorId, remolqueId, remitenteId, plantillaId, citaCargue, observaciones }));
+      const datos = { vehiculoId, conductorId, remolqueId, remitenteId, plantillaId, citaCargue, observaciones };
+      if (orden) {
+        const r = await apiOrdenesCarga.editar(orden.id, datos);
+        alCrear(r.orden, r.volverAMandar);
+      } else alCrear(await apiOrdenesCarga.crear(datos));
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo crear la orden.");
     } finally {
@@ -281,7 +322,7 @@ function NuevaOrden({ anteriores, alCerrar, alCrear }: { anteriores: OrdenCarga[
   const cargas = (plantillas.datos ?? []).filter((p) => !remitenteId || p.remitenteId === remitenteId);
   return (
     <Modal
-      titulo="Nueva orden de carga"
+      titulo={orden ? `Corregir la orden ${orden.codigo}` : "Nueva orden de carga"}
       ancho="wide"
       alCerrar={alCerrar}
       pie={
@@ -290,7 +331,7 @@ function NuevaOrden({ anteriores, alCerrar, alCrear }: { anteriores: OrdenCarga[
             Cancelar
           </button>
           <button className="btn-primary" disabled={enviando || !vehiculoId || !conductorId || (!remitenteId && !plantillaId) || !citaCargue} onClick={crear}>
-            {enviando ? "Creando..." : "Crear orden"}
+            {enviando ? "Guardando..." : orden ? "Guardar cambios" : "Crear orden"}
           </button>
         </>
       }

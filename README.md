@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1222 funciones, componentes, métodos y rutas en 177 archivos._
+_1223 funciones, componentes, métodos y rutas en 177 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (365)
+- [`src/api/cliente.ts`](#srcapiclientets) (366)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -1088,6 +1088,9 @@ _1222 funciones, componentes, métodos y rutas en 177 archivos._
 
   - **`apiOrdenesCarga.crear(d)`** · _método_
     Crea una orden.
+
+  - **`apiOrdenesCarga.editar(id, d)`** · _método_
+    Corrige una orden pendiente; si cambio el vehiculo o el conductor hay que volver a mandarla.
 
   - **`apiOrdenesCarga.enviar(id, d)`** · _método_
     Arma el mensaje de WhatsApp para el conductor: la orden y el enlace del preoperacional.
@@ -2975,6 +2978,9 @@ _1222 funciones, componentes, métodos y rutas en 177 archivos._
 > Si ese manifiesto falla o se anula, la orden vuelve a pendientes. Una
 > pendiente de mas de 3 dias queda "vencida" (ya no se junta sola). La orden
 > nueva se arma como la ultima del vehiculo (lugar, carga y remolque).
+> "Editar" corrige una pendiente con la misma ventana; si cambia el vehiculo
+> o el conductor, la revision y el enlace anteriores se sueltan y se vuelve a
+> mandar al conductor nuevo.
 
 - **`cita(c)`** · _función_
   "2026-12-31 14:30" -> "31/12 2:30 p. m.".

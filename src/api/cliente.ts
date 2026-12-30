@@ -2566,6 +2566,8 @@ export const apiOrdenesCarga = {
   pendientes: () => get<OrdenCarga[]>("/ordenes-carga/pendientes"),
   /** Crea una orden. */
   crear: (d: Record<string, unknown>) => post<OrdenCarga>("/ordenes-carga", d),
+  /** Corrige una orden pendiente; si cambio el vehiculo o el conductor hay que volver a mandarla. */
+  editar: (id: number, d: Record<string, unknown>) => put<{ orden: OrdenCarga; volverAMandar: boolean }>(`/ordenes-carga/${id}`, d),
   /** Arma el mensaje de WhatsApp para el conductor: la orden y el enlace del preoperacional. */
   enviar: (id: number, d: { celular: string }) =>
     post<{ enlaceOrden: string; enlacePreop: string | null; mensaje: string; whatsapp: string | null }>(`/ordenes-carga/${id}/enviar`, d),
