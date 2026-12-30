@@ -2405,6 +2405,40 @@ export interface DatosInventario {
   salidas: SalidaRepuesto[];
   vehiculos: VehiculoInventario[];
   socios: Array<{ id: number; nombre: string }>;
+  /** Arreglos y servicios sin repuestos del inventario (los ultimos 300). */
+  arreglos: Arreglo[];
+}
+
+/** Tipo de arreglo (ver TIPOS_ARREGLO en paginas/inventario/inventarioUtil.ts). */
+export type TipoArreglo = "ACEITE" | "FILTROS" | "ENGRASE" | "ALINEACION" | "REVISION" | "ARREGLO" | "OTRO";
+
+/** Un arreglo o servicio de mantenimiento que no saca repuestos del inventario (cambio de aceite, arreglo en el taller...). */
+export interface Arreglo {
+  id: number;
+  vehiculoId: number;
+  placa: string;
+  /** Pieza de la vista desde abajo (el cambio de aceite va al motor). */
+  parte: string | null;
+  tipo: TipoArreglo;
+  descripcion: string;
+  fecha: string;
+  km: number | null;
+  costo: number;
+  socioId: number | null;
+  /** Quien lo pago (null = la empresa). */
+  socio: string | null;
+  taller: string | null;
+  nota: string | null;
+}
+
+/** Lo de mantenimiento de un vehiculo (GET /inventario/vehiculo/:id). */
+export interface MantenimientoVehiculo {
+  llantas: LlantaInventario[];
+  salidas: SalidaRepuesto[];
+  arreglos: Arreglo[];
+  /** Odometro del GPS (km) y cuando se leyo. */
+  odometro: number | null;
+  odometroEn: string | null;
 }
 
 /** Movimiento de una llanta. */
@@ -2478,8 +2512,12 @@ export const apiCuentasRepuestos = {
 export const apiInventario = {
   /** Compras, llantas, salidas, vehiculos y socios. */
   todo: () => get<DatosInventario>("/inventario"),
-  /** Llantas montadas y repuestos usados en un vehiculo. */
-  vehiculo: (id: number) => get<{ llantas: LlantaInventario[]; salidas: SalidaRepuesto[] }>(`/inventario/vehiculo/${id}`),
+  /** Llantas montadas, repuestos usados y arreglos de un vehiculo, con su odometro. */
+  vehiculo: (id: number) => get<MantenimientoVehiculo>(`/inventario/vehiculo/${id}`),
+  /** Registra un arreglo o servicio (cambio de aceite, taller...) sin repuestos del inventario. */
+  arreglo: (d: Record<string, unknown>) => post<DatosInventario>("/inventario/arreglos", d),
+  /** Anula un arreglo mal registrado. */
+  anularArreglo: (id: number) => post<DatosInventario>(`/inventario/arreglos/${id}/anular`, {}),
   /** Historial de una llanta. */
   movimientos: (id: number) => get<MovimientoLlanta[]>(`/inventario/llantas/${id}/movimientos`),
   /** Registra una compra (si son llantas, SOFI las numera). */

@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1195 funciones, componentes, métodos y rutas en 175 archivos._
+_1207 funciones, componentes, métodos y rutas en 176 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (355)
+- [`src/api/cliente.ts`](#srcapiclientets) (357)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -297,8 +297,8 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 - [`src/paginas/inicio/catalogoInicio.ts`](#srcpaginasiniciocatalogoiniciots) (9)
 - [`src/paginas/inicio/reglasInicio.ts`](#srcpaginasinicioreglasiniciots) (10)
 - [`src/paginas/inventario/CuentasSocios.tsx`](#srcpaginasinventariocuentassociostsx) (3)
-- [`src/paginas/inventario/Inventario.tsx`](#srcpaginasinventarioinventariotsx) (13)
-- [`src/paginas/inventario/inventarioUtil.ts`](#srcpaginasinventarioinventarioutilts) (2)
+- [`src/paginas/inventario/Inventario.tsx`](#srcpaginasinventarioinventariotsx) (16)
+- [`src/paginas/inventario/inventarioUtil.ts`](#srcpaginasinventarioinventarioutilts) (5)
 - [`src/paginas/nomina/Empleados.tsx`](#srcpaginasnominaempleadostsx) (4)
 - [`src/paginas/nomina/GastoLinea.tsx`](#srcpaginasnominagastolineatsx) (1)
 - [`src/paginas/nomina/Nomina.tsx`](#srcpaginasnominanominatsx) (10)
@@ -345,7 +345,8 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
 - [`src/paginas/vehiculos/ChasisAbajo.tsx`](#srcpaginasvehiculoschasisabajotsx) (6)
-- [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (2)
+- [`src/paginas/vehiculos/MantenimientoParte.tsx`](#srcpaginasvehiculosmantenimientopartetsx) (5)
+- [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (1)
 - [`src/paginas/vehiculos/Vehiculos.tsx`](#srcpaginasvehiculosvehiculostsx) (4)
 - [`src/paginas/vehiculos/VisorCamion.tsx`](#srcpaginasvehiculosvisorcamiontsx) (2)
 - [`src/paginas/vehiculos/esquemaCamion.ts`](#srcpaginasvehiculosesquemacamionts) (6)
@@ -1082,7 +1083,13 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
     Compras, llantas, salidas, vehiculos y socios.
 
   - **`apiInventario.vehiculo(id)`** · _método_
-    Llantas montadas y repuestos usados en un vehiculo.
+    Llantas montadas, repuestos usados y arreglos de un vehiculo, con su odometro.
+
+  - **`apiInventario.arreglo(d)`** · _método_
+    Registra un arreglo o servicio (cambio de aceite, taller...) sin repuestos del inventario.
+
+  - **`apiInventario.anularArreglo(id)`** · _método_
+    Anula un arreglo mal registrado.
 
   - **`apiInventario.movimientos(id)`** · _método_
     Historial de una llanta.
@@ -4607,6 +4614,12 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 > una posicion del vehiculo (la misma de la vista desde abajo), y los demas
 > repuestos se descuentan del lote al usarlos en un vehiculo. Los km de cada
 > llanta salen del odometro del GPS.
+>
+> Arreglos (30/12/2026): lo que se le hace a un vehiculo sin repuestos del
+> inventario (cambio de aceite, engrase, alineacion, taller), con la pieza,
+> el km, el costo y quien lo pago. Las ventanas de arreglo, montar llanta y
+> usar repuesto tambien se abren desde la pieza elegida en el perfil del
+> vehiculo (PerfilVehiculo.tsx).
 
 - **`nombrePosicion(vehiculos, vehiculoId, posicion)`** · _función_
   Nombre de una posicion de llanta en un vehiculo ("Llanta 16 (eje 2 del remolque...)").
@@ -4626,6 +4639,16 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 - **`TablaRepuestos({...})`** · _componente React_
   Repuestos por lote con lo que queda, y lo que se ha usado en cada vehiculo.
 
+- **`TablaArreglos({...})`** · _componente React_
+  Arreglos y servicios sin repuestos del inventario (cambio de aceite, taller...).
+
+- **`nombrePieza(vehiculos, vehiculoId, parte)`** · _función_
+  Nombre de una pieza de un vehiculo ("Motor", "Llanta 16 (...)"); vacio si no hay.
+
+- **`VentanaArreglo({...})`** · _componente React_
+  Registrar un arreglo o servicio que no saca repuestos del inventario. Desde
+  el perfil del vehiculo llega con el vehiculo y la pieza ya puestos.
+
 - **`TablaCompras({...})`** · _componente React_
   Todas las compras (lotes).
 
@@ -4642,10 +4665,10 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
   Detalle de una llanta: donde esta, sus km, su historial y que hacer con ella.
 
 - **`VentanaMontar({...})`** · _componente React_
-  Montar (o mover) una llanta en una posicion de un vehiculo.
+  Montar (o mover) una llanta en una posicion de un vehiculo. Tambien se abre desde el perfil del vehiculo.
 
 - **`VentanaUsar({...})`** · _componente React_
-  Usar repuestos de un lote en un vehiculo.
+  Usar repuestos de un lote en un vehiculo. Desde el perfil del vehiculo llega con el vehiculo y la pieza.
 
 ### `src/paginas/inventario/inventarioUtil.ts`
 
@@ -4658,6 +4681,18 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 - **`posicionesLlanta(configuracion, llantas, vehiculoId)`** · _función_
   Posiciones de llanta de un vehiculo segun su configuracion (las mismas de
   la vista desde abajo), con la llanta montada en cada una.
+
+- **`historialParte(m, parte)`** · _función_
+  Lo que se le ha hecho a una pieza del vehiculo, lo mas reciente primero:
+  sus arreglos, los repuestos del inventario puestos en ella y, si es una
+  posicion de llanta, el montaje de la llanta que tiene. El primero es el
+  ultimo arreglo o cambio.
+
+- **`ultimoArreglo(m, tipo)`** · _función_
+  Ultimo arreglo de un tipo en el vehiculo (p. ej. el ultimo cambio de aceite), o null.
+
+- **`kmDesde(km, odometro)`** · _función_
+  Km recorridos desde un evento segun el odometro del GPS (null si falta alguno o no tiene sentido).
 
 ### `src/paginas/nomina/Empleados.tsx`
 
@@ -6058,6 +6093,32 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 - **`ChasisAbajo({...})`** · _componente React_
   La vista desde abajo con sus zonas.
 
+### `src/paginas/vehiculos/MantenimientoParte.tsx`
+
+> Mantenimiento en el perfil del vehiculo (30/12/2026). Con una pieza elegida
+> en la vista del camion: el ultimo arreglo o cambio de esa pieza (con los km
+> desde entonces segun el GPS), su historial y los botones para registrar
+> ahi mismo un arreglo, un repuesto del inventario o el cambio de la llanta.
+> Sin pieza: el ultimo cambio de aceite del vehiculo y el boton para
+> registrarlo. Las ventanas son las mismas de Inventario.
+
+- **`km(n)`** · _función_
+  Km con punto de miles.
+
+- **`cuando(e, odometro)`** · _función_
+  "12/12/2026 · 512.340 km · hace 3.250 km".
+
+- **`LineaEvento({...})`** · _componente React_
+  Un evento de la pieza en una linea.
+
+- **`Ventanas({...})`** · _componente React_
+  Ventanas de registro: cargan el inventario (lotes y llantas disponibles,
+  socios) solo al abrirse.
+
+- **`MantenimientoParte({...})`** · _componente React_
+  Mantenimiento de una pieza (o, sin pieza, del vehiculo). `propio` = flota
+  propia: solo a esos se les registra (el inventario no lleva terceros).
+
 ### `src/paginas/vehiculos/PerfilVehiculo.tsx`
 
 > Perfil de un vehiculo: su costado y el camion de su marca, que se gira
@@ -6065,11 +6126,8 @@ _1195 funciones, componentes, métodos y rutas en 175 archivos._
 > lista (las del remolque y las que no se ven, como los ejes) para ver lo que
 > dijo de cada una el ultimo preoperacional. Alrededor: datos, documentos y
 > vencimientos, equipo y botiquin, ultimo mantenimiento y los ultimos viajes.
-
-- **`InventarioDeParte({...})`** · _componente React_
-  Lo del inventario en la parte elegida: la llanta montada en esa posicion
-  (con sus km) o un enlace para montar una; en las demas piezas, los
-  repuestos que se les han puesto. Se carga una vez por vehiculo.
+> En la pieza elegida: su ultimo arreglo o cambio y los botones para
+> registrar arreglos, repuestos y llantas ahi mismo (MantenimientoParte.tsx).
 
 - **`PerfilVehiculo()`** · _componente React_
   Pagina del perfil.

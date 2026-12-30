@@ -2378,6 +2378,23 @@ table.tabla-tablero tbody td {
   width: 100%;
   grid-template-columns: 1fr;
 }
+/* Mantenimiento de la pieza elegida: ultimo arreglo, historial y botones (MantenimientoParte.tsx). */
+.mantenimiento-parte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.6rem;
+}
+.mantenimiento-parte .dato-sec {
+  overflow-wrap: anywhere;
+}
+.acciones-parte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
 .leyenda-partes i.estado-elegida {
   border-color: #65a30d;
   background: #d9f99d;

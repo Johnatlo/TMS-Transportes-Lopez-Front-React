@@ -7,11 +7,26 @@
  * una posicion del vehiculo (la misma de la vista desde abajo), y los demas
  * repuestos se descuentan del lote al usarlos en un vehiculo. Los km de cada
  * llanta salen del odometro del GPS.
+ *
+ * Arreglos (30/12/2026): lo que se le hace a un vehiculo sin repuestos del
+ * inventario (cambio de aceite, engrase, alineacion, taller), con la pieza,
+ * el km, el costo y quien lo pago. Las ventanas de arreglo, montar llanta y
+ * usar repuesto tambien se abren desde la pieza elegida en el perfil del
+ * vehiculo (PerfilVehiculo.tsx).
  */
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiInventario, moneda, soloDia } from "../../api/cliente";
-import type { CompraInventario, DatosInventario, LlantaInventario, MovimientoLlanta, SalidaRepuesto, VehiculoInventario } from "../../api/cliente";
+import type {
+  Arreglo,
+  CompraInventario,
+  DatosInventario,
+  LlantaInventario,
+  MovimientoLlanta,
+  SalidaRepuesto,
+  TipoArreglo,
+  VehiculoInventario,
+} from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
 import CuentasSocios from "./CuentasSocios";
 import { Cargando, ErrorCarga } from "../../componentes/Estado";
@@ -20,15 +35,16 @@ import Modal from "../../componentes/Modal";
 import TablaDatos, { Pastilla } from "../../componentes/TablaDatos";
 import type { Columna } from "../../componentes/TablaDatos";
 import { esquemaCamion, nombreCorto } from "../vehiculos/esquemaCamion";
-import { hoyLocal, posicionesLlanta } from "./inventarioUtil";
+import { hoyLocal, posicionesLlanta, TIPOS_ARREGLO } from "./inventarioUtil";
 
-type Vista = "llantas" | "repuestos" | "compras" | "cuentas";
+type Vista = "llantas" | "repuestos" | "arreglos" | "compras" | "cuentas";
 /** Ventana abierta. */
 type Ventana =
   | { tipo: "compra"; compra?: CompraInventario }
   | { tipo: "llanta"; llanta: LlantaInventario }
   | { tipo: "montar"; llanta: LlantaInventario | null; vehiculoId?: number; posicion?: string }
-  | { tipo: "usar"; compra: CompraInventario | null };
+  | { tipo: "usar"; compra: CompraInventario | null }
+  | { tipo: "arreglo"; tipoArreglo?: TipoArreglo };
 
 const ESTADO: Record<LlantaInventario["estado"], { texto: string; tono: "ok" | "info" | "neutro" }> = {
   DISPONIBLE: { texto: "Disponible", tono: "ok" },
@@ -108,6 +124,7 @@ export default function Inventario() {
           [
             ["llantas", "Llantas", d.llantas.filter((l) => l.estado !== "BAJA").length],
             ["repuestos", "Repuestos", repuestos.length],
+            ["arreglos", "Arreglos", d.arreglos.length],
             ["compras", "Compras", d.compras.length],
             ["cuentas", "Cuentas entre socios", null],
           ] as const
@@ -131,6 +148,7 @@ export default function Inventario() {
           alCambiar={setPropios}
         />
       )}
+      {vista === "arreglos" && <TablaArreglos d={d} alRegistrar={(t) => setVentana({ tipo: "arreglo", tipoArreglo: t })} alCambiar={setPropios} />}
       {vista === "cuentas" && <CuentasSocios socios={d.socios} />}
       {vista === "compras" && (
         <TablaCompras
@@ -162,6 +180,7 @@ export default function Inventario() {
         />
       )}
       {ventana?.tipo === "usar" && <VentanaUsar d={d} compra={ventana.compra} alCerrar={() => setVentana(null)} alGuardar={cambiar} />}
+      {ventana?.tipo === "arreglo" && <VentanaArreglo d={d} tipo={ventana.tipoArreglo} alCerrar={() => setVentana(null)} alGuardar={cambiar} />}
     </>
   );
 }
@@ -339,6 +358,252 @@ function TablaRepuestos({
         vacio="Aun no se ha usado ningun repuesto."
       />
     </>
+  );
+}
+
+/** Arreglos y servicios sin repuestos del inventario (cambio de aceite, taller...). */
+function TablaArreglos({ d, alRegistrar, alCambiar }: { d: DatosInventario; alRegistrar: (t?: TipoArreglo) => void; alCambiar: (d: DatosInventario) => void }) {
+  const [aviso, setAviso] = useState<string | null>(null);
+  const anular = async (a: Arreglo) => {
+    if (!window.confirm(`¿Anular "${a.descripcion}" de ${a.placa} del ${soloDia(a.fecha)}?`)) return;
+    try {
+      alCambiar(await apiInventario.anularArreglo(a.id));
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : "No se pudo anular.");
+    }
+  };
+  const columnas: Columna<Arreglo>[] = [
+    { id: "fecha", titulo: "Fecha", valor: (a) => a.fecha, celda: (a) => soloDia(a.fecha) },
+    { id: "placa", titulo: "Vehiculo", filtrable: true, valor: (a) => a.placa, celda: (a) => <span className="principal">{a.placa}</span> },
+    {
+      id: "tipo",
+      titulo: "Tipo",
+      filtrable: true,
+      valor: (a) => TIPOS_ARREGLO[a.tipo]?.nombre ?? a.tipo,
+      celda: (a) => TIPOS_ARREGLO[a.tipo]?.nombre ?? a.tipo,
+    },
+    { id: "descripcion", titulo: "Que se hizo", valor: (a) => a.descripcion, celda: (a) => a.descripcion, buscar: (a) => `${a.nota ?? ""} ${a.taller ?? ""}` },
+    {
+      id: "parte",
+      titulo: "Pieza",
+      valor: (a) => nombrePieza(d.vehiculos, a.vehiculoId, a.parte),
+      celda: (a) => nombrePieza(d.vehiculos, a.vehiculoId, a.parte) || "-",
+    },
+    { id: "km", titulo: "Km", alinear: "derecha", valor: (a) => a.km, celda: (a) => km(a.km) },
+    { id: "costo", titulo: "Costo", alinear: "derecha", valor: (a) => a.costo, celda: (a) => moneda(a.costo), sumar: "pesos" },
+    { id: "socio", titulo: "Pago", filtrable: true, valor: (a) => a.socio ?? "Empresa", celda: (a) => a.socio ?? "Empresa" },
+    { id: "taller", titulo: "Taller", valor: (a) => a.taller, celda: (a) => a.taller ?? "-" },
+    {
+      id: "anular",
+      titulo: "",
+      celda: (a) => (
+        <button
+          className="btn-link"
+          onClick={(e) => {
+            e.stopPropagation();
+            void anular(a);
+          }}
+        >
+          Anular
+        </button>
+      ),
+    },
+  ];
+  return (
+    <>
+      {aviso && <div className="alert danger">{aviso}</div>}
+      <TablaDatos
+        filas={d.arreglos}
+        columnas={columnas}
+        clave={(a) => a.id}
+        nombreArchivo="arreglos"
+        placeholderBusqueda="Buscar placa, arreglo, taller..."
+        vacio="Aun no hay arreglos. Registra un cambio de aceite o un arreglo del taller."
+        acciones={
+          <>
+            <button className="btn-secondary" onClick={() => alRegistrar("ACEITE")}>
+              Cambio de aceite
+            </button>
+            <button className="btn-primary" onClick={() => alRegistrar()}>
+              Registrar arreglo
+            </button>
+          </>
+        }
+      />
+    </>
+  );
+}
+
+/** Nombre de una pieza de un vehiculo ("Motor", "Llanta 16 (...)"); vacio si no hay. */
+function nombrePieza(vehiculos: VehiculoInventario[], vehiculoId: number, parte: string | null): string {
+  if (!parte) return "";
+  const v = vehiculos.find((x) => x.id === vehiculoId);
+  const p = esquemaCamion(v?.configuracion).partes.find((x) => x.id === parte);
+  return p ? nombreCorto(p) : parte;
+}
+
+/**
+ * Registrar un arreglo o servicio que no saca repuestos del inventario. Desde
+ * el perfil del vehiculo llega con el vehiculo y la pieza ya puestos.
+ */
+export function VentanaArreglo({
+  d,
+  tipo: tipoInicial,
+  vehiculoId: vehiculoInicial,
+  parte: parteInicial,
+  alCerrar,
+  alGuardar,
+}: {
+  d: DatosInventario;
+  tipo?: TipoArreglo;
+  vehiculoId?: number;
+  parte?: string;
+  alCerrar: () => void;
+  alGuardar: (d: DatosInventario) => void;
+}) {
+  const [tipo, setTipo] = useState<TipoArreglo>(tipoInicial ?? "ARREGLO");
+  const [vehiculoId, setVehiculoId] = useState(vehiculoInicial ? String(vehiculoInicial) : "");
+  const [parte, setParte] = useState(parteInicial ?? TIPOS_ARREGLO[tipoInicial ?? "ARREGLO"].parte ?? "");
+  const [descripcion, setDescripcion] = useState("");
+  const [fecha, setFecha] = useState(hoyLocal());
+  const [kmTexto, setKmTexto] = useState("");
+  const [costo, setCosto] = useState("");
+  const [socioId, setSocioId] = useState("");
+  const [taller, setTaller] = useState("");
+  const [nota, setNota] = useState("");
+  const { enviando, aviso, enviar } = useEnvio(alGuardar);
+  const vehiculo = d.vehiculos.find((v) => String(v.id) === vehiculoId) ?? null;
+  const partes = vehiculo ? esquemaCamion(vehiculo.configuracion).partes : [];
+  const pideTexto = tipo === "ARREGLO" || tipo === "OTRO";
+  return (
+    <Modal
+      titulo={tipo === "ACEITE" ? "Cambio de aceite" : "Registrar arreglo"}
+      alCerrar={alCerrar}
+      pie={
+        <Pie
+          alCerrar={alCerrar}
+          enviando={enviando}
+          texto="Guardar"
+          listo={!!vehiculoId && (!pideTexto || !!descripcion.trim())}
+          alGuardar={() =>
+            enviar(() =>
+              apiInventario.arreglo({
+                vehiculoId: Number(vehiculoId),
+                tipo,
+                descripcion: descripcion.trim() || null,
+                parte: parte || null,
+                fecha,
+                km: kmTexto.replace(/\D/g, "") || null,
+                costo: costo.replace(/\D/g, "") || 0,
+                socioId: socioId ? Number(socioId) : null,
+                taller,
+                nota,
+              }),
+            )
+          }
+        />
+      }
+    >
+      {aviso && <div className="alert danger">{aviso}</div>}
+      <div className="inventario-form">
+        <div>
+          <label>Que se le hizo</label>
+          <select
+            value={tipo}
+            onChange={(e) => {
+              const t = e.target.value as TipoArreglo;
+              setTipo(t);
+              // Al cambiar el tipo se pone su pieza (aceite y filtros al motor), salvo si se llego desde una pieza.
+              if (!parteInicial) setParte(TIPOS_ARREGLO[t].parte ?? "");
+            }}
+          >
+            {(Object.keys(TIPOS_ARREGLO) as TipoArreglo[]).map((t) => (
+              <option key={t} value={t}>
+                {TIPOS_ARREGLO[t].nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label>{pideTexto ? "Descripcion" : "Descripcion (opcional)"}</label>
+          <input
+            value={descripcion}
+            placeholder={pideTexto ? "Ej.: soldadura del tanque, cambio de bandas" : TIPOS_ARREGLO[tipo].nombre}
+            onChange={(e) => setDescripcion(e.target.value)}
+          />
+        </div>
+        <div>
+          <label>Vehiculo</label>
+          <select
+            value={vehiculoId}
+            disabled={!!vehiculoInicial}
+            onChange={(e) => {
+              setVehiculoId(e.target.value);
+              if (!TIPOS_ARREGLO[tipo].parte) setParte("");
+            }}
+          >
+            <option value="">Elige el vehiculo</option>
+            {d.vehiculos.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.placa}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label>Pieza (opcional)</label>
+          <select value={parte} onChange={(e) => setParte(e.target.value)} disabled={!vehiculo}>
+            <option value="">Todo el vehiculo</option>
+            {partes.map((p) => (
+              <option key={p.id} value={p.id}>
+                {nombreCorto(p)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label>Fecha</label>
+          <input type="date" value={fecha} max={hoyLocal()} onChange={(e) => setFecha(e.target.value)} />
+        </div>
+        <div>
+          <label>Km del vehiculo (odometro)</label>
+          <input
+            inputMode="numeric"
+            value={kmTexto}
+            placeholder={vehiculo?.odometro != null ? `GPS: ${Math.round(vehiculo.odometro)}` : "Sin GPS"}
+            onChange={(e) => setKmTexto(e.target.value)}
+          />
+          <AvisoKm escrito={kmTexto} odometro={vehiculo?.odometro ?? null} />
+        </div>
+        <div>
+          <label>Costo (mano de obra y lo que se compro alla)</label>
+          <input inputMode="numeric" value={costo} placeholder="0" onChange={(e) => setCosto(e.target.value)} />
+        </div>
+        <div>
+          <label>Lo pago</label>
+          <select value={socioId} onChange={(e) => setSocioId(e.target.value)}>
+            <option value="">La empresa</option>
+            {d.socios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label>Taller o quien lo hizo (opcional)</label>
+          <input value={taller} onChange={(e) => setTaller(e.target.value)} />
+        </div>
+        <div>
+          <label>Nota (opcional)</label>
+          <input value={nota} onChange={(e) => setNota(e.target.value)} />
+        </div>
+      </div>
+      <div className="dato-sec" style={{ marginTop: "0.6rem" }}>
+        Para lo que no sale del inventario: el aceite o los filtros comprados en el taller, la mano de obra, un arreglo. Si se usa un repuesto del inventario,
+        registralo con "Usar en un vehiculo". Si dejas el km vacio, SOFI usa el odometro del GPS.
+      </div>
+    </Modal>
   );
 }
 
@@ -771,8 +1036,8 @@ function VentanaLlanta({
   );
 }
 
-/** Montar (o mover) una llanta en una posicion de un vehiculo. */
-function VentanaMontar({
+/** Montar (o mover) una llanta en una posicion de un vehiculo. Tambien se abre desde el perfil del vehiculo. */
+export function VentanaMontar({
   d,
   llanta,
   vehiculoId: vehiculoInicial,
@@ -907,24 +1172,28 @@ function VentanaMontar({
   );
 }
 
-/** Usar repuestos de un lote en un vehiculo. */
-function VentanaUsar({
+/** Usar repuestos de un lote en un vehiculo. Desde el perfil del vehiculo llega con el vehiculo y la pieza. */
+export function VentanaUsar({
   d,
   compra,
+  vehiculoId: vehiculoInicial,
+  parte: parteInicial,
   alCerrar,
   alGuardar,
 }: {
   d: DatosInventario;
   compra: CompraInventario | null;
+  vehiculoId?: number;
+  parte?: string;
   alCerrar: () => void;
   alGuardar: (d: DatosInventario) => void;
 }) {
   const [compraId, setCompraId] = useState(compra ? String(compra.id) : "");
-  const [vehiculoId, setVehiculoId] = useState("");
+  const [vehiculoId, setVehiculoId] = useState(vehiculoInicial ? String(vehiculoInicial) : "");
   const [cantidad, setCantidad] = useState("1");
   const [fecha, setFecha] = useState(hoyLocal());
   const [kmTexto, setKmTexto] = useState("");
-  const [parte, setParte] = useState("");
+  const [parte, setParte] = useState(parteInicial ?? "");
   const [nota, setNota] = useState("");
   const { enviando, aviso, enviar } = useEnvio(alGuardar);
   const lotes = d.compras.filter((c) => c.tipo === "REPUESTO" && c.disponibles > 0);
@@ -977,7 +1246,7 @@ function VentanaUsar({
         </div>
         <div>
           <label>Vehiculo</label>
-          <select value={vehiculoId} onChange={(e) => setVehiculoId(e.target.value)}>
+          <select value={vehiculoId} disabled={!!vehiculoInicial} onChange={(e) => setVehiculoId(e.target.value)}>
             <option value="">Elige el vehiculo</option>
             {d.vehiculos.map((v) => (
               <option key={v.id} value={v.id}>
