@@ -175,10 +175,10 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1223 funciones, componentes, métodos y rutas en 177 archivos._
+_1226 funciones, componentes, métodos y rutas en 177 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (366)
+- [`src/api/cliente.ts`](#srcapiclientets) (367)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -200,7 +200,7 @@ _1223 funciones, componentes, métodos y rutas en 177 archivos._
 - [`src/componentes/Iconos.tsx`](#srccomponentesiconostsx) (35)
 - [`src/componentes/Indicador.tsx`](#srccomponentesindicadortsx) (1)
 - [`src/componentes/LeyendaColores.tsx`](#srccomponentesleyendacolorestsx) (1)
-- [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (6)
+- [`src/componentes/LibroConsecutivos.tsx`](#srccomponenteslibroconsecutivostsx) (8)
 - [`src/componentes/LinksViaje.tsx`](#srccomponenteslinksviajetsx) (3)
 - [`src/componentes/ListaMotivos.tsx`](#srccomponenteslistamotivostsx) (1)
 - [`src/componentes/MapaGps.tsx`](#srccomponentesmapagpstsx) (3)
@@ -609,6 +609,9 @@ _1223 funciones, componentes, métodos y rutas en 177 archivos._
 
   - **`api.getConsecutivos()`** · _método_
     Libro de consecutivos: una fila por remesa, como la hoja de control.
+
+  - **`api.guardarCargaSinManifiesto(cuadroViajeId, d)`** · _método_
+    Datos de carga escritos a mano de un viaje sin manifiesto (mandan sobre las reglas; vacio = la regla).
 
   - **`api.getSincronizacion()`** · _método_
     Estado de la sincronizacion automatica con el RNDC (cada 10 minutos).
@@ -2041,7 +2044,9 @@ _1223 funciones, componentes, métodos y rutas en 177 archivos._
 > las columnas de la hoja de control de la empresa. Desde el 31/12/2026 van
 > tambien los viajes del Cuadro pagos sin manifiesto (urbanos...) con sus
 > datos de carga (municipios, producto, remitente y destinatario), para el
-> reporte a la UIAF: pestana "Sin manifiesto" y en el mismo Excel.
+> reporte a la UIAF: pestana "Sin manifiesto" y en el mismo Excel. Clic en
+> uno de ellos abre "Datos de carga" para completarlos o corregirlos a mano
+> (remitente y destinatario del catalogo de terceros, con su municipio).
 
 - **`estadoFila(f)`** · _función_
   Estado de la fila: el del viaje, salvo que la remesa ya este cumplida.
@@ -2065,6 +2070,15 @@ _1223 funciones, componentes, métodos y rutas en 177 archivos._
   varias remesas ocupa varias filas (00006193, 00006193B...); el valor del
   manifiesto y el FOPAT van solo en la primera. Clic en una fila abre todo lo
   que se registro al despachar.
+
+- **`etiquetaTercero(t)`** · _función_
+  Etiqueta de un tercero en el buscador: nombre, sede o ciudad y NIT.
+
+- **`VentanaCarga({...})`** · _componente React_
+  Datos de carga de un viaje sin manifiesto, para completarlos o corregirlos:
+  al elegir el remitente o el destinatario del catalogo se ponen su NIT y el
+  municipio de cargue o descargue (se pueden cambiar). Lo que se deje vacio
+  vuelve a lo que sale de las reglas.
 
 ### `src/componentes/LinksViaje.tsx`
 

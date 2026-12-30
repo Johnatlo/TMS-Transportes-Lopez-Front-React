@@ -593,6 +593,9 @@ export const api = {
   getErroresRndc: () => get<ErrorRndc[]>("/despacho/errores-rndc"),
   /** Libro de consecutivos: una fila por remesa, como la hoja de control. */
   getConsecutivos: () => get<FilaConsecutivo[]>("/despacho/consecutivos"),
+  /** Datos de carga escritos a mano de un viaje sin manifiesto (mandan sobre las reglas; vacio = la regla). */
+  guardarCargaSinManifiesto: (cuadroViajeId: number, d: Record<string, unknown>) =>
+    put<FilaConsecutivo | null>(`/despacho/consecutivos/sin-manifiesto/${cuadroViajeId}`, d),
   /** Estado de la sincronizacion automatica con el RNDC (cada 10 minutos). */
   getSincronizacion: () => get<EstadoSincronizacion>("/despacho/sincronizacion"),
   /** Sincroniza ya: los ultimos dias, o todo desde septiembre con completa=true. */
