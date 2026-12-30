@@ -2390,6 +2390,16 @@ table.tabla-tablero tbody td {
 .mantenimiento-parte .dato-sec {
   overflow-wrap: anywhere;
 }
+/* Registro rapido de un arreglo en la pieza: fecha, descripcion, costo y guardar. */
+.registro-rapido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  width: 100%;
+}
+.registro-rapido .btn-primary {
+  justify-self: start;
+}
 .acciones-parte {
   display: flex;
   flex-wrap: wrap;

@@ -140,6 +140,8 @@ export function zonasAbajo(d: Disposicion): ZonaAbajo[] {
   z.push({ parte: "radiador", x: 36, y: 146, w: 18, h: 148 });
   z.push({ parte: "direccion", x: 58, y: 132, w: 26, h: 30 });
   z.push({ parte: "motor", x: 64, y: 186, w: 96, h: 68 });
+  // El carter (con su tapon) va encima del motor: es donde se registra el cambio de aceite.
+  z.push({ parte: "aceite", x: 78, y: 198, w: 68, h: 44 });
   z.push({ parte: "filtro-aire", x: 118, y: 126, w: 44, h: 32, redonda: true });
   z.push({ parte: "alternador", x: 132, y: 256, w: 26, h: 20 });
   z.push({ parte: "escape", x: 168, y: 282, w: 22, h: 40 });

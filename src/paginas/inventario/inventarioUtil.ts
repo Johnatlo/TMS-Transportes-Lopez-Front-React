@@ -29,7 +29,7 @@ export function posicionesLlanta(configuracion: string | null, llantas: LlantaIn
 
 /** Tipos de arreglo con su nombre y la pieza que se les pone por defecto (los mismos del backend). */
 export const TIPOS_ARREGLO: Record<TipoArreglo, { nombre: string; parte: string | null }> = {
-  ACEITE: { nombre: "Cambio de aceite", parte: "motor" },
+  ACEITE: { nombre: "Cambio de aceite", parte: "aceite" },
   FILTROS: { nombre: "Cambio de filtros", parte: "motor" },
   ENGRASE: { nombre: "Engrase", parte: null },
   ALINEACION: { nombre: "Alineacion y balanceo", parte: null },

@@ -17,7 +17,7 @@ import { fechaCorta } from "../cuadro/estadosCuadro";
 import { PREGUNTAS } from "../preoperacional/preguntasPreoperacional";
 import { CamionFrente, VisorMantenimiento } from "./VisorCamion";
 import { ChasisAbajo } from "./ChasisAbajo";
-import { MantenimientoParte } from "./MantenimientoParte";
+import { MantenimientoParte, PARTE_ACEITE } from "./MantenimientoParte";
 import { esquemaCamion, estadoParte, GRUPOS, nombreCorto, tipoDe } from "./esquemaCamion";
 import type { GrupoParte, Parte } from "./esquemaCamion";
 import { estadoVencimiento } from "./Vehiculos";
@@ -150,7 +150,12 @@ export default function PerfilVehiculo() {
                 ) : (
                   <div className="dato-sec">{preop ? "El ultimo preoperacional no reporta novedades." : "Aun no tiene preoperacional."}</div>
                 )}
-                <MantenimientoParte vehiculoId={v.id} propio={v.flota !== "TERCERO"} parte={null} />
+                <MantenimientoParte
+                  vehiculoId={v.id}
+                  propio={v.flota !== "TERCERO"}
+                  parte={null}
+                  alElegirAceite={() => setParte(esquema.partes.find((p) => p.id === PARTE_ACEITE) ?? null)}
+                />
               </>
             )}
           </aside>

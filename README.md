@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1207 funciones, componentes, métodos y rutas en 176 archivos._
+_1208 funciones, componentes, métodos y rutas en 176 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (357)
@@ -345,7 +345,7 @@ _1207 funciones, componentes, métodos y rutas en 176 archivos._
 - [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
 - [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
 - [`src/paginas/vehiculos/ChasisAbajo.tsx`](#srcpaginasvehiculoschasisabajotsx) (6)
-- [`src/paginas/vehiculos/MantenimientoParte.tsx`](#srcpaginasvehiculosmantenimientopartetsx) (5)
+- [`src/paginas/vehiculos/MantenimientoParte.tsx`](#srcpaginasvehiculosmantenimientopartetsx) (6)
 - [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (1)
 - [`src/paginas/vehiculos/Vehiculos.tsx`](#srcpaginasvehiculosvehiculostsx) (4)
 - [`src/paginas/vehiculos/VisorCamion.tsx`](#srcpaginasvehiculosvisorcamiontsx) (2)
@@ -6097,10 +6097,13 @@ _1207 funciones, componentes, métodos y rutas en 176 archivos._
 
 > Mantenimiento en el perfil del vehiculo (30/12/2026). Con una pieza elegida
 > en la vista del camion: el ultimo arreglo o cambio de esa pieza (con los km
-> desde entonces segun el GPS), su historial y los botones para registrar
-> ahi mismo un arreglo, un repuesto del inventario o el cambio de la llanta.
-> Sin pieza: el ultimo cambio de aceite del vehiculo y el boton para
-> registrarlo. Las ventanas son las mismas de Inventario.
+> desde entonces segun el GPS), su historial y, ahi mismo, el registro de un
+> arreglo con solo fecha, descripcion y costo (el vehiculo y la pieza son los
+> elegidos, el km sale del GPS y lo paga la empresa; para mas detalle esta
+> Inventario > Arreglos). El cambio de aceite se registra eligiendo la pieza
+> "Aceite del motor (carter)". Los repuestos del inventario y las llantas se
+> ponen con las mismas ventanas de Inventario. Sin pieza: el ultimo cambio de
+> aceite del vehiculo.
 
 - **`km(n)`** · _función_
   Km con punto de miles.
@@ -6112,12 +6115,16 @@ _1207 funciones, componentes, métodos y rutas en 176 archivos._
   Un evento de la pieza en una linea.
 
 - **`Ventanas({...})`** · _componente React_
-  Ventanas de registro: cargan el inventario (lotes y llantas disponibles,
-  socios) solo al abrirse.
+  Ventanas del inventario: cargan los lotes y llantas disponibles solo al abrirse.
+
+- **`RegistroRapido({...})`** · _componente React_
+  Registro rapido en la pieza: fecha, descripcion y costo. En el aceite es un
+  cambio de aceite (la descripcion viene puesta); en las demas, un arreglo.
 
 - **`MantenimientoParte({...})`** · _componente React_
   Mantenimiento de una pieza (o, sin pieza, del vehiculo). `propio` = flota
   propia: solo a esos se les registra (el inventario no lleva terceros).
+  `alElegirAceite` elige la pieza del aceite (desde el panel sin pieza).
 
 ### `src/paginas/vehiculos/PerfilVehiculo.tsx`
 

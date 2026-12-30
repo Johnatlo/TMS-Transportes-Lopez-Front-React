@@ -109,6 +109,8 @@ export function esquemaCamion(configuracion: string | null | undefined): Esquema
 
   parte("radiador", "Radiador (rejilla)", "motor");
   parte("motor", "Motor", "motor", [], true);
+  // El aceite se elige aparte para registrar el cambio de aceite (30/12/2026).
+  parte("aceite", "Aceite del motor (carter)", "motor", [], true);
   parte("transmision", "Transmision (caja)", "motor", [], true);
   parte("cardan", "Cardan", "motor", [], true);
   if (traseros > 1) parte("cardan-intermedio", "Cardan intermedio (entre ejes de traccion)", "motor", [], true);
