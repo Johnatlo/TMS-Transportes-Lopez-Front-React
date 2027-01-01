@@ -11,6 +11,7 @@ import type { AlertaSeguimiento, ResumenAlertasSeguimiento, TipoAlerta } from ".
 import Modal from "./Modal";
 import { Pastilla } from "./TablaDatos";
 import ListaMotivos from "./ListaMotivos";
+import { confirmar } from "./Confirmar";
 
 const GRUPOS: Array<{ tipo: TipoAlerta; etiqueta: string; vacio: string }> = [
   { tipo: "CONTINGENCIA", etiqueta: "Manifiestos de contingencia", vacio: "Ningun manifiesto de contingencia pendiente." },
@@ -99,7 +100,7 @@ export default function AlertasSeguimiento({
                   className="btn-link"
                   onClick={async (e) => {
                     e.stopPropagation();
-                    if (!window.confirm("¿Ya se imprimio el manifiesto oficial? Se quita la alerta de contingencia.")) return;
+                    if (!(await confirmar("¿Ya se imprimio el manifiesto oficial? Se quita la alerta de contingencia."))) return;
                     await api.resolverContingencia(a.viajeId!);
                     alCambiar?.();
                   }}

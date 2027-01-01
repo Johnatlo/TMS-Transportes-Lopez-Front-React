@@ -9,10 +9,11 @@
  * aparte) y el contrato para leerlo o imprimirlo con su firma.
  */
 import { useEffect, useRef, useState } from "react";
-import { api, fechaHora } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { EstadoContratoViaje } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
 import Modal from "./Modal";
+import { fechaHora } from "../formato";
 
 /** Fila "Contrato del propietario": estado, mandar por WhatsApp, ver contrato y orden. No se muestra si al viaje no le toca. */
 export default function ContratoPropietario({ viajeId }: { viajeId: number }) {

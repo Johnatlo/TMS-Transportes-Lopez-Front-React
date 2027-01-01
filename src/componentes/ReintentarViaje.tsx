@@ -3,12 +3,14 @@
  * remesas ya estan en el RNDC y deja corregir los datos del manifiesto.
  */
 import { useState } from "react";
-import { api, ErrorApi, moneda, radicadoDuplicado } from "../api/cliente";
+import { api, ErrorApi, radicadoDuplicado } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import { Cargando } from "./Estado";
 import Modal from "./Modal";
 import ComboBuscable from "./ComboBuscable";
 import type { Viaje, ViajeRemesa } from "../api/tipos";
+import { moneda } from "../formato";
+import { confirmar } from "./Confirmar";
 
 /** Estados desde los que el backend acepta reintentar (ver despacho.ts). */
 export const ESTADOS_REINTENTABLES = ["VALIDACION_ERROR", "REMESA_ERROR", "MANIFIESTO_ERROR"];
@@ -140,11 +142,9 @@ export default function ReintentarViaje({
     const radicado = radicadoDuplicado(r ? r.mensajeError : viaje.errorCrudo);
     const que = r ? `la remesa ${r.consecutivoRemesa}` : `el manifiesto ${viaje.consecutivoManifiesto}`;
     if (
-      !window.confirm(
-        `El RNDC dice que ${que} ya existe (radicado ${radicado}).\n\n` +
+      !(await confirmar(`El RNDC dice que ${que} ya existe (radicado ${radicado}).\n\n` +
           "Usalo SOLO si es este mismo documento, creado en un intento anterior. Si es otro " +
-          "(por ejemplo, expedido desde el portal), cancela y cambia el numero."
-      )
+          "(por ejemplo, expedido desde el portal), cancela y cambia el numero."))
     )
       return;
     setErrorPeticion(null);

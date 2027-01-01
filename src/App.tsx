@@ -18,28 +18,28 @@ import { useSesion } from "./ganchos/useSesion";
 // al entrar: el inicio carga mas rapido (sobre todo en el celular). Shell
 // muestra "Cargando" mientras llega (Suspense alrededor de su Outlet).
 const Inicio = lazy(() => import("./paginas/inicio/Inicio"));
-const Despacho = lazy(() => import("./paginas/Despacho"));
-const Historial = lazy(() => import("./paginas/Historial"));
-const CuadroCentral = lazy(() => import("./paginas/cuadro/CuadroCentral"));
-const Anticipos = lazy(() => import("./paginas/cuadro/CuadroAnticipos"));
-const Cartera = lazy(() => import("./paginas/seguimiento/Cartera"));
-const PagoTerceros = lazy(() => import("./paginas/seguimiento/PagoTerceros"));
-const LiquidacionViajes = lazy(() => import("./paginas/seguimiento/Rentabilidad"));
-const Gastos = lazy(() => import("./paginas/gastos/Gastos"));
-const CuentasPagar = lazy(() => import("./paginas/cuentasPagar/CuentasPagar"));
-const Nomina = lazy(() => import("./paginas/nomina/Nomina"));
-const Rentabilidad = lazy(() => import("./paginas/utilidades/Rentabilidad"));
-const RepartoSocios = lazy(() => import("./paginas/utilidades/RepartoSocios"));
-const LiquidacionConductores = lazy(() => import("./paginas/conductores/LiquidacionConductores"));
-const Preoperacional = lazy(() => import("./paginas/preoperacional/Preoperacional"));
-const Vehiculos = lazy(() => import("./paginas/vehiculos/Vehiculos"));
-const PerfilVehiculo = lazy(() => import("./paginas/vehiculos/PerfilVehiculo"));
-const Inventario = lazy(() => import("./paginas/inventario/Inventario"));
-const OrdenesCarga = lazy(() => import("./paginas/OrdenesCarga"));
-const Plantillas = lazy(() => import("./paginas/Plantillas"));
-const Catalogo = lazy(() => import("./paginas/Catalogo"));
-const Usuarios = lazy(() => import("./paginas/Usuarios"));
-const ControlInterno = lazy(() => import("./paginas/control/ControlInterno"));
+const Despacho = lazy(() => import("./paginas/operacion/Despacho"));
+const Historial = lazy(() => import("./paginas/operacion/Rndc"));
+const CuadroCentral = lazy(() => import("./paginas/cobros/cuadro/CuadroCentral"));
+const Anticipos = lazy(() => import("./paginas/cobros/cuadro/CuadroAnticipos"));
+const Cartera = lazy(() => import("./paginas/cobros/cartera/Cartera"));
+const PagoTerceros = lazy(() => import("./paginas/cobros/terceros/PagoTerceros"));
+const LiquidacionViajes = lazy(() => import("./paginas/finanzas/liquidacionViajes/LiquidacionViajes"));
+const Gastos = lazy(() => import("./paginas/finanzas/gastos/Gastos"));
+const CuentasPagar = lazy(() => import("./paginas/finanzas/cuentasPagar/CuentasPagar"));
+const Nomina = lazy(() => import("./paginas/finanzas/nomina/Nomina"));
+const Rentabilidad = lazy(() => import("./paginas/finanzas/rentabilidad/Rentabilidad"));
+const RepartoSocios = lazy(() => import("./paginas/finanzas/rentabilidad/RepartoSocios"));
+const LiquidacionConductores = lazy(() => import("./paginas/finanzas/cuentasConductores/LiquidacionConductores"));
+const Preoperacional = lazy(() => import("./paginas/flota/preoperacional/Preoperacional"));
+const Vehiculos = lazy(() => import("./paginas/flota/vehiculos/Vehiculos"));
+const PerfilVehiculo = lazy(() => import("./paginas/flota/vehiculos/PerfilVehiculo"));
+const Inventario = lazy(() => import("./paginas/flota/inventario/Inventario"));
+const OrdenesCarga = lazy(() => import("./paginas/operacion/OrdenesCarga"));
+const Plantillas = lazy(() => import("./paginas/operacion/Plantillas"));
+const Catalogo = lazy(() => import("./paginas/catalogos/Catalogo"));
+const Usuarios = lazy(() => import("./paginas/admin/Usuarios"));
+const ControlInterno = lazy(() => import("./paginas/admin/ControlInterno"));
 
 /** Deja ver la pantalla solo si el rol puede abrir esa ruta (si no, al inicio). */
 function ConPermiso({ ruta, children }: { ruta: string; children: ReactNode }) {

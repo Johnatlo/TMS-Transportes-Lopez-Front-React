@@ -10,7 +10,7 @@
 import { lazy, Suspense, useState } from "react";
 
 // La ventana del viaje se carga solo cuando se abre (es grande).
-const DetalleCuadro = lazy(() => import("../paginas/cuadro/DetalleCuadro"));
+const DetalleCuadro = lazy(() => import("../paginas/cobros/cuadro/DetalleCuadro"));
 
 /** Links de un viaje: uno o varios (un viaje del RNDC con varias remesas puede tener varios, separados por espacio). */
 type Links = string | null | undefined;

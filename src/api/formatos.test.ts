@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fechaHora, moneda, soloDia } from "./cliente";
+import { fechaCorta, fechaHora, moneda } from "../formato";
 
 describe("moneda", () => {
   test("pesos colombianos con punto de miles", () => {
@@ -24,14 +24,14 @@ describe("fechaHora", () => {
   });
 });
 
-describe("soloDia", () => {
+describe("fechaCorta", () => {
   test("toma el dia tal cual, sin pasar por la zona horaria", () => {
-    expect(soloDia("2026-09-30T00:00:00.000Z")).toBe("30/09/2026");
-    expect(soloDia("2026-09-30")).toBe("30/09/2026");
+    expect(fechaCorta("2026-09-30T00:00:00.000Z")).toBe("30/09/2026");
+    expect(fechaCorta("2026-09-30")).toBe("30/09/2026");
   });
 
   test("texto vacio o mal formado muestra un guion", () => {
-    expect(soloDia("")).toBe("-");
-    expect(soloDia("x")).toBe("-");
+    expect(fechaCorta("")).toBe("-");
+    expect(fechaCorta("x")).toBe("-");
   });
 });

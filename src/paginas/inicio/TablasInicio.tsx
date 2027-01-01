@@ -8,12 +8,13 @@
  */
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiConductores, apiCuadro, apiGastos, apiSeguimiento, hoyColombia, soloDia } from "../../api/cliente";
+import { apiConductores, apiCuadro, apiGastos, apiSeguimiento } from "../../api/cliente";
 import { useDatos } from "../../ganchos/useDatos";
-import { agruparPorTanqueo } from "../cuadro/tanqueos";
+import { agruparPorTanqueo } from "../cobros/cuadro/tanqueos";
 import { useInicio } from "./DatosInicio";
 import { BotonIr, ErrorTarjeta, Esqueleto, Marco } from "./MarcoTarjeta";
 import { cifraCorta, Ficha, FichaPesos } from "./FichaInicio";
+import { fechaCorta, hoyColombia } from "../../formato";
 
 /** "$19,4 M" corto, para las fichas pequenas. */
 const corto = (pesos: number) => {
@@ -101,7 +102,7 @@ function PorFacturar() {
         );
       }}
       minis={(f) => <Ficha tamano="mini" valor={corto(f.reduce((s, x) => s + (x.valorFlete ?? 0), 0))} titulo="en fletes" />}
-      primero={{ texto: (f) => `${soloDia(f.fecha)} · ${f.placa} · ${f.empresa}`, abrir: (f) => `/cuadro?viaje=${f.id}` }}
+      primero={{ texto: (f) => `${fechaCorta(f.fecha)} · ${f.placa} · ${f.empresa}`, abrir: (f) => `/cuadro?viaje=${f.id}` }}
     />
   );
 }
@@ -125,7 +126,7 @@ function AnticiposSinCruzar() {
         <FichaPesos tamano="grande" pesos={f.reduce((s, t) => s + t.total, 0)} titulo="sin cruzar con la bomba" etiqueta="Bomba" tono="aviso" />
       )}
       minis={(f) => <Ficha tamano="mini" valor={f.length} unidad="tanqueos" titulo="por cruzar" />}
-      primero={{ texto: (t) => `${soloDia(t.fecha)} · ${t.placa} · ${t.bomba ?? "sin bomba"}`, abrir: () => "/anticipos" }}
+      primero={{ texto: (t) => `${fechaCorta(t.fecha)} · ${t.placa} · ${t.bomba ?? "sin bomba"}`, abrir: () => "/anticipos" }}
     />
   );
 }
@@ -268,7 +269,7 @@ function SinCuenta() {
       vacio="Todos los viajes del periodo tienen su cuenta."
       principal={(f) => <Ficha tamano="grande" valor={f.length} unidad="viajes" titulo="sin cuenta de viaje" etiqueta="Conductores" tono="aviso" />}
       minis={(f) => <Ficha tamano="mini" valor={new Set(f.map((v) => v.conductor ?? "")).size} unidad="" titulo="conductores" />}
-      primero={{ texto: (v) => `${soloDia(v.fecha)} · ${v.placa} · ${v.conductor ?? "sin conductor"}`, abrir: () => "/cuentas-conductores" }}
+      primero={{ texto: (v) => `${fechaCorta(v.fecha)} · ${v.placa} · ${v.conductor ?? "sin conductor"}`, abrir: () => "/cuentas-conductores" }}
     />
   );
 }

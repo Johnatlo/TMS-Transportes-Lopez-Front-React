@@ -5,12 +5,13 @@
  * lo que ya se cumplio en el portal.
  */
 import { useEffect, useState } from "react";
-import { api, aInputLocal, ErrorApi, fechaHora, moneda } from "../api/cliente";
+import { api, ErrorApi } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "./Estado";
 import Modal from "./Modal";
 import type { Viaje, ViajeRemesa } from "../api/tipos";
 import type { CumplidoRegistrado, TiemposGps, TiemposLogisticos } from "../api/cliente";
+import { aInputLocal, fechaHora, moneda } from "../formato";
 
 /** Solo se cumplen viajes con manifiesto vigente (ver despacho.ts). */
 export function esCumplible(v: Pick<Viaje, "estado">): boolean {

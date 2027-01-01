@@ -8,7 +8,7 @@
  * (remitente y destinatario del catalogo de terceros, con su municipio).
  */
 import { useState } from "react";
-import { api, fechaHora, moneda } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { FilaConsecutivo } from "../api/cliente";
 import type { Tercero } from "../api/tipos";
 import ComboBuscable from "./ComboBuscable";
@@ -17,9 +17,10 @@ import { useDatos } from "../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "./Estado";
 import TablaDatos, { Pastilla } from "./TablaDatos";
 import type { Columna, PestanaTabla } from "./TablaDatos";
-import { ERRORES, ETIQUETA_ESTADO, tonoEstado } from "../paginas/estadosViaje";
+import { ERRORES, ETIQUETA_ESTADO, tonoEstado } from "../paginas/operacion/estadosViaje";
 import { descargarConsecutivos } from "./excelConsecutivos";
 import LinksViaje from "./LinksViaje";
+import { fechaHora, moneda } from "../formato";
 
 /** Estado de la fila: el del viaje, salvo que la remesa ya este cumplida. */
 function estadoFila(f: FilaConsecutivo): string {

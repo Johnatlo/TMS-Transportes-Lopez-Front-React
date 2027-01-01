@@ -6,18 +6,15 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { moneda } from "../../api/cliente";
 import type { GrupoSofi, ItemSofi, ParteResumen, PrioridadSofi, ResumenInicio } from "../../api/cliente";
 import { BotonIr, ErrorTarjeta, Esqueleto, Marco } from "./MarcoTarjeta";
 import { useResumen } from "./ResumenInicio";
 import { variacion } from "./reglasInicio";
 import { cifraCorta, etiquetaVariacion, Ficha, FichaPesos } from "./FichaInicio";
+import { moneda, nombreMes as nombreMesTitulo } from "../../formato";
 
-/** Nombre de un mes: "2026-11" -> "noviembre de 2026". */
-export function nombreMes(mes: string): string {
-  const [a, m] = mes.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(a, m - 1, 15)));
-}
+/** Nombre de un mes en minuscula, para frases: "2026-11" -> "noviembre de 2026". */
+const nombreMes = (mes: string) => nombreMesTitulo(mes).toLowerCase();
 
 /** "2026-11" -> "Noviembre" (para titulos). */
 function soloMes(mes: string): string {

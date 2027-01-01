@@ -7,6 +7,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { ProveedorSesion } from "./ganchos/useSesion";
+import { VentanaConfirmacion } from "./componentes/Confirmar";
 import "./estilos.css";
 // Despues de estilos.css: redefine colores y fuentes (GUIA-UI.md).
 import "./tema.css";
@@ -79,6 +80,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <ProveedorSesion>
         <App />
+        <VentanaConfirmacion />
       </ProveedorSesion>
     </BrowserRouter>
   </React.StrictMode>

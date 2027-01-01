@@ -16,6 +16,7 @@ import { api } from "../api/cliente";
 import type { TipoTramo, Trayecto, TramoGps } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
 import { TRAMOS_GPS, duracionGps, horaSegGps, lapsoTramo, lugarParada } from "./reglasGps";
+import { hoyColombia } from "../formato";
 
 /** Rangos rapidos, en horas (0 = hoy desde la medianoche). */
 const RANGOS = [
@@ -34,8 +35,6 @@ const FILTROS: Array<{ id: TipoTramo | "TODOS"; nombre: string }> = [
 
 /** Inicio de un dia de Colombia (UTC-5, sin horario de verano). */
 const inicioDia = (dia: string) => new Date(`${dia}T00:00:00-05:00`);
-/** Hoy en Colombia ("AAAA-MM-DD"). */
-const hoyColombia = () => new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
 
 /** El rango pedido: un dia (hasta ahora si es hoy) o las ultimas horas. */
 function rangoDe(dia: string, horas: number): { desde: string; hasta: string } {

@@ -2,14 +2,15 @@
  * Ventana de solo lectura con todo lo registrado al despachar un viaje.
  */
 import type { ReactNode } from "react";
-import { api, fechaHora, moneda, soloDia } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { TerceroDetalle } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "./Estado";
 import Modal from "./Modal";
 import Seccion from "./Seccion";
 import { Pastilla } from "./TablaDatos";
-import { ETIQUETA_ESTADO, tonoEstado } from "../paginas/estadosViaje";
+import { ETIQUETA_ESTADO, tonoEstado } from "../paginas/operacion/estadosViaje";
+import { fechaCorta, fechaHora, moneda } from "../formato";
 
 /** Pares etiqueta / valor en dos columnas. Lo vacio se muestra como "-". */
 function Datos({ filas }: { filas: Array<[string, ReactNode]> }) {
@@ -103,7 +104,7 @@ export default function DetalleViaje({ viajeId, alCerrar }: { viajeId: number; a
                 ["Valor del manifiesto (flete)", moneda(v.valorFleteReal)],
                 ["Retencion FOPAT", moneda(v.retencionFopat)],
                 ["Anticipo", moneda(v.valorAnticipoManifiesto)],
-                ["Fecha de pago del saldo", v.fechaPagoSaldo ? soloDia(v.fechaPagoSaldo as unknown as string) : null],
+                ["Fecha de pago del saldo", v.fechaPagoSaldo ? fechaCorta(v.fechaPagoSaldo as unknown as string) : null],
                 ["Trayecto vacio 1", v.vacio1Origen ? `${v.vacio1Origen} → ${v.vacio1Destino ?? ""} · ${moneda(v.vacio1Valor)}` : null],
                 ["Trayecto vacio 2", v.vacio2Origen ? `${v.vacio2Origen} → ${v.vacio2Destino ?? ""} · ${moneda(v.vacio2Valor)}` : null],
               ]}

@@ -3,10 +3,12 @@
  * poliza), con la fecha editable en la misma fila para ponerla al dia.
  */
 import { useState } from "react";
-import { api, soloDia } from "../api/cliente";
+import { api } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import Modal from "./Modal";
 import type { AlertaDocumento, OrigenAlerta, ResumenAlertas } from "../api/tipos";
+import { fechaCorta } from "../formato";
+import { confirmar } from "./Confirmar";
 
 type Grupo = "vencidos" | "porVencer" | "sinFecha";
 
@@ -170,7 +172,7 @@ export default function AlertasDocumentos({
                 key={llave(a)}
                 alerta={a}
                 alGuardar={(fecha) =>
-                  despuesDeGuardar(`${a.tipo} de ${a.sujeto} actualizado: vence el ${soloDia(fecha)}.`)
+                  despuesDeGuardar(`${a.tipo} de ${a.sujeto} actualizado: vence el ${fechaCorta(fecha)}.`)
                 }
                 alCambiarEstado={(activo) =>
                   despuesDeGuardar(
@@ -267,7 +269,7 @@ function FilaAlerta({
       ? `¿Reactivar ${alerta.sujeto}? Volvera a aparecer en el despacho.`
       : `¿Inactivar ${alerta.sujeto}? Dejara de aparecer en el despacho y en las alertas. ` +
         `No se borra: se puede reactivar despues.`;
-    if (!window.confirm(pregunta)) return;
+    if (!(await confirmar(pregunta))) return;
     setGuardando(true);
     setError(null);
     try {
@@ -321,7 +323,7 @@ function FilaAlerta({
         </td>
       ) : (
         <>
-          <td>{soloDia(alerta.fechaVencimiento)}</td>
+          <td>{fechaCorta(alerta.fechaVencimiento)}</td>
           <td>
             {/* El estado lleva icono + texto: el color nunca va solo. */}
             <span

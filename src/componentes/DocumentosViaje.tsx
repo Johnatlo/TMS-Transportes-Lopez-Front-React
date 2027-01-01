@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { api, fechaHora } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { ContextoShell } from "./Shell";
 import { useDatos } from "../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "./Estado";
@@ -13,6 +13,8 @@ import Modal from "./Modal";
 import ContratoPropietario from "./ContratoPropietario";
 import PreopConductor from "./PreopConductor";
 import type { Viaje } from "../api/tipos";
+import { fechaHora } from "../formato";
+import { confirmar } from "./Confirmar";
 
 /**
  * Documentos que el conductor debe llevar en el viaje: el manifiesto
@@ -97,7 +99,7 @@ export function DocumentosViaje({ viaje, alCambiar }: { viaje: Viaje; alCambiar?
 
   /** Se imprimio el oficial por fuera de SOFI (p. ej. desde el portal del RNDC): quita la contingencia. */
   async function yaImpresoOficial() {
-    if (!window.confirm("¿Ya se imprimio el manifiesto oficial? Se quita la alerta de contingencia.")) return;
+    if (!(await confirmar("¿Ya se imprimio el manifiesto oficial? Se quita la alerta de contingencia."))) return;
     try {
       await api.resolverContingencia(viaje.id);
       alCambiar?.();

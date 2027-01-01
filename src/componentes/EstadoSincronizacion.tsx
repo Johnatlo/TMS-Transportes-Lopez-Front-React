@@ -4,9 +4,10 @@
  * anulaciones) y un boton para sincronizar ya sin esperar la siguiente vuelta.
  */
 import { useState } from "react";
-import { api, fechaHora } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { ResumenSincronizacion } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
+import { fechaHora } from "../formato";
 
 /** "hace 3 min", "hace 2 h"... desde una fecha ISO. */
 function hace(iso: string): string {

@@ -8,11 +8,12 @@
  * conductor no puede (la pagina del conductor no lo menciona).
  */
 import { useEffect, useRef, useState } from "react";
-import { api, fechaHora } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { EstadoPreopConductor } from "../api/cliente";
 import { useDatos } from "../ganchos/useDatos";
 import Modal from "./Modal";
-import FormularioPreoperacional from "../paginas/preoperacional/FormularioPreoperacional";
+import FormularioPreoperacional from "../paginas/flota/preoperacional/FormularioPreoperacional";
+import { fechaHora } from "../formato";
 
 /** Fila "Preoperacional del conductor". No se muestra si el viaje no lo necesita y no tiene. */
 export default function PreopConductor({

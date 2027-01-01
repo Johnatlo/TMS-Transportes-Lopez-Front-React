@@ -55,7 +55,7 @@
   --aviso-100: #fbe8d3;
   --aviso-200: #f3d9a4;
   --aviso-500: #f0a020;
-  /* Filas revisadas en los cuadros (ver paginas/cuadro/colorFilas.ts). */
+  /* Filas revisadas en los cuadros (ver paginas/cobros/cuadro/colorFilas.ts). */
   --fila-naranja: #fde6d2;
   --fila-naranja-hover: #fbd6b6;
   --fila-amarillo: #fcf5c7;
@@ -727,6 +727,23 @@ table.desglose td.num {
   color: var(--tono);
   font-variant-numeric: tabular-nums;
 }
+/* Los desgloses (Rentabilidad, Cuenta del vehiculo, liquidaciones): el texto se
+   parte en lineas (la primera columna) y los valores no, y la tabla no pasa del ancho de su cuadro;
+   asi un gasto con una descripcion larga (o muy grande) no empuja los valores
+   fuera de la vista. Le gana a "table.tabla td" (nowrap). */
+table.desglose {
+  max-width: 100%;
+}
+table.desglose td:first-child:not(.num) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+table.desglose td.num {
+  white-space: nowrap;
+}
+.desglose-cascada > * {
+  min-width: 0;
+}
 table.desglose tr.desglose-cero td {
   color: var(--color-text-muted);
 }
@@ -997,7 +1014,7 @@ tr.fila-todo-pagado > td {
 tr.fila-todo-pagado:hover > td {
   background: var(--ok-100);
 }
-/* Filas revisadas (ver paginas/cuadro/colorFilas.ts): naranja, amarillo y verde, tambien en las columnas fijas. */
+/* Filas revisadas (ver paginas/cobros/cuadro/colorFilas.ts): naranja, amarillo y verde, tambien en las columnas fijas. */
 tr.fila-naranja > td,
 table.tabla tbody tr.fila-naranja > td.col-fija {
   background: var(--fila-naranja);
@@ -3157,13 +3174,16 @@ table.tabla td:has(.lista-motivos) {
   margin-top: 1rem;
   align-items: start;
 }
-@media (max-width: 1100px) {
+/* En portatiles (menos de 1400 px) uno debajo del otro: lado a lado no caben las columnas con valores grandes. */
+@media (max-width: 1400px) {
   .cuenta-vehiculo-pie {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Si algo no cabe, el cuadro se desliza de lado en vez de cortar los valores (el .panel recorta). */
 .cuenta-vehiculo-pie > .panel {
   padding: 0.9rem 1rem;
+  overflow-x: auto;
 }
 
 /* Pago de la quincena a la bomba: facturas, abonos y el pago, en bloques de colores (como el desglose de Rentabilidad). */
@@ -4821,10 +4841,42 @@ table.tabla .col-ver-fila {
   max-width: 28rem;
 }
 
-/* Tramos de un anticipo (Cuadro de anticipos): doce columnas; si no caben se desplazan a lo ancho
-   en vez de partir los titulos y los vales letra por letra. */
+/* Tramos de un anticipo (Cuadro de anticipos): seis columnas con los campos apilados, para que quepan
+   en un portatil; la barra a lo ancho queda solo por si la pantalla es muy angosta. */
 .tabla-tramos-caja {
   overflow-x: auto;
+}
+/* Etiqueta encima y campo debajo, uno tras otro (efectivo y combustible; galones, precio y descuento). */
+.campos-apilados {
+  display: grid;
+  gap: 0.1rem;
+}
+/* La etiqueta encima de su campo, entera (el detalle parte el texto en cualquier letra). */
+table.tabla tr.fila-detalle td .campos-apilados > span:nth-child(odd) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.campos-apilados > span:nth-child(odd):not(:first-child) {
+  margin-top: 0.35rem;
+}
+.campos-apilados > span:nth-child(odd) {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.campos-apilados input,
+.detalle-tanqueo .campos-apilados .campo-valor-anticipo input {
+  width: 6.3rem;
+  min-width: 0;
+}
+/* El viaje se parte por palabras (no letra por letra como el resto del detalle). */
+table.tabla tr.fila-detalle td table.tabla-tramos td.celda-viaje-tramo {
+  min-width: 10.5rem;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+table.tabla tr.fila-detalle td table.tabla-tramos td.num > span {
+  display: block;
 }
 /* Mas especifico que la regla de las tablas dentro de un detalle (que parte el texto en cualquier letra). */
 table.tabla tr.fila-detalle td table.tabla-tramos th,
@@ -4836,9 +4888,8 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.num span {
 table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales {
   min-width: 10rem;
 }
-.detalle-tanqueo .tabla-tramos input {
-  width: 7.5rem;
-  min-width: 6.5rem;
+.detalle-tanqueo .tabla-tramos input:not([type="date"]) {
+  width: 6.3rem;
 }
 
 /* Periodo del reparto (del cierre anterior al de este mes) y el cambio del cierre. */
@@ -5331,4 +5382,59 @@ table.tabla tr.fila-detalle td table.tabla-tramos td.celda-vales {
   padding: 0.6rem 0.7rem;
   border-radius: 8px;
   background: var(--fondo-suave, rgba(127, 127, 127, 0.08));
+}
+
+/* Ventana de confirmacion (componentes/Confirmar.tsx): angosta, y el texto respeta sus saltos de linea. */
+/* Encima de todo (paneles laterales y otras ventanas), como la confirmacion del navegador que reemplaza. */
+.modal-overlay:has(.confirmacion-texto) {
+  z-index: 1000;
+}
+.modal-card:has(.confirmacion-texto) {
+  max-width: 32rem;
+}
+.confirmacion-texto {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+/* Tablas anchas de numeros (Nomina, parametros): los titulos se parten por palabras y las notas bajo cada valor
+   bajan de renglon, para que quepan en un portatil sin moverse a lo ancho. */
+table.tabla.titulos-envueltos th {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+table.tabla-nomina td {
+  white-space: normal;
+}
+table.tabla-nomina td .dato-sec,
+table.tabla-nomina td .texto-aviso {
+  display: block;
+  min-width: 6rem;
+}
+table.tabla-nomina td:first-child {
+  min-width: 7rem;
+}
+/* Menos aire a los lados: son diez columnas de valores. */
+table.tabla-nomina td,
+table.tabla-nomina th {
+  padding-left: 0.32rem;
+  padding-right: 0.32rem;
+}
+/* Tablas chicas: el texto (clientes, placas) baja de renglon en vez de empujar la tabla; los numeros no. */
+.mini-tabla-caja table.mini-tabla td:not(.num) {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* Nomina: los dias van debajo del vehiculo (una columna menos). */
+.dias-nomina {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+table.tabla-nomina td .dias-nomina .dato-sec {
+  display: inline;
+  min-width: 0;
 }

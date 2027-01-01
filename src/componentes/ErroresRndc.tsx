@@ -8,12 +8,13 @@
  * registro alla con el boton del catalogo antes del error. Lo que se haga en
  * el portal del RNDC (abrir el conductor y darle guardar) no se ve aqui.
  */
-import { api, fechaHora } from "../api/cliente";
+import { api } from "../api/cliente";
 import type { ErrorRndc } from "../api/tipos";
 import { useDatos } from "../ganchos/useDatos";
 import { Cargando, ErrorCarga } from "./Estado";
 import TablaDatos, { Pastilla } from "./TablaDatos";
 import type { Columna, PestanaTabla } from "./TablaDatos";
+import { fechaHora } from "../formato";
 
 /** Tiempo entre dos fechas ISO en texto corto: "5 min", "2 h 10 min", "3 d 4 h". */
 export function tiempoEntre(desde: string, hasta: string): string {

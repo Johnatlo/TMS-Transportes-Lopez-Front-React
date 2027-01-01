@@ -175,10 +175,20 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1229 funciones, componentes, métodos y rutas en 177 archivos._
+_1227 funciones, componentes, métodos y rutas en 188 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
-- [`src/api/cliente.ts`](#srcapiclientets) (367)
+- [`src/api/cliente.ts`](#srcapiclientets) (97)
+- [`src/api/conductores.ts`](#srcapiconductorests) (28)
+- [`src/api/cuadro.ts`](#srcapicuadrots) (62)
+- [`src/api/cuentasPagar.ts`](#srcapicuentaspagarts) (13)
+- [`src/api/gastos.ts`](#srcapigastosts) (35)
+- [`src/api/http.ts`](#srcapihttpts) (7)
+- [`src/api/importaciones.ts`](#srcapiimportacionests) (34)
+- [`src/api/nomina.ts`](#srcapinominats) (20)
+- [`src/api/preoperacional.ts`](#srcapipreoperacionalts) (9)
+- [`src/api/utilidades.ts`](#srcapiutilidadests) (26)
+- [`src/api/vehiculos.ts`](#srcapivehiculosts) (30)
 - [`src/componentes/AccesoGps.tsx`](#srccomponentesaccesogpstsx) (3)
 - [`src/componentes/AlertasDocumentos.tsx`](#srccomponentesalertasdocumentostsx) (4)
 - [`src/componentes/AlertasSeguimiento.tsx`](#srccomponentesalertasseguimientotsx) (2)
@@ -187,6 +197,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - [`src/componentes/CambiarClave.tsx`](#srccomponentescambiarclavetsx) (1)
 - [`src/componentes/CampoFecha.tsx`](#srccomponentescampofechatsx) (2)
 - [`src/componentes/ComboBuscable.tsx`](#srccomponentescombobuscabletsx) (1)
+- [`src/componentes/Confirmar.tsx`](#srccomponentesconfirmartsx) (3)
 - [`src/componentes/ContratoPropietario.tsx`](#srccomponentescontratopropietariotsx) (2)
 - [`src/componentes/CumplirViaje.tsx`](#srccomponentescumplirviajetsx) (9)
 - [`src/componentes/DetalleViaje.tsx`](#srccomponentesdetalleviajetsx) (3)
@@ -214,7 +225,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - [`src/componentes/Seccion.tsx`](#srccomponentessecciontsx) (1)
 - [`src/componentes/Shell.tsx`](#srccomponentesshelltsx) (6)
 - [`src/componentes/TablaDatos.tsx`](#srccomponentestabladatostsx) (21)
-- [`src/componentes/TrayectoGps.tsx`](#srccomponentestrayectogpstsx) (5)
+- [`src/componentes/TrayectoGps.tsx`](#srccomponentestrayectogpstsx) (4)
 - [`src/componentes/UbicacionGps.tsx`](#srccomponentesubicaciongpstsx) (1)
 - [`src/componentes/clicFuera.ts`](#srccomponentesclicfuerats) (1)
 - [`src/componentes/excelConsecutivos.ts`](#srccomponentesexcelconsecutivosts) (9)
@@ -224,69 +235,119 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - [`src/componentes/mesDeFecha.ts`](#srccomponentesmesdefechats) (1)
 - [`src/componentes/periodos.ts`](#srccomponentesperiodosts) (4)
 - [`src/componentes/reglasGps.ts`](#srccomponentesreglasgpsts) (18)
+- [`src/formato.ts`](#srcformatots) (10)
 - [`src/ganchos/useContador.ts`](#srcganchosusecontadorts) (2)
 - [`src/ganchos/useDatos.ts`](#srcganchosusedatosts) (1)
 - [`src/ganchos/useMunicipios.ts`](#srcganchosusemunicipiosts) (1)
 - [`src/ganchos/useSesion.tsx`](#srcganchosusesesiontsx) (2)
 - [`src/modoPantalla.ts`](#srcmodopantallats) (12)
-- [`src/paginas/Catalogo.tsx`](#srcpaginascatalogotsx) (21)
-- [`src/paginas/ContratoTerceros.tsx`](#srcpaginascontratotercerostsx) (1)
-- [`src/paginas/Despacho.tsx`](#srcpaginasdespachotsx) (7)
-- [`src/paginas/DocumentosEmpresas.tsx`](#srcpaginasdocumentosempresastsx) (3)
-- [`src/paginas/FormularioPlantilla.tsx`](#srcpaginasformularioplantillatsx) (4)
-- [`src/paginas/Historial.tsx`](#srcpaginashistorialtsx) (2)
 - [`src/paginas/Login.tsx`](#srcpaginaslogintsx) (3)
-- [`src/paginas/OrdenesCarga.tsx`](#srcpaginasordenescargatsx) (5)
-- [`src/paginas/Plantillas.tsx`](#srcpaginasplantillastsx) (2)
-- [`src/paginas/Usuarios.tsx`](#srcpaginasusuariostsx) (4)
-- [`src/paginas/conductores/CuentasViaje.tsx`](#srcpaginasconductorescuentasviajetsx) (4)
-- [`src/paginas/conductores/FletesConductor.tsx`](#srcpaginasconductoresfletesconductortsx) (5)
-- [`src/paginas/conductores/Liquidacion.tsx`](#srcpaginasconductoresliquidaciontsx) (12)
-- [`src/paginas/conductores/LiquidacionConductores.tsx`](#srcpaginasconductoresliquidacionconductorestsx) (1)
-- [`src/paginas/conductores/Prestamos.tsx`](#srcpaginasconductoresprestamostsx) (2)
-- [`src/paginas/conductores/calculos.ts`](#srcpaginasconductorescalculosts) (10)
-- [`src/paginas/control/ControlInterno.tsx`](#srcpaginascontrolcontrolinternotsx) (2)
-- [`src/paginas/cuadro/BotonCruceManual.tsx`](#srcpaginascuadrobotoncrucemanualtsx) (1)
-- [`src/paginas/cuadro/CampoValorAnticipo.tsx`](#srcpaginascuadrocampovaloranticipotsx) (1)
-- [`src/paginas/cuadro/CuadroAnticipos.tsx`](#srcpaginascuadrocuadroanticipostsx) (10)
-- [`src/paginas/cuadro/CuadroCentral.tsx`](#srcpaginascuadrocuadrocentraltsx) (4)
-- [`src/paginas/cuadro/DetalleCuadro.tsx`](#srcpaginascuadrodetallecuadrotsx) (8)
-- [`src/paginas/cuadro/EnvioFacturacion.tsx`](#srcpaginascuadroenviofacturaciontsx) (3)
-- [`src/paginas/cuadro/ImportarAnticipos.tsx`](#srcpaginascuadroimportaranticipostsx) (2)
-- [`src/paginas/cuadro/ImportarPagos.tsx`](#srcpaginascuadroimportarpagostsx) (2)
-- [`src/paginas/cuadro/PastillasEstado.tsx`](#srcpaginascuadropastillasestadotsx) (1)
-- [`src/paginas/cuadro/ReporteBomba.tsx`](#srcpaginascuadroreportebombatsx) (2)
-- [`src/paginas/cuadro/VentanaCruceBomba.tsx`](#srcpaginascuadroventanacrucebombatsx) (9)
-- [`src/paginas/cuadro/VentanaRevisionAnticipos.tsx`](#srcpaginascuadroventanarevisionanticipostsx) (3)
-- [`src/paginas/cuadro/VentanasCuadro.tsx`](#srcpaginascuadroventanascuadrotsx) (3)
-- [`src/paginas/cuadro/VigenciasTarifa.tsx`](#srcpaginascuadrovigenciastarifatsx) (4)
-- [`src/paginas/cuadro/VistaTramos.tsx`](#srcpaginascuadrovistatramostsx) (2)
-- [`src/paginas/cuadro/colorFilas.ts`](#srcpaginascuadrocolorfilasts) (8)
-- [`src/paginas/cuadro/estadosCuadro.ts`](#srcpaginascuadroestadoscuadrots) (7)
-- [`src/paginas/cuadro/excelAnticipos.ts`](#srcpaginascuadroexcelanticiposts) (4)
-- [`src/paginas/cuadro/excelFacturacion.ts`](#srcpaginascuadroexcelfacturacionts) (7)
-- [`src/paginas/cuadro/excelVales.ts`](#srcpaginascuadroexcelvalests) (7)
-- [`src/paginas/cuadro/facturacion.ts`](#srcpaginascuadrofacturacionts) (21)
-- [`src/paginas/cuadro/relacionBomba.ts`](#srcpaginascuadrorelacionbombats) (8)
-- [`src/paginas/cuadro/tanqueos.ts`](#srcpaginascuadrotanqueosts) (11)
-- [`src/paginas/cuentasPagar/CuentasPagar.tsx`](#srcpaginascuentaspagarcuentaspagartsx) (7)
-- [`src/paginas/cuentasPagar/FormularioConcepto.tsx`](#srcpaginascuentaspagarformularioconceptotsx) (1)
-- [`src/paginas/cuentasPagar/FormularioFactura.tsx`](#srcpaginascuentaspagarformulariofacturatsx) (2)
-- [`src/paginas/cuentasPagar/FormularioPago.tsx`](#srcpaginascuentaspagarformulariopagotsx) (1)
-- [`src/paginas/cuentasPagar/FormularioProveedor.tsx`](#srcpaginascuentaspagarformularioproveedortsx) (1)
-- [`src/paginas/cuentasPagar/retenciones.ts`](#srcpaginascuentaspagarretencionests) (3)
-- [`src/paginas/estadosViaje.ts`](#srcpaginasestadosviajets) (1)
-- [`src/paginas/gastos/Creditos.tsx`](#srcpaginasgastoscreditostsx) (5)
-- [`src/paginas/gastos/Descontar.tsx`](#srcpaginasgastosdescontartsx) (5)
-- [`src/paginas/gastos/DeudasSocios.tsx`](#srcpaginasgastosdeudassociostsx) (4)
-- [`src/paginas/gastos/FormularioGasto.tsx`](#srcpaginasgastosformulariogastotsx) (1)
-- [`src/paginas/gastos/Gastos.tsx`](#srcpaginasgastosgastostsx) (7)
-- [`src/paginas/gastos/Recurrentes.tsx`](#srcpaginasgastosrecurrentestsx) (2)
-- [`src/paginas/gastos/ReporteFacturas.tsx`](#srcpaginasgastosreportefacturastsx) (1)
-- [`src/paginas/gastos/SelectorDestinos.tsx`](#srcpaginasgastosselectordestinostsx) (1)
-- [`src/paginas/gastos/destinos.ts`](#srcpaginasgastosdestinosts) (5)
-- [`src/paginas/gastos/facturasCredito.ts`](#srcpaginasgastosfacturascreditots) (2)
-- [`src/paginas/gastos/nombres.ts`](#srcpaginasgastosnombrests) (1)
+- [`src/paginas/admin/ControlInterno.tsx`](#srcpaginasadmincontrolinternotsx) (2)
+- [`src/paginas/admin/Usuarios.tsx`](#srcpaginasadminusuariostsx) (4)
+- [`src/paginas/catalogos/Catalogo.tsx`](#srcpaginascatalogoscatalogotsx) (21)
+- [`src/paginas/catalogos/ContratoTerceros.tsx`](#srcpaginascatalogoscontratotercerostsx) (1)
+- [`src/paginas/catalogos/DocumentosEmpresas.tsx`](#srcpaginascatalogosdocumentosempresastsx) (3)
+- [`src/paginas/cobros/cargaExcel.ts`](#srcpaginascobroscargaexcelts) (16)
+- [`src/paginas/cobros/cartera/AnticiposEmpresas.tsx`](#srcpaginascobroscarteraanticiposempresastsx) (4)
+- [`src/paginas/cobros/cartera/Cartera.tsx`](#srcpaginascobroscarteracarteratsx) (5)
+- [`src/paginas/cobros/cartera/ImportarCartera.tsx`](#srcpaginascobroscarteraimportarcarteratsx) (3)
+- [`src/paginas/cobros/cartera/NotasCredito.tsx`](#srcpaginascobroscarteranotascreditotsx) (4)
+- [`src/paginas/cobros/cartera/Papeles.tsx`](#srcpaginascobroscarterapapelestsx) (7)
+- [`src/paginas/cobros/cuadro/BotonCruceManual.tsx`](#srcpaginascobroscuadrobotoncrucemanualtsx) (1)
+- [`src/paginas/cobros/cuadro/CampoValorAnticipo.tsx`](#srcpaginascobroscuadrocampovaloranticipotsx) (1)
+- [`src/paginas/cobros/cuadro/CuadroAnticipos.tsx`](#srcpaginascobroscuadrocuadroanticipostsx) (10)
+- [`src/paginas/cobros/cuadro/CuadroCentral.tsx`](#srcpaginascobroscuadrocuadrocentraltsx) (4)
+- [`src/paginas/cobros/cuadro/DetalleCuadro.tsx`](#srcpaginascobroscuadrodetallecuadrotsx) (8)
+- [`src/paginas/cobros/cuadro/EnvioFacturacion.tsx`](#srcpaginascobroscuadroenviofacturaciontsx) (3)
+- [`src/paginas/cobros/cuadro/ImportarAnticipos.tsx`](#srcpaginascobroscuadroimportaranticipostsx) (2)
+- [`src/paginas/cobros/cuadro/ImportarPagos.tsx`](#srcpaginascobroscuadroimportarpagostsx) (2)
+- [`src/paginas/cobros/cuadro/PastillasEstado.tsx`](#srcpaginascobroscuadropastillasestadotsx) (1)
+- [`src/paginas/cobros/cuadro/ReporteBomba.tsx`](#srcpaginascobroscuadroreportebombatsx) (1)
+- [`src/paginas/cobros/cuadro/VentanaCruceBomba.tsx`](#srcpaginascobroscuadroventanacrucebombatsx) (9)
+- [`src/paginas/cobros/cuadro/VentanaRevisionAnticipos.tsx`](#srcpaginascobroscuadroventanarevisionanticipostsx) (3)
+- [`src/paginas/cobros/cuadro/VentanasCuadro.tsx`](#srcpaginascobroscuadroventanascuadrotsx) (3)
+- [`src/paginas/cobros/cuadro/VigenciasTarifa.tsx`](#srcpaginascobroscuadrovigenciastarifatsx) (4)
+- [`src/paginas/cobros/cuadro/VistaTramos.tsx`](#srcpaginascobroscuadrovistatramostsx) (2)
+- [`src/paginas/cobros/cuadro/colorFilas.ts`](#srcpaginascobroscuadrocolorfilasts) (8)
+- [`src/paginas/cobros/cuadro/estadosCuadro.ts`](#srcpaginascobroscuadroestadoscuadrots) (7)
+- [`src/paginas/cobros/cuadro/excelAnticipos.ts`](#srcpaginascobroscuadroexcelanticiposts) (4)
+- [`src/paginas/cobros/cuadro/excelFacturacion.ts`](#srcpaginascobroscuadroexcelfacturacionts) (7)
+- [`src/paginas/cobros/cuadro/excelVales.ts`](#srcpaginascobroscuadroexcelvalests) (7)
+- [`src/paginas/cobros/cuadro/facturacion.ts`](#srcpaginascobroscuadrofacturacionts) (20)
+- [`src/paginas/cobros/cuadro/relacionBomba.ts`](#srcpaginascobroscuadrorelacionbombats) (8)
+- [`src/paginas/cobros/cuadro/tanqueos.ts`](#srcpaginascobroscuadrotanqueosts) (11)
+- [`src/paginas/cobros/terceros/ImportarNombresTerceros.tsx`](#srcpaginascobrostercerosimportarnombrestercerostsx) (1)
+- [`src/paginas/cobros/terceros/LiquidarDueno.tsx`](#srcpaginascobrostercerosliquidarduenotsx) (8)
+- [`src/paginas/cobros/terceros/PagoTerceros.tsx`](#srcpaginascobrostercerospagotercerostsx) (5)
+- [`src/paginas/cobros/terceros/excelLiquidacion.ts`](#srcpaginascobrostercerosexcelliquidacionts) (5)
+- [`src/paginas/cobros/terceros/excelLiquidacionDueno.ts`](#srcpaginascobrostercerosexcelliquidacionduenots) (5)
+- [`src/paginas/cobros/terceros/liquidacionDuenos.ts`](#srcpaginascobrostercerosliquidacionduenosts) (8)
+- [`src/paginas/cobros/terceros/liquidacionPago.ts`](#srcpaginascobrostercerosliquidacionpagots) (3)
+- [`src/paginas/cobros/terceros/liquidacionTerceros.ts`](#srcpaginascobrostercerosliquidaciontercerosts) (2)
+- [`src/paginas/finanzas/cuentasConductores/CuentasViaje.tsx`](#srcpaginasfinanzascuentasconductorescuentasviajetsx) (4)
+- [`src/paginas/finanzas/cuentasConductores/FletesConductor.tsx`](#srcpaginasfinanzascuentasconductoresfletesconductortsx) (5)
+- [`src/paginas/finanzas/cuentasConductores/Liquidacion.tsx`](#srcpaginasfinanzascuentasconductoresliquidaciontsx) (11)
+- [`src/paginas/finanzas/cuentasConductores/LiquidacionConductores.tsx`](#srcpaginasfinanzascuentasconductoresliquidacionconductorestsx) (1)
+- [`src/paginas/finanzas/cuentasConductores/Prestamos.tsx`](#srcpaginasfinanzascuentasconductoresprestamostsx) (2)
+- [`src/paginas/finanzas/cuentasConductores/calculos.ts`](#srcpaginasfinanzascuentasconductorescalculosts) (9)
+- [`src/paginas/finanzas/cuentasPagar/CuentasPagar.tsx`](#srcpaginasfinanzascuentaspagarcuentaspagartsx) (7)
+- [`src/paginas/finanzas/cuentasPagar/FormularioConcepto.tsx`](#srcpaginasfinanzascuentaspagarformularioconceptotsx) (1)
+- [`src/paginas/finanzas/cuentasPagar/FormularioFactura.tsx`](#srcpaginasfinanzascuentaspagarformulariofacturatsx) (2)
+- [`src/paginas/finanzas/cuentasPagar/FormularioPago.tsx`](#srcpaginasfinanzascuentaspagarformulariopagotsx) (1)
+- [`src/paginas/finanzas/cuentasPagar/FormularioProveedor.tsx`](#srcpaginasfinanzascuentaspagarformularioproveedortsx) (1)
+- [`src/paginas/finanzas/cuentasPagar/retenciones.ts`](#srcpaginasfinanzascuentaspagarretencionests) (3)
+- [`src/paginas/finanzas/gastos/Creditos.tsx`](#srcpaginasfinanzasgastoscreditostsx) (5)
+- [`src/paginas/finanzas/gastos/Descontar.tsx`](#srcpaginasfinanzasgastosdescontartsx) (5)
+- [`src/paginas/finanzas/gastos/DeudasSocios.tsx`](#srcpaginasfinanzasgastosdeudassociostsx) (3)
+- [`src/paginas/finanzas/gastos/FormularioGasto.tsx`](#srcpaginasfinanzasgastosformulariogastotsx) (1)
+- [`src/paginas/finanzas/gastos/Gastos.tsx`](#srcpaginasfinanzasgastosgastostsx) (7)
+- [`src/paginas/finanzas/gastos/Recurrentes.tsx`](#srcpaginasfinanzasgastosrecurrentestsx) (2)
+- [`src/paginas/finanzas/gastos/ReporteFacturas.tsx`](#srcpaginasfinanzasgastosreportefacturastsx) (1)
+- [`src/paginas/finanzas/gastos/SelectorDestinos.tsx`](#srcpaginasfinanzasgastosselectordestinostsx) (1)
+- [`src/paginas/finanzas/gastos/destinos.ts`](#srcpaginasfinanzasgastosdestinosts) (5)
+- [`src/paginas/finanzas/gastos/facturasCredito.ts`](#srcpaginasfinanzasgastosfacturascreditots) (2)
+- [`src/paginas/finanzas/liquidacionViajes/ControlExcedentes.tsx`](#srcpaginasfinanzasliquidacionviajescontrolexcedentestsx) (6)
+- [`src/paginas/finanzas/liquidacionViajes/LiquidacionViajes.tsx`](#srcpaginasfinanzasliquidacionviajesliquidacionviajestsx) (13)
+- [`src/paginas/finanzas/liquidacionViajes/excelRentabilidad.ts`](#srcpaginasfinanzasliquidacionviajesexcelrentabilidadts) (10)
+- [`src/paginas/finanzas/nomina/Empleados.tsx`](#srcpaginasfinanzasnominaempleadostsx) (4)
+- [`src/paginas/finanzas/nomina/GastoLinea.tsx`](#srcpaginasfinanzasnominagastolineatsx) (1)
+- [`src/paginas/finanzas/nomina/Nomina.tsx`](#srcpaginasfinanzasnominanominatsx) (10)
+- [`src/paginas/finanzas/nomina/Parametros.tsx`](#srcpaginasfinanzasnominaparametrostsx) (2)
+- [`src/paginas/finanzas/nomina/excelNomina.ts`](#srcpaginasfinanzasnominaexcelnominats) (1)
+- [`src/paginas/finanzas/rentabilidad/AjusteHistorico.tsx`](#srcpaginasfinanzasrentabilidadajustehistoricotsx) (5)
+- [`src/paginas/finanzas/rentabilidad/CuentaVehiculo.tsx`](#srcpaginasfinanzasrentabilidadcuentavehiculotsx) (2)
+- [`src/paginas/finanzas/rentabilidad/DesgloseVehiculo.tsx`](#srcpaginasfinanzasrentabilidaddesglosevehiculotsx) (5)
+- [`src/paginas/finanzas/rentabilidad/Empresa.tsx`](#srcpaginasfinanzasrentabilidadempresatsx) (3)
+- [`src/paginas/finanzas/rentabilidad/FondosReparto.tsx`](#srcpaginasfinanzasrentabilidadfondosrepartotsx) (2)
+- [`src/paginas/finanzas/rentabilidad/Participaciones.tsx`](#srcpaginasfinanzasrentabilidadparticipacionestsx) (2)
+- [`src/paginas/finanzas/rentabilidad/PeriodoReparto.tsx`](#srcpaginasfinanzasrentabilidadperiodorepartotsx) (1)
+- [`src/paginas/finanzas/rentabilidad/PlataSacada.tsx`](#srcpaginasfinanzasrentabilidadplatasacadatsx) (3)
+- [`src/paginas/finanzas/rentabilidad/Rentabilidad.tsx`](#srcpaginasfinanzasrentabilidadrentabilidadtsx) (5)
+- [`src/paginas/finanzas/rentabilidad/RepartoSocios.tsx`](#srcpaginasfinanzasrentabilidadrepartosociostsx) (1)
+- [`src/paginas/finanzas/rentabilidad/ReporteSocio.tsx`](#srcpaginasfinanzasrentabilidadreportesociotsx) (3)
+- [`src/paginas/finanzas/rentabilidad/Socios.tsx`](#srcpaginasfinanzasrentabilidadsociostsx) (3)
+- [`src/paginas/finanzas/rentabilidad/calculoAjusteHistorico.ts`](#srcpaginasfinanzasrentabilidadcalculoajustehistoricots) (18)
+- [`src/paginas/finanzas/rentabilidad/cuadroCarro.ts`](#srcpaginasfinanzasrentabilidadcuadrocarrots) (7)
+- [`src/paginas/finanzas/rentabilidad/excelCuadroCarro.ts`](#srcpaginasfinanzasrentabilidadexcelcuadrocarrots) (14)
+- [`src/paginas/finanzas/rentabilidad/excelReporteEmpresa.ts`](#srcpaginasfinanzasrentabilidadexcelreporteempresats) (11)
+- [`src/paginas/finanzas/rentabilidad/excelReporteSocio.ts`](#srcpaginasfinanzasrentabilidadexcelreportesociots) (3)
+- [`src/paginas/finanzas/rentabilidad/excelUtilidades.ts`](#srcpaginasfinanzasrentabilidadexcelutilidadests) (4)
+- [`src/paginas/finanzas/rentabilidad/pasos.ts`](#srcpaginasfinanzasrentabilidadpasosts) (1)
+- [`src/paginas/flota/inventario/CuentasSocios.tsx`](#srcpaginasflotainventariocuentassociostsx) (3)
+- [`src/paginas/flota/inventario/Inventario.tsx`](#srcpaginasflotainventarioinventariotsx) (16)
+- [`src/paginas/flota/inventario/inventarioUtil.ts`](#srcpaginasflotainventarioinventarioutilts) (5)
+- [`src/paginas/flota/preoperacional/FormularioPreoperacional.tsx`](#srcpaginasflotapreoperacionalformulariopreoperacionaltsx) (1)
+- [`src/paginas/flota/preoperacional/Preoperacional.tsx`](#srcpaginasflotapreoperacionalpreoperacionaltsx) (2)
+- [`src/paginas/flota/preoperacional/excelPreoperacional.ts`](#srcpaginasflotapreoperacionalexcelpreoperacionalts) (6)
+- [`src/paginas/flota/preoperacional/preguntasPreoperacional.ts`](#srcpaginasflotapreoperacionalpreguntaspreoperacionalts) (8)
+- [`src/paginas/flota/vehiculos/ChasisAbajo.tsx`](#srcpaginasflotavehiculoschasisabajotsx) (6)
+- [`src/paginas/flota/vehiculos/MantenimientoParte.tsx`](#srcpaginasflotavehiculosmantenimientopartetsx) (6)
+- [`src/paginas/flota/vehiculos/PerfilVehiculo.tsx`](#srcpaginasflotavehiculosperfilvehiculotsx) (1)
+- [`src/paginas/flota/vehiculos/Vehiculos.tsx`](#srcpaginasflotavehiculosvehiculostsx) (4)
+- [`src/paginas/flota/vehiculos/VisorCamion.tsx`](#srcpaginasflotavehiculosvisorcamiontsx) (2)
+- [`src/paginas/flota/vehiculos/esquemaCamion.ts`](#srcpaginasflotavehiculosesquemacamionts) (6)
+- [`src/paginas/flota/vehiculos/geometriaChasis.ts`](#srcpaginasflotavehiculosgeometriachasists) (4)
+- [`src/paginas/flota/vehiculos/vistasMantenimiento.ts`](#srcpaginasflotavehiculosvistasmantenimientots) (8)
 - [`src/paginas/inicio/DatosInicio.tsx`](#srcpaginasiniciodatosiniciotsx) (2)
 - [`src/paginas/inicio/FichaInicio.tsx`](#srcpaginasiniciofichainiciotsx) (5)
 - [`src/paginas/inicio/Inicio.tsx`](#srcpaginasinicioiniciotsx) (4)
@@ -297,62 +358,12 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - [`src/paginas/inicio/TarjetasSofi.tsx`](#srcpaginasiniciotarjetassofitsx) (12)
 - [`src/paginas/inicio/catalogoInicio.ts`](#srcpaginasiniciocatalogoiniciots) (9)
 - [`src/paginas/inicio/reglasInicio.ts`](#srcpaginasinicioreglasiniciots) (10)
-- [`src/paginas/inventario/CuentasSocios.tsx`](#srcpaginasinventariocuentassociostsx) (3)
-- [`src/paginas/inventario/Inventario.tsx`](#srcpaginasinventarioinventariotsx) (16)
-- [`src/paginas/inventario/inventarioUtil.ts`](#srcpaginasinventarioinventarioutilts) (5)
-- [`src/paginas/nomina/Empleados.tsx`](#srcpaginasnominaempleadostsx) (4)
-- [`src/paginas/nomina/GastoLinea.tsx`](#srcpaginasnominagastolineatsx) (1)
-- [`src/paginas/nomina/Nomina.tsx`](#srcpaginasnominanominatsx) (10)
-- [`src/paginas/nomina/Parametros.tsx`](#srcpaginasnominaparametrostsx) (2)
-- [`src/paginas/nomina/excelNomina.ts`](#srcpaginasnominaexcelnominats) (1)
-- [`src/paginas/preoperacional/FormularioPreoperacional.tsx`](#srcpaginaspreoperacionalformulariopreoperacionaltsx) (1)
-- [`src/paginas/preoperacional/Preoperacional.tsx`](#srcpaginaspreoperacionalpreoperacionaltsx) (2)
-- [`src/paginas/preoperacional/excelPreoperacional.ts`](#srcpaginaspreoperacionalexcelpreoperacionalts) (6)
-- [`src/paginas/preoperacional/preguntasPreoperacional.ts`](#srcpaginaspreoperacionalpreguntaspreoperacionalts) (8)
-- [`src/paginas/seguimiento/AnticiposEmpresas.tsx`](#srcpaginasseguimientoanticiposempresastsx) (4)
-- [`src/paginas/seguimiento/Cartera.tsx`](#srcpaginasseguimientocarteratsx) (5)
-- [`src/paginas/seguimiento/ControlExcedentes.tsx`](#srcpaginasseguimientocontrolexcedentestsx) (6)
-- [`src/paginas/seguimiento/ImportarCartera.tsx`](#srcpaginasseguimientoimportarcarteratsx) (3)
-- [`src/paginas/seguimiento/ImportarNombresTerceros.tsx`](#srcpaginasseguimientoimportarnombrestercerostsx) (1)
-- [`src/paginas/seguimiento/LiquidarDueno.tsx`](#srcpaginasseguimientoliquidarduenotsx) (8)
-- [`src/paginas/seguimiento/NotasCredito.tsx`](#srcpaginasseguimientonotascreditotsx) (4)
-- [`src/paginas/seguimiento/PagoTerceros.tsx`](#srcpaginasseguimientopagotercerostsx) (5)
-- [`src/paginas/seguimiento/Papeles.tsx`](#srcpaginasseguimientopapelestsx) (7)
-- [`src/paginas/seguimiento/Rentabilidad.tsx`](#srcpaginasseguimientorentabilidadtsx) (13)
-- [`src/paginas/seguimiento/cargaExcel.ts`](#srcpaginasseguimientocargaexcelts) (16)
-- [`src/paginas/seguimiento/excelLiquidacion.ts`](#srcpaginasseguimientoexcelliquidacionts) (5)
-- [`src/paginas/seguimiento/excelLiquidacionDueno.ts`](#srcpaginasseguimientoexcelliquidacionduenots) (5)
-- [`src/paginas/seguimiento/excelRentabilidad.ts`](#srcpaginasseguimientoexcelrentabilidadts) (10)
-- [`src/paginas/seguimiento/liquidacionDuenos.ts`](#srcpaginasseguimientoliquidacionduenosts) (8)
-- [`src/paginas/seguimiento/liquidacionPago.ts`](#srcpaginasseguimientoliquidacionpagots) (3)
-- [`src/paginas/seguimiento/liquidacionTerceros.ts`](#srcpaginasseguimientoliquidaciontercerosts) (2)
-- [`src/paginas/utilidades/AjusteHistorico.tsx`](#srcpaginasutilidadesajustehistoricotsx) (5)
-- [`src/paginas/utilidades/CuentaVehiculo.tsx`](#srcpaginasutilidadescuentavehiculotsx) (2)
-- [`src/paginas/utilidades/DesgloseVehiculo.tsx`](#srcpaginasutilidadesdesglosevehiculotsx) (5)
-- [`src/paginas/utilidades/Empresa.tsx`](#srcpaginasutilidadesempresatsx) (3)
-- [`src/paginas/utilidades/FondosReparto.tsx`](#srcpaginasutilidadesfondosrepartotsx) (2)
-- [`src/paginas/utilidades/Participaciones.tsx`](#srcpaginasutilidadesparticipacionestsx) (2)
-- [`src/paginas/utilidades/PeriodoReparto.tsx`](#srcpaginasutilidadesperiodorepartotsx) (1)
-- [`src/paginas/utilidades/PlataSacada.tsx`](#srcpaginasutilidadesplatasacadatsx) (3)
-- [`src/paginas/utilidades/Rentabilidad.tsx`](#srcpaginasutilidadesrentabilidadtsx) (5)
-- [`src/paginas/utilidades/RepartoSocios.tsx`](#srcpaginasutilidadesrepartosociostsx) (1)
-- [`src/paginas/utilidades/ReporteSocio.tsx`](#srcpaginasutilidadesreportesociotsx) (3)
-- [`src/paginas/utilidades/Socios.tsx`](#srcpaginasutilidadessociostsx) (3)
-- [`src/paginas/utilidades/calculoAjusteHistorico.ts`](#srcpaginasutilidadescalculoajustehistoricots) (18)
-- [`src/paginas/utilidades/cuadroCarro.ts`](#srcpaginasutilidadescuadrocarrots) (7)
-- [`src/paginas/utilidades/excelCuadroCarro.ts`](#srcpaginasutilidadesexcelcuadrocarrots) (14)
-- [`src/paginas/utilidades/excelReporteEmpresa.ts`](#srcpaginasutilidadesexcelreporteempresats) (11)
-- [`src/paginas/utilidades/excelReporteSocio.ts`](#srcpaginasutilidadesexcelreportesociots) (3)
-- [`src/paginas/utilidades/excelUtilidades.ts`](#srcpaginasutilidadesexcelutilidadests) (4)
-- [`src/paginas/utilidades/pasos.ts`](#srcpaginasutilidadespasosts) (3)
-- [`src/paginas/vehiculos/ChasisAbajo.tsx`](#srcpaginasvehiculoschasisabajotsx) (6)
-- [`src/paginas/vehiculos/MantenimientoParte.tsx`](#srcpaginasvehiculosmantenimientopartetsx) (6)
-- [`src/paginas/vehiculos/PerfilVehiculo.tsx`](#srcpaginasvehiculosperfilvehiculotsx) (1)
-- [`src/paginas/vehiculos/Vehiculos.tsx`](#srcpaginasvehiculosvehiculostsx) (4)
-- [`src/paginas/vehiculos/VisorCamion.tsx`](#srcpaginasvehiculosvisorcamiontsx) (2)
-- [`src/paginas/vehiculos/esquemaCamion.ts`](#srcpaginasvehiculosesquemacamionts) (6)
-- [`src/paginas/vehiculos/geometriaChasis.ts`](#srcpaginasvehiculosgeometriachasists) (4)
-- [`src/paginas/vehiculos/vistasMantenimiento.ts`](#srcpaginasvehiculosvistasmantenimientots) (8)
+- [`src/paginas/operacion/Despacho.tsx`](#srcpaginasoperaciondespachotsx) (7)
+- [`src/paginas/operacion/FormularioPlantilla.tsx`](#srcpaginasoperacionformularioplantillatsx) (4)
+- [`src/paginas/operacion/OrdenesCarga.tsx`](#srcpaginasoperacionordenescargatsx) (5)
+- [`src/paginas/operacion/Plantillas.tsx`](#srcpaginasoperacionplantillastsx) (2)
+- [`src/paginas/operacion/Rndc.tsx`](#srcpaginasoperacionrndctsx) (2)
+- [`src/paginas/operacion/estadosViaje.ts`](#srcpaginasoperacionestadosviajets) (1)
 - [`src/permisos.ts`](#srcpermisosts) (3)
 
 ### `src/App.tsx`
@@ -382,40 +393,6 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 > de Vite las redirige al backend en desarrollo, y en produccion se sirven
 > desde el mismo origen. Asi no hay que tocar CORS ni cambiar la URL al
 > desplegar.
-
-- **`ErrorApi`** · _clase_
-  Error con el cuerpo que devolvio el backend.
-
-  Importa conservarlo: cuando el RNDC rechaza un despacho, el backend responde
-  422 con el viaje completo adentro (mensajeError, codigoError, avisos). Si se
-  pierde ese cuerpo, la pantalla no puede explicar que paso.
-
-  - **`ErrorApi.constructor(mensaje, estado, cuerpo)`** · _método_
-    mensaje: texto para mostrar; estado: codigo HTTP (0 = sin conexion);
-    cuerpo: la respuesta completa del backend (por ejemplo el viaje con su error).
-
-- **`pedir(ruta, opciones)`** · _función_
-  Hace una peticion a la API (/api + ruta) y devuelve el JSON de respuesta.
-
-  Como funciona:
-  1. fetch con Content-Type JSON; la cookie de sesion la manda el navegador.
-  2. Sin conexion: ErrorApi con estado 0 y un mensaje claro.
-  3. Respuesta vacia (204): devuelve null.
-  4. Error HTTP: si es 401 por sesion vencida avisa a toda la aplicacion
-     (EVENTO_SESION_VENCIDA, vuelve el login) y lanza ErrorApi con el mensaje
-     del backend y el cuerpo completo.
-
-- **`get(ruta)`** · _función_
-  GET a la API.
-
-- **`post(ruta, datos)`** · _función_
-  POST a la API con el cuerpo en JSON.
-
-- **`put(ruta, datos)`** · _función_
-  PUT a la API con el cuerpo en JSON.
-
-- **`del(ruta)`** · _función_
-  DELETE a la API.
 
 - **`auth`** · _módulo_
   Sesion y usuarios. La cookie de sesion la maneja el navegador solo.
@@ -721,36 +698,101 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   - **`api.urlImprimirRemesa(remesaId)`** · _método_
     Remesa imprimible (HTML con el formato oficial), para abrir en otra pestana.
 
-- **`aInputLocal(fecha)`** · _función_
-  Formato que entiende <input type="datetime-local">: YYYY-MM-DDTHH:mm.
-  Se arma con los componentes locales y no con toISOString(), que convierte a
-  UTC y en Colombia adelantaria el reloj cinco horas.
-
-- **`moneda(valor)`** · _función_
-  Valor en pesos con punto de miles (4.019.761); "-" sin valor.
-
-- **`fechaHora(valor)`** · _función_
-  Fecha para mostrar, en hora de Colombia.
-
-  Se fija la zona a proposito: el backend guarda y entrega en UTC, y dejar que
-  el navegador use la suya haria que un cargue de madrugada se viera con otra
-  fecha segun donde este el equipo.
-
-- **`soloDia(valor)`** · _función_
-  Para columnas DATE (vencimientos de SOAT, tecnomecanica, licencia...).
-
-  El backend las entrega como medianoche UTC ("2029-04-06T00:00:00.000Z").
-  soloFecha() las pasa a hora de Bogota y quedaban UN DIA ANTES (05/04/2029).
-  Aqui se lee el dia tal cual, sin zona horaria.
-
-- **`hoyColombia()`** · _función_
-  Hoy en Colombia como "AAAA-MM-DD", para comparar contra columnas DATE.
-
-- **`soloFecha(valor)`** · _función_
-  Solo la fecha (DD/MM/AAAA) de un instante, en hora de Colombia; "-" sin valor.
-
 - **`radicadoDuplicado(texto)`** · _función_
   Radicado que el RNDC informa cuando un documento ya existe ("DUPLICADO:123").
+
+### `src/api/conductores.ts`
+
+> API: Cuentas conductores: fletes, cuentas de viaje, prestamos, liquidacion y control interno. Se reexporta desde api/cliente.ts.
+
+- **`apiConductores`** · _módulo_
+  Modulo Cuentas conductores.
+
+  - **`apiConductores.fletes()`** · _método_
+    Matriz de fletes conductor.
+
+  - **`apiConductores.viajesSinTarifa()`** · _método_
+    Viajes de los ultimos 90 dias sin tarifa (no salen en la matriz ni tienen producido conductor), por cliente.
+
+  - **`apiConductores.guardarFlete(d)`** · _método_
+    Guarda el flete conductor de una tarifa desde una fecha.
+
+  - **`apiConductores.borrarFlete(id)`** · _método_
+    Borra un valor de la matriz.
+
+  - **`apiConductores.importarFletes(filas, aplicar)`** · _método_
+    Importa la matriz del Excel; sin aplicar solo dice cuales encontro.
+
+  - **`apiConductores.viajes(mes)`** · _método_
+    Viajes de la flota propia de un mes con su producido conductor y su cuenta.
+
+  - **`apiConductores.guardarCuenta(cuadroViajeId, mes, d)`** · _método_
+    Guarda la cuenta de viaje de un viaje.
+
+  - **`apiConductores.borrarCuenta(cuadroViajeId)`** · _método_
+    Borra la cuenta de viaje (y su gasto del libro).
+
+  - **`apiConductores.viajesCercanos(mes)`** · _método_
+    Viajes del cierre que se pueden traer a la liquidacion de un mes o que se sacaron de ella.
+
+  - **`apiConductores.moverDeMes(cuadroViajeId, d)`** · _método_
+    Pasa un viaje a la liquidacion de otro mes (el anterior o el siguiente; null = su mes).
+
+  - **`apiConductores.agregarTransferencia(cuadroViajeId, d)`** · _método_
+    Transferencia del gerente para completar el anticipo; devuelve el viaje como queda.
+
+  - **`apiConductores.borrarTransferencia(id)`** · _método_
+    Borra una transferencia del gerente; devuelve el viaje como queda.
+
+  - **`apiConductores.prestamos()`** · _método_
+    Prestamos.
+
+  - **`apiConductores.crearPrestamo(d)`** · _método_
+    Registra un prestamo.
+
+  - **`apiConductores.actualizarPrestamo(id, d)`** · _método_
+    Cambia un prestamo.
+
+  - **`apiConductores.borrarPrestamo(id)`** · _método_
+    Borra un prestamo.
+
+  - **`apiConductores.descontar(id, mes, valor)`** · _método_
+    Lo que se descuenta de un prestamo en un mes (vacio = no se descuenta).
+
+  - **`apiConductores.liquidacion(mes)`** · _método_
+    Liquidacion de cada conductor en un mes.
+
+  - **`apiConductores.pagar(empleadoId, mes, fechaPago, carro)`** · _método_
+    Marca pagada la liquidacion de un conductor.
+    Liquida al conductor; por carro: { vehiculoId, conPrestamos } (descontar ahi los prestamos del mes).
+
+  - **`apiConductores.quitarPago(empleadoId, mes, vehiculoId)`** · _método_
+    Quita la marca de pagada.
+
+- **`consultaDe(f)`** · _función_
+  Arma la consulta (?a=1&b=2) con los filtros que tienen valor.
+
+- **`apiControl`** · _módulo_
+  Control interno: bitacora de cambios, historial de un registro y papelera (solo acceso total).
+
+  - **`apiControl.estado()`** · _método_
+    Si la bitacora esta activa en la base (o por que no).
+
+  - **`apiControl.bitacora(f)`** · _método_
+    Los cambios con los filtros, los mas recientes primero.
+
+  - **`apiControl.historial(tabla, id)`** · _método_
+    Los cambios de un registro y de lo que cuelga de el.
+
+  - **`apiControl.papelera(f)`** · _método_
+    Lo borrado con los filtros.
+
+  - **`apiControl.restaurar(id)`** · _método_
+    Vuelve a crear un registro borrado (solo los simples).
+
+### `src/api/cuadro.ts`
+
+> API: Cuadro pagos y anticipos (backend src/cuadro.ts). Se reexporta desde api/cliente.ts.
 
 - **`apiCuadro`** · _módulo_
   Llamadas del cuadro pagos (/api/cuadro). Las que cambian algo devuelven el
@@ -939,224 +981,52 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   - **`apiCuadro.actualizarBomba(id, datos)`** · _método_
     Cambia nombre, ciudad o si esta activa; devuelve la lista.
 
-- **`apiSeguimiento`** · _módulo_
-  Llamadas de Seguimiento papeles, Cartera y la campana de seguimiento.
+### `src/api/cuentasPagar.ts`
 
-  - **`apiSeguimiento.alertas()`** · _método_
-    Alertas de papeles, facturacion y cartera.
+> API: Cuentas por pagar. Se reexporta desde api/cliente.ts.
 
-  - **`apiSeguimiento.papeles()`** · _método_
-    Viajes sin factura con su alerta.
+- **`apiCuentasPagar`** · _módulo_
+  Cuentas por pagar: proveedores, conceptos de retencion, facturas y pagos.
 
-  - **`apiSeguimiento.registrarPapeles(id, datos)`** · _método_
-    Registra lo que se supo de los papeles; devuelve el viaje del cuadro.
+  - **`apiCuentasPagar.opciones()`** · _método_
+    Conceptos de retencion y proveedores.
 
-  - **`apiSeguimiento.cartera(dueno)`** · _método_
-    Facturas por cobrar, totales por cliente y facturados sin datos (solo de un dueno, si se pide).
+  - **`apiCuentasPagar.facturas()`** · _método_
+    Facturas de proveedor con saldo y pagos.
 
-  - **`apiSeguimiento.anticiposEmpresas()`** · _método_
-    Viajes con anticipo que da la empresa y lo que debe cada cliente.
+  - **`apiCuentasPagar.crearFactura(d)`** · _método_
+    Registra una factura y su gasto.
 
-  - **`apiSeguimiento.terceros()`** · _método_
-    Viajes de vehiculos terceros con lo que se les paga, y el resumen por tercero.
+  - **`apiCuentasPagar.actualizarFactura(id, d)`** · _método_
+    Cambia la factura y su gasto.
 
-  - **`apiSeguimiento.rentabilidad()`** · _método_
-    Rentabilidad: todos los viajes no anulados con su grupo y lo que deja cada uno.
+  - **`apiCuentasPagar.anularFactura(id)`** · _método_
+    Anula una factura sin pagos y su gasto.
 
-  - **`apiSeguimiento.liquidacionesDuenos()`** · _método_
-    Liquidaciones a los duenos ya registradas.
+  - **`apiCuentasPagar.eliminarFactura(id)`** · _método_
+    Elimina la factura del todo, con su gasto y sus pagos (su mes debe estar abierto).
 
-  - **`apiSeguimiento.gastosDueno(grupo, desde, hasta)`** · _método_
-    Gastos de los carros de un grupo sin descontar al dueno, causados hasta la fecha de la liquidacion.
+  - **`apiCuentasPagar.pagos()`** · _método_
+    Pagos a proveedores.
 
-  - **`apiSeguimiento.registrarLiquidacionDueno(d)`** · _método_
-    Registra la liquidacion a un dueno: marca sus viajes como pagados y los gastos elegidos como descontados.
+  - **`apiCuentasPagar.registrarPago(d)`** · _método_
+    Registra un pago (abona a las facturas que se digan).
 
-  - **`apiSeguimiento.anularLiquidacionDueno(id)`** · _método_
-    Anula la ultima liquidacion de un grupo: sus viajes vuelven a sin pagar.
+  - **`apiCuentasPagar.actualizarPago(id, d)`** · _método_
+    Corrige un pago: fecha, forma, referencia, nota y a que facturas abona (empresa y proveedor no cambian).
 
-  - **`apiSeguimiento.excedentes()`** · _método_
-    Acuerdos de excedente con su control y las tarifas de la matriz.
+  - **`apiCuentasPagar.anularPago(id)`** · _método_
+    Anula un pago: sus facturas vuelven a quedar con saldo.
 
-  - **`apiSeguimiento.guardarAcuerdoExcedente(d)`** · _método_
-    Crea o cambia el acuerdo de un cliente.
+  - **`apiCuentasPagar.guardarProveedor(d, id)`** · _método_
+    Crea o cambia un proveedor.
 
-  - **`apiSeguimiento.matricesRentabilidad(fecha)`** · _método_
-    Matrices de la rentabilidad (comisiones y retenciones por cliente).
+  - **`apiCuentasPagar.guardarConcepto(d, id)`** · _método_
+    Crea o cambia un concepto de retencion.
 
-  - **`apiSeguimiento.guardarMatricesRentabilidad(d)`** · _método_
-    Guarda las matrices de la rentabilidad desde una fecha (los viajes anteriores conservan sus valores).
+### `src/api/gastos.ts`
 
-  - **`apiSeguimiento.parametrosRentabilidad()`** · _método_
-    El "% empresa" (carros de Transportes Lopez) y los despachos por tonelada (Cartones America).
-
-  - **`apiSeguimiento.guardarParametrosRentabilidad(d)`** · _método_
-    Cambia el "% empresa" y/o los despachos por tonelada (solo el rol total).
-
-  - **`apiSeguimiento.previaNombresTerceros(terceros)`** · _método_
-    Propone a que vehiculos se le pone cada nombre de la Matriz Terceros (no guarda).
-
-  - **`apiSeguimiento.importarNombresTerceros(terceros)`** · _método_
-    Pone los nombres de la matriz como titular de los vehiculos.
-
-  - **`apiSeguimiento.pagarTerceros(ids, fecha, cuentaCobro)`** · _método_
-    Se le pago al tercero esos viajes (con el numero de su cuenta de cobro, si se escribe).
-
-  - **`apiSeguimiento.pagarAnticiposEmpresa(ids, fecha)`** · _método_
-    La empresa pago el anticipo de esos viajes.
-
-  - **`apiSeguimiento.notasCredito(filtro)`** · _método_
-    Las notas credito (todas, o las de una factura).
-
-  - **`apiSeguimiento.agregarNotaCredito(d)`** · _método_
-    Registra la nota credito de una factura anulada.
-
-  - **`apiSeguimiento.borrarNotaCredito(id)`** · _método_
-    Borra una nota credito (si se digito mal).
-
-  - **`apiSeguimiento.anticiposCliente(facturaNumero, empresa)`** · _método_
-    Los anticipos del cliente de una factura (uno por transferencia).
-
-  - **`apiSeguimiento.agregarAnticipoCliente(facturaNumero, empresa, valor, fecha)`** · _método_
-    Registra un anticipo del cliente: valor y fecha en que transfirio.
-
-  - **`apiSeguimiento.borrarAnticipoCliente(id)`** · _método_
-    Borra un anticipo del cliente (si se digito mal).
-
-  - **`apiSeguimiento.previaCartera(facturas)`** · _método_
-    Propone como cargar las facturas del Excel "Cartera Total" (no guarda).
-
-  - **`apiSeguimiento.importarCartera(facturas)`** · _método_
-    Carga las facturas confirmadas.
-
-  - **`apiSeguimiento.guardarPlazo(datos)`** · _método_
-    Guarda el plazo y el contacto de cobro de un cliente; devuelve todos.
-
-  - **`apiSeguimiento.gestiones(facturaNumero, empresa)`** · _método_
-    Gestiones de cobro de una factura.
-
-  - **`apiSeguimiento.agregarGestion(datos)`** · _método_
-    Anota una gestion de cobro; devuelve las de esa factura.
-
-  - **`apiSeguimiento.registrarPago(facturaNumero, empresa, fecha)`** · _método_
-    Registra el pago de una factura (todos sus viajes).
-
-- **`apiPreoperacional`** · _módulo_
-  Inspeccion preoperacional de vehiculos.
-
-  - **`apiPreoperacional.listar()`** · _método_
-    Todas las inspecciones, las mas recientes primero.
-
-  - **`apiPreoperacional.pendientes()`** · _método_
-    Viajes con manifiesto sin inspeccion.
-
-  - **`apiPreoperacional.sugerido(d)`** · _método_
-    Respuestas sugeridas para un viaje (o una placa y conductor).
-
-  - **`apiPreoperacional.guardar(viajeId, respuestas)`** · _método_
-    Guarda una inspeccion (si el viaje ya tenia una, la reemplaza).
-
-  - **`apiPreoperacional.actualizar(id, viajeId, respuestas)`** · _método_
-    Corrige una inspeccion.
-
-  - **`apiPreoperacional.revisado(id)`** · _método_
-    La oficina reviso lo que reporto el conductor (quita el aviso).
-
-  - **`apiPreoperacional.borrar(id)`** · _método_
-    Borra una inspeccion.
-
-  - **`apiPreoperacional.importarBase(d)`** · _método_
-    Reemplaza la base de respuestas importada de la Matriz Control Integral.
-
-- **`apiCuentasRepuestos`** · _módulo_
-  Cuentas entre socios por repuestos (solo quien ve el reparto de los socios).
-
-  - **`apiCuentasRepuestos.ver()`** · _método_
-    Saldos, pagos y lo usado sin dueno.
-
-  - **`apiCuentasRepuestos.pagar(d)`** · _método_
-    Registra un pago entre socios.
-
-  - **`apiCuentasRepuestos.anular(id)`** · _método_
-    Anula un pago.
-
-- **`apiOrdenesCarga`** · _módulo_
-  Ordenes de carga: crear, mandar al conductor (con el preoperacional), enlace para el cliente y anular.
-
-  - **`apiOrdenesCarga.listar()`** · _método_
-    Las ultimas ordenes.
-
-  - **`apiOrdenesCarga.pendientes()`** · _método_
-    Las pendientes (sin manifiesto), para elegirlas al despachar.
-
-  - **`apiOrdenesCarga.crear(d)`** · _método_
-    Crea una orden.
-
-  - **`apiOrdenesCarga.editar(id, d)`** · _método_
-    Corrige una orden pendiente; si cambio el vehiculo o el conductor hay que volver a mandarla.
-
-  - **`apiOrdenesCarga.enviar(id, d)`** · _método_
-    Arma el mensaje de WhatsApp para el conductor: la orden y el enlace del preoperacional.
-
-  - **`apiOrdenesCarga.enlace(id)`** · _método_
-    El enlace publico de la orden (para el cliente).
-
-  - **`apiOrdenesCarga.anular(id)`** · _método_
-    Anula una orden pendiente.
-
-  - **`apiOrdenesCarga.urlDocumento(id)`** · _método_
-    La orden para leer o imprimir.
-
-- **`apiInventario`** · _módulo_
-  Inventario de mantenimiento: compras por lote, llantas y repuestos.
-
-  - **`apiInventario.todo()`** · _método_
-    Compras, llantas, salidas, vehiculos y socios.
-
-  - **`apiInventario.vehiculo(id)`** · _método_
-    Llantas montadas, repuestos usados y arreglos de un vehiculo, con su odometro.
-
-  - **`apiInventario.arreglo(d)`** · _método_
-    Registra un arreglo o servicio (cambio de aceite, taller...) sin repuestos del inventario.
-
-  - **`apiInventario.anularArreglo(id)`** · _método_
-    Anula un arreglo mal registrado.
-
-  - **`apiInventario.movimientos(id)`** · _método_
-    Historial de una llanta.
-
-  - **`apiInventario.comprar(d)`** · _método_
-    Registra una compra (si son llantas, SOFI las numera).
-
-  - **`apiInventario.editarCompra(id, d)`** · _método_
-    Corrige una compra (el tipo no cambia).
-
-  - **`apiInventario.anularCompra(id)`** · _método_
-    Anula una compra sin usar.
-
-  - **`apiInventario.montar(id, d)`** · _método_
-    Monta (o mueve) una llanta en una posicion de un vehiculo.
-
-  - **`apiInventario.desmontar(id, d)`** · _método_
-    Desmonta una llanta (queda disponible o de baja).
-
-  - **`apiInventario.baja(id, d)`** · _método_
-    Da de baja una llanta disponible.
-
-  - **`apiInventario.usar(d)`** · _método_
-    Usa repuestos de un lote en un vehiculo.
-
-  - **`apiInventario.anularSalida(id)`** · _método_
-    Anula una salida (el repuesto vuelve al lote).
-
-- **`apiVehiculos`** · _módulo_
-  Perfiles de los vehiculos.
-
-  - **`apiVehiculos.perfiles()`** · _método_
-    Todos los vehiculos de los socios y la flota propia.
-
-  - **`apiVehiculos.perfil(placa)`** · _método_
-    El perfil de un vehiculo (con sus ultimos 10 viajes).
+> API: Gastos, prorrateo y creditos (backend src/gastos.ts). Se reexporta desde api/cliente.ts.
 
 - **`apiGastos`** · _módulo_
   Libro de gastos, cierres de mes y creditos.
@@ -1263,6 +1133,155 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   - **`apiGastos.estadoRecurrente(id, activo, hasta)`** · _método_
     Termina o reactiva un recurrente.
 
+### `src/api/http.ts`
+
+> Peticiones a la API del backend: pedir (fetch con el manejo de errores y de
+> sesion vencida), get, post, put y del. Lo usan todos los archivos de api/.
+
+- **`ErrorApi`** · _clase_
+  Error con el cuerpo que devolvio el backend.
+
+  Importa conservarlo: cuando el RNDC rechaza un despacho, el backend responde
+  422 con el viaje completo adentro (mensajeError, codigoError, avisos). Si se
+  pierde ese cuerpo, la pantalla no puede explicar que paso.
+
+  - **`ErrorApi.constructor(mensaje, estado, cuerpo)`** · _método_
+    mensaje: texto para mostrar; estado: codigo HTTP (0 = sin conexion);
+    cuerpo: la respuesta completa del backend (por ejemplo el viaje con su error).
+
+- **`pedir(ruta, opciones)`** · _función_
+  Hace una peticion a la API (/api + ruta) y devuelve el JSON de respuesta.
+
+  Como funciona:
+  1. fetch con Content-Type JSON; la cookie de sesion la manda el navegador.
+  2. Sin conexion: ErrorApi con estado 0 y un mensaje claro.
+  3. Respuesta vacia (204): devuelve null.
+  4. Error HTTP: si es 401 por sesion vencida avisa a toda la aplicacion
+     (EVENTO_SESION_VENCIDA, vuelve el login) y lanza ErrorApi con el mensaje
+     del backend y el cuerpo completo.
+
+- **`get(ruta)`** · _función_
+  GET a la API.
+
+- **`post(ruta, datos)`** · _función_
+  POST a la API con el cuerpo en JSON.
+
+- **`put(ruta, datos)`** · _función_
+  PUT a la API con el cuerpo en JSON.
+
+- **`del(ruta)`** · _función_
+  DELETE a la API.
+
+### `src/api/importaciones.ts`
+
+> API: Carga inicial desde Excel: cartera y anticipos (backend src/importaciones.ts). Se reexporta desde api/cliente.ts.
+
+- **`apiSeguimiento`** · _módulo_
+  Llamadas de Seguimiento papeles, Cartera y la campana de seguimiento.
+
+  - **`apiSeguimiento.alertas()`** · _método_
+    Alertas de papeles, facturacion y cartera.
+
+  - **`apiSeguimiento.papeles()`** · _método_
+    Viajes sin factura con su alerta.
+
+  - **`apiSeguimiento.registrarPapeles(id, datos)`** · _método_
+    Registra lo que se supo de los papeles; devuelve el viaje del cuadro.
+
+  - **`apiSeguimiento.cartera(dueno)`** · _método_
+    Facturas por cobrar, totales por cliente y facturados sin datos (solo de un dueno, si se pide).
+
+  - **`apiSeguimiento.anticiposEmpresas()`** · _método_
+    Viajes con anticipo que da la empresa y lo que debe cada cliente.
+
+  - **`apiSeguimiento.terceros()`** · _método_
+    Viajes de vehiculos terceros con lo que se les paga, y el resumen por tercero.
+
+  - **`apiSeguimiento.rentabilidad()`** · _método_
+    Rentabilidad: todos los viajes no anulados con su grupo y lo que deja cada uno.
+
+  - **`apiSeguimiento.liquidacionesDuenos()`** · _método_
+    Liquidaciones a los duenos ya registradas.
+
+  - **`apiSeguimiento.gastosDueno(grupo, desde, hasta)`** · _método_
+    Gastos de los carros de un grupo sin descontar al dueno, causados hasta la fecha de la liquidacion.
+
+  - **`apiSeguimiento.registrarLiquidacionDueno(d)`** · _método_
+    Registra la liquidacion a un dueno: marca sus viajes como pagados y los gastos elegidos como descontados.
+
+  - **`apiSeguimiento.anularLiquidacionDueno(id)`** · _método_
+    Anula la ultima liquidacion de un grupo: sus viajes vuelven a sin pagar.
+
+  - **`apiSeguimiento.excedentes()`** · _método_
+    Acuerdos de excedente con su control y las tarifas de la matriz.
+
+  - **`apiSeguimiento.guardarAcuerdoExcedente(d)`** · _método_
+    Crea o cambia el acuerdo de un cliente.
+
+  - **`apiSeguimiento.matricesRentabilidad(fecha)`** · _método_
+    Matrices de la rentabilidad (comisiones y retenciones por cliente).
+
+  - **`apiSeguimiento.guardarMatricesRentabilidad(d)`** · _método_
+    Guarda las matrices de la rentabilidad desde una fecha (los viajes anteriores conservan sus valores).
+
+  - **`apiSeguimiento.parametrosRentabilidad()`** · _método_
+    El "% empresa" (carros de Transportes Lopez) y los despachos por tonelada (Cartones America).
+
+  - **`apiSeguimiento.guardarParametrosRentabilidad(d)`** · _método_
+    Cambia el "% empresa" y/o los despachos por tonelada (solo el rol total).
+
+  - **`apiSeguimiento.previaNombresTerceros(terceros)`** · _método_
+    Propone a que vehiculos se le pone cada nombre de la Matriz Terceros (no guarda).
+
+  - **`apiSeguimiento.importarNombresTerceros(terceros)`** · _método_
+    Pone los nombres de la matriz como titular de los vehiculos.
+
+  - **`apiSeguimiento.pagarTerceros(ids, fecha, cuentaCobro)`** · _método_
+    Se le pago al tercero esos viajes (con el numero de su cuenta de cobro, si se escribe).
+
+  - **`apiSeguimiento.pagarAnticiposEmpresa(ids, fecha)`** · _método_
+    La empresa pago el anticipo de esos viajes.
+
+  - **`apiSeguimiento.notasCredito(filtro)`** · _método_
+    Las notas credito (todas, o las de una factura).
+
+  - **`apiSeguimiento.agregarNotaCredito(d)`** · _método_
+    Registra la nota credito de una factura anulada.
+
+  - **`apiSeguimiento.borrarNotaCredito(id)`** · _método_
+    Borra una nota credito (si se digito mal).
+
+  - **`apiSeguimiento.anticiposCliente(facturaNumero, empresa)`** · _método_
+    Los anticipos del cliente de una factura (uno por transferencia).
+
+  - **`apiSeguimiento.agregarAnticipoCliente(facturaNumero, empresa, valor, fecha)`** · _método_
+    Registra un anticipo del cliente: valor y fecha en que transfirio.
+
+  - **`apiSeguimiento.borrarAnticipoCliente(id)`** · _método_
+    Borra un anticipo del cliente (si se digito mal).
+
+  - **`apiSeguimiento.previaCartera(facturas)`** · _método_
+    Propone como cargar las facturas del Excel "Cartera Total" (no guarda).
+
+  - **`apiSeguimiento.importarCartera(facturas)`** · _método_
+    Carga las facturas confirmadas.
+
+  - **`apiSeguimiento.guardarPlazo(datos)`** · _método_
+    Guarda el plazo y el contacto de cobro de un cliente; devuelve todos.
+
+  - **`apiSeguimiento.gestiones(facturaNumero, empresa)`** · _método_
+    Gestiones de cobro de una factura.
+
+  - **`apiSeguimiento.agregarGestion(datos)`** · _método_
+    Anota una gestion de cobro; devuelve las de esa factura.
+
+  - **`apiSeguimiento.registrarPago(facturaNumero, empresa, fecha)`** · _método_
+    Registra el pago de una factura (todos sus viajes).
+
+### `src/api/nomina.ts`
+
+> API: Empleados y nomina (backend src/nomina.ts). Se reexporta desde api/cliente.ts.
+
 - **`apiNomina`** · _módulo_
   Empleados, parametros y nominas.
 
@@ -1322,6 +1341,41 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 
   - **`apiNomina.viajesLinea(id, linea)`** · _método_
     Los viajes del sistema que suman el producido de una linea.
+
+### `src/api/preoperacional.ts`
+
+> API: Preoperacional. Se reexporta desde api/cliente.ts.
+
+- **`apiPreoperacional`** · _módulo_
+  Inspeccion preoperacional de vehiculos.
+
+  - **`apiPreoperacional.listar()`** · _método_
+    Todas las inspecciones, las mas recientes primero.
+
+  - **`apiPreoperacional.pendientes()`** · _método_
+    Viajes con manifiesto sin inspeccion.
+
+  - **`apiPreoperacional.sugerido(d)`** · _método_
+    Respuestas sugeridas para un viaje (o una placa y conductor).
+
+  - **`apiPreoperacional.guardar(viajeId, respuestas)`** · _método_
+    Guarda una inspeccion (si el viaje ya tenia una, la reemplaza).
+
+  - **`apiPreoperacional.actualizar(id, viajeId, respuestas)`** · _método_
+    Corrige una inspeccion.
+
+  - **`apiPreoperacional.revisado(id)`** · _método_
+    La oficina reviso lo que reporto el conductor (quita el aviso).
+
+  - **`apiPreoperacional.borrar(id)`** · _método_
+    Borra una inspeccion.
+
+  - **`apiPreoperacional.importarBase(d)`** · _método_
+    Reemplaza la base de respuestas importada de la Matriz Control Integral.
+
+### `src/api/utilidades.ts`
+
+> API: Rentabilidad y reparto a socios (backend src/utilidades.ts). Se reexporta desde api/cliente.ts.
 
 - **`apiUtilidades`** · _módulo_
   Rentabilidad y Reparto a socios: cascada, empresa, tendencia, fondos, reparto, participaciones y socios.
@@ -1401,129 +1455,99 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   - **`apiUtilidades.borrarPago(id)`** · _método_
     Borra un pago registrado por error.
 
-- **`apiConductores`** · _módulo_
-  Modulo Cuentas conductores.
+### `src/api/vehiculos.ts`
 
-  - **`apiConductores.fletes()`** · _método_
-    Matriz de fletes conductor.
+> API: Vehiculos: perfil, mantenimiento, inventario y ordenes de carga. Se reexporta desde api/cliente.ts.
 
-  - **`apiConductores.viajesSinTarifa()`** · _método_
-    Viajes de los ultimos 90 dias sin tarifa (no salen en la matriz ni tienen producido conductor), por cliente.
+- **`apiCuentasRepuestos`** · _módulo_
+  Cuentas entre socios por repuestos (solo quien ve el reparto de los socios).
 
-  - **`apiConductores.guardarFlete(d)`** · _método_
-    Guarda el flete conductor de una tarifa desde una fecha.
+  - **`apiCuentasRepuestos.ver()`** · _método_
+    Saldos, pagos y lo usado sin dueno.
 
-  - **`apiConductores.borrarFlete(id)`** · _método_
-    Borra un valor de la matriz.
+  - **`apiCuentasRepuestos.pagar(d)`** · _método_
+    Registra un pago entre socios.
 
-  - **`apiConductores.importarFletes(filas, aplicar)`** · _método_
-    Importa la matriz del Excel; sin aplicar solo dice cuales encontro.
+  - **`apiCuentasRepuestos.anular(id)`** · _método_
+    Anula un pago.
 
-  - **`apiConductores.viajes(mes)`** · _método_
-    Viajes de la flota propia de un mes con su producido conductor y su cuenta.
+- **`apiOrdenesCarga`** · _módulo_
+  Ordenes de carga: crear, mandar al conductor (con el preoperacional), enlace para el cliente y anular.
 
-  - **`apiConductores.guardarCuenta(cuadroViajeId, mes, d)`** · _método_
-    Guarda la cuenta de viaje de un viaje.
+  - **`apiOrdenesCarga.listar()`** · _método_
+    Las ultimas ordenes.
 
-  - **`apiConductores.borrarCuenta(cuadroViajeId)`** · _método_
-    Borra la cuenta de viaje (y su gasto del libro).
+  - **`apiOrdenesCarga.pendientes()`** · _método_
+    Las pendientes (sin manifiesto), para elegirlas al despachar.
 
-  - **`apiConductores.viajesCercanos(mes)`** · _método_
-    Viajes del cierre que se pueden traer a la liquidacion de un mes o que se sacaron de ella.
+  - **`apiOrdenesCarga.crear(d)`** · _método_
+    Crea una orden.
 
-  - **`apiConductores.moverDeMes(cuadroViajeId, d)`** · _método_
-    Pasa un viaje a la liquidacion de otro mes (el anterior o el siguiente; null = su mes).
+  - **`apiOrdenesCarga.editar(id, d)`** · _método_
+    Corrige una orden pendiente; si cambio el vehiculo o el conductor hay que volver a mandarla.
 
-  - **`apiConductores.agregarTransferencia(cuadroViajeId, d)`** · _método_
-    Transferencia del gerente para completar el anticipo; devuelve el viaje como queda.
+  - **`apiOrdenesCarga.enviar(id, d)`** · _método_
+    Arma el mensaje de WhatsApp para el conductor: la orden y el enlace del preoperacional.
 
-  - **`apiConductores.borrarTransferencia(id)`** · _método_
-    Borra una transferencia del gerente; devuelve el viaje como queda.
+  - **`apiOrdenesCarga.enlace(id)`** · _método_
+    El enlace publico de la orden (para el cliente).
 
-  - **`apiConductores.prestamos()`** · _método_
-    Prestamos.
+  - **`apiOrdenesCarga.anular(id)`** · _método_
+    Anula una orden pendiente.
 
-  - **`apiConductores.crearPrestamo(d)`** · _método_
-    Registra un prestamo.
+  - **`apiOrdenesCarga.urlDocumento(id)`** · _método_
+    La orden para leer o imprimir.
 
-  - **`apiConductores.actualizarPrestamo(id, d)`** · _método_
-    Cambia un prestamo.
+- **`apiInventario`** · _módulo_
+  Inventario de mantenimiento: compras por lote, llantas y repuestos.
 
-  - **`apiConductores.borrarPrestamo(id)`** · _método_
-    Borra un prestamo.
+  - **`apiInventario.todo()`** · _método_
+    Compras, llantas, salidas, vehiculos y socios.
 
-  - **`apiConductores.descontar(id, mes, valor)`** · _método_
-    Lo que se descuenta de un prestamo en un mes (vacio = no se descuenta).
+  - **`apiInventario.vehiculo(id)`** · _método_
+    Llantas montadas, repuestos usados y arreglos de un vehiculo, con su odometro.
 
-  - **`apiConductores.liquidacion(mes)`** · _método_
-    Liquidacion de cada conductor en un mes.
+  - **`apiInventario.arreglo(d)`** · _método_
+    Registra un arreglo o servicio (cambio de aceite, taller...) sin repuestos del inventario.
 
-  - **`apiConductores.pagar(empleadoId, mes, fechaPago, carro)`** · _método_
-    Marca pagada la liquidacion de un conductor.
-    Liquida al conductor; por carro: { vehiculoId, conPrestamos } (descontar ahi los prestamos del mes).
+  - **`apiInventario.anularArreglo(id)`** · _método_
+    Anula un arreglo mal registrado.
 
-  - **`apiConductores.quitarPago(empleadoId, mes, vehiculoId)`** · _método_
-    Quita la marca de pagada.
+  - **`apiInventario.movimientos(id)`** · _método_
+    Historial de una llanta.
 
-- **`consultaDe(f)`** · _función_
-  Arma la consulta (?a=1&b=2) con los filtros que tienen valor.
+  - **`apiInventario.comprar(d)`** · _método_
+    Registra una compra (si son llantas, SOFI las numera).
 
-- **`apiControl`** · _módulo_
-  Control interno: bitacora de cambios, historial de un registro y papelera (solo acceso total).
+  - **`apiInventario.editarCompra(id, d)`** · _método_
+    Corrige una compra (el tipo no cambia).
 
-  - **`apiControl.estado()`** · _método_
-    Si la bitacora esta activa en la base (o por que no).
+  - **`apiInventario.anularCompra(id)`** · _método_
+    Anula una compra sin usar.
 
-  - **`apiControl.bitacora(f)`** · _método_
-    Los cambios con los filtros, los mas recientes primero.
+  - **`apiInventario.montar(id, d)`** · _método_
+    Monta (o mueve) una llanta en una posicion de un vehiculo.
 
-  - **`apiControl.historial(tabla, id)`** · _método_
-    Los cambios de un registro y de lo que cuelga de el.
+  - **`apiInventario.desmontar(id, d)`** · _método_
+    Desmonta una llanta (queda disponible o de baja).
 
-  - **`apiControl.papelera(f)`** · _método_
-    Lo borrado con los filtros.
+  - **`apiInventario.baja(id, d)`** · _método_
+    Da de baja una llanta disponible.
 
-  - **`apiControl.restaurar(id)`** · _método_
-    Vuelve a crear un registro borrado (solo los simples).
+  - **`apiInventario.usar(d)`** · _método_
+    Usa repuestos de un lote en un vehiculo.
 
-- **`apiCuentasPagar`** · _módulo_
-  Cuentas por pagar: proveedores, conceptos de retencion, facturas y pagos.
+  - **`apiInventario.anularSalida(id)`** · _método_
+    Anula una salida (el repuesto vuelve al lote).
 
-  - **`apiCuentasPagar.opciones()`** · _método_
-    Conceptos de retencion y proveedores.
+- **`apiVehiculos`** · _módulo_
+  Perfiles de los vehiculos.
 
-  - **`apiCuentasPagar.facturas()`** · _método_
-    Facturas de proveedor con saldo y pagos.
+  - **`apiVehiculos.perfiles()`** · _método_
+    Todos los vehiculos de los socios y la flota propia.
 
-  - **`apiCuentasPagar.crearFactura(d)`** · _método_
-    Registra una factura y su gasto.
-
-  - **`apiCuentasPagar.actualizarFactura(id, d)`** · _método_
-    Cambia la factura y su gasto.
-
-  - **`apiCuentasPagar.anularFactura(id)`** · _método_
-    Anula una factura sin pagos y su gasto.
-
-  - **`apiCuentasPagar.eliminarFactura(id)`** · _método_
-    Elimina la factura del todo, con su gasto y sus pagos (su mes debe estar abierto).
-
-  - **`apiCuentasPagar.pagos()`** · _método_
-    Pagos a proveedores.
-
-  - **`apiCuentasPagar.registrarPago(d)`** · _método_
-    Registra un pago (abona a las facturas que se digan).
-
-  - **`apiCuentasPagar.actualizarPago(id, d)`** · _método_
-    Corrige un pago: fecha, forma, referencia, nota y a que facturas abona (empresa y proveedor no cambian).
-
-  - **`apiCuentasPagar.anularPago(id)`** · _método_
-    Anula un pago: sus facturas vuelven a quedar con saldo.
-
-  - **`apiCuentasPagar.guardarProveedor(d, id)`** · _método_
-    Crea o cambia un proveedor.
-
-  - **`apiCuentasPagar.guardarConcepto(d, id)`** · _método_
-    Crea o cambia un concepto de retencion.
+  - **`apiVehiculos.perfil(placa)`** · _método_
+    El perfil de un vehiculo (con sus ultimos 10 viajes).
 
 ### `src/componentes/AccesoGps.tsx`
 
@@ -1669,6 +1693,27 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   codigos DIVIPOLA empiezan por cero (05001000) y como numero lo perderian.
   `K` es ese tipo; TypeScript lo deduce de `obtenerId`, asi que los usos
   existentes con ids numericos no cambian.
+
+### `src/componentes/Confirmar.tsx`
+
+> Confirmacion con el estilo de SOFI, en lugar de window.confirm (que sale
+> gris, distinta en cada navegador y sin el estilo de la aplicacion).
+>
+> confirmar(mensaje) abre la ventana y devuelve una promesa: true con el boton
+> principal, false con "Cancelar", la X o Escape. El boton principal dice el
+> verbo de la pregunta ("¿Borrar el prestamo?" -> "Borrar") y sale en rojo si
+> borra, anula o quita algo. Enter acepta. <VentanaConfirmacion /> va una sola
+> vez (main.tsx); sin ella (pruebas) se usa window.confirm.
+
+- **`botonDe(mensaje)`** · _función_
+  El texto del boton: el primer verbo en infinitivo de la pregunta
+  ("¿Anular la factura...?" -> "Anular"); si no hay, "Aceptar".
+
+- **`confirmar(mensaje, opciones)`** · _función_
+  Pide confirmacion: true si acepta, false si cancela o cierra.
+
+- **`VentanaConfirmacion()`** · _componente React_
+  La ventana de las confirmaciones (una a la vez, en orden).
 
 ### `src/componentes/ContratoPropietario.tsx`
 
@@ -2032,7 +2077,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 ### `src/componentes/LeyendaColores.tsx`
 
 > Leyenda de los colores de las filas de un cuadro (ver
-> paginas/cuadro/colorFilas.ts): un cuadrito de cada color con lo que quiere
+> paginas/cobros/cuadro/colorFilas.ts): un cuadrito de cada color con lo que quiere
 > decir en ese cuadro.
 
 - **`LeyendaColores({...})`** · _componente React_
@@ -2406,9 +2451,6 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`inicioDia(dia)`** · _función_
   Inicio de un dia de Colombia (UTC-5, sin horario de verano).
 
-- **`hoyColombia()`** · _función_
-  Hoy en Colombia ("AAAA-MM-DD").
-
 - **`rangoDe(dia, horas)`** · _función_
   El rango pedido: un dia (hasta ahora si es hoy) o las ultimas horas.
 
@@ -2643,6 +2685,52 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`tarjetaGps(u, ahora)`** · _función_
   Tarjeta del carro al pasar el mouse por el mapa (HTML para Leaflet).
 
+### `src/formato.ts`
+
+> Formato para mostrar: pesos, fechas, meses y placas. Lo usa toda la
+> aplicacion (antes habia copias en varias pantallas); todo en hora de
+> Colombia.
+
+- **`aInputLocal(fecha)`** · _función_
+  Formato que entiende <input type="datetime-local">: YYYY-MM-DDTHH:mm.
+  Se arma con los componentes locales y no con toISOString(), que convierte a
+  UTC y en Colombia adelantaria el reloj cinco horas.
+
+- **`moneda(valor)`** · _función_
+  Valor en pesos con punto de miles (4.019.761); "-" sin valor.
+
+- **`fechaHora(valor)`** · _función_
+  Fecha para mostrar, en hora de Colombia.
+
+  Se fija la zona a proposito: el backend guarda y entrega en UTC, y dejar que
+  el navegador use la suya haria que un cargue de madrugada se viera con otra
+  fecha segun donde este el equipo.
+
+- **`fechaCorta(valor)`** · _función_
+  Para columnas DATE (vencimientos de SOAT, tecnomecanica, licencia...).
+
+  El backend las entrega como medianoche UTC ("2029-04-06T00:00:00.000Z").
+  soloFecha las pasa a hora de Bogota y quedaban UN DIA ANTES (05/04/2029).
+  Aqui se lee el dia tal cual, sin zona horaria.
+
+- **`hoyColombia()`** · _función_
+  Hoy en Colombia como "AAAA-MM-DD", para comparar contra columnas DATE.
+
+- **`soloFecha(valor)`** · _función_
+  Solo la fecha (DD/MM/AAAA) de un instante, en hora de Colombia; "-" sin valor.
+
+- **`nombreMes(mes)`** · _función_
+  "2026-11" -> "Noviembre de 2026".
+
+- **`mesAnterior(mes)`** · _función_
+  El mes anterior a "AAAA-MM": "2026-01" -> "2025-12".
+
+- **`mesSiguiente(mes)`** · _función_
+  El mes siguiente a "AAAA-MM": "2026-12" -> "2027-01".
+
+- **`placaConGuion(placa)`** · _función_
+  "SZP339" -> "SZP-339" (como va en la nota y en el cuadro).
+
 ### `src/ganchos/useContador.ts`
 
 > Cifra que "cuenta" hasta su valor al aparecer o al cambiar (Inicio y
@@ -2758,7 +2846,73 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`useTema()`** · _función_
   El modo que se ve y la preferencia; se vuelve a pintar cuando cambian (o cuando llega la hora).
 
-### `src/paginas/Catalogo.tsx`
+### `src/paginas/Login.tsx`
+
+> Pantalla de inicio de sesion y recuperacion de contrasena por codigo al correo.
+
+- **`Login()`** · _componente React_
+  Pantalla de inicio de sesion: email y contrasena.
+
+  Es un <form> de verdad (no botones sueltos): asi Enter envia, el navegador
+  ofrece guardar la contrasena y los gestores de claves la reconocen.
+
+- **`CampoClave({...})`** · _componente React_
+  Campo de contrasena con el boton del ojo para verla. El boton solo cambia el
+  `type` del input entre "password" y "text"; el valor es el mismo.
+
+- **`Recuperar({...})`** · _componente React_
+  Recuperar la contraseña en dos pasos: pedir un codigo al correo y luego,
+  con ese codigo, crear la contraseña nueva.
+
+### `src/paginas/admin/ControlInterno.tsx`
+
+> Control interno (solo acceso total): que se cambio en SOFI, quien y cuando.
+>
+> - Bitacora: cada creacion, cambio y borrado de lo sensible (viajes del
+>   cuadro, anticipos, bomba, cartera, notas credito, gastos, nomina,
+>   prestamos, socios, repartos, usuarios, vehiculos...), con el valor de antes
+>   y el de despues, quien lo hizo y desde que pantalla. Se filtra por fecha,
+>   por que, por usuario y por accion, y se descarga en Excel.
+> - Papelera: lo borrado, con todos sus datos. Lo simple (notas, anticipos
+>   del cliente, notas credito, pagos a socios, fletes conductor,
+>   participaciones) se puede restaurar; lo demas se borro con otros datos
+>   relacionados y queda para consultarlo.
+> Lo guarda la base (triggers), asi que tambien queda lo que hacen las
+> importaciones y los procesos automaticos ("Sistema").
+
+- **`haceDias(n)`** · _función_
+  Fecha "AAAA-MM-DD" de hace n dias.
+
+- **`ControlInterno()`** · _componente React_
+  Pantalla de Control interno.
+
+### `src/paginas/admin/Usuarios.tsx`
+
+> Pantalla Usuarios (solo el rol total): crear usuarios con su rol,
+> cambiarles el nombre o el rol, activarlos o desactivarlos y restablecer su
+> clave (temporal, por correo o en pantalla).
+
+- **`Usuarios()`** · _componente React_
+  Administracion de usuarios y sus roles: TOTAL (todo), ADMINISTRATIVO (lo
+  operativo sin cuentas de vehiculos) y MYC (RNDC y las cuentas de sus
+  vehiculos). Siempre queda al menos un usuario con acceso total.
+
+  Las contrasenas temporales las genera el servidor y se muestran UNA sola
+  vez: hay que copiarlas y entregarlas al usuario, que debera cambiarla en su
+  primer ingreso.
+
+- **`NuevoUsuario({...})`** · _componente React_
+  Ventana para crear un usuario con correo y nombre. Al crearlo devuelve como
+  se entrego la clave temporal (por correo o en pantalla).
+
+- **`CambiarNombre({...})`** · _componente React_
+  Ventana para cambiar el nombre de un usuario (el propio o el de otro).
+
+- **`ClaveTemporal({...})`** · _componente React_
+  Muestra UNA vez la clave temporal cuando no se envio por correo (con el
+  motivo, si lo hay), para dictarla o copiarla.
+
+### `src/paginas/catalogos/Catalogo.tsx`
 
 > Pantallas de catalogo: Flota (vehiculos, remolques, monitoreo),
 > Conductores, Clientes (terceros) y Configuracion (parametros de la
@@ -2844,7 +2998,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   Cambia en linea el proveedor de GPS de un vehiculo ya registrado. Es lo que
   permite completar la flota que ya estaba cargada sin reimportarla.
 
-### `src/paginas/ContratoTerceros.tsx`
+### `src/paginas/catalogos/ContratoTerceros.tsx`
 
 > Configuracion > Empresa: plantilla del contrato de transporte que firma el
 > propietario de cada vehiculo de tercero en cada cargue (ver
@@ -2856,48 +3010,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`ContratoTerceros()`** · _componente React_
   Editor de la plantilla del contrato con los terceros.
 
-### `src/paginas/Despacho.tsx`
-
-> Pantalla Despachar: asistente para expedir un viaje (remesas y manifiesto)
-> en el RNDC, y para corregir y reintentar un viaje fallido.
-
-- **`consecutivoRemesa(base, orden)`** · _función_
-  Consecutivo de cada remesa a partir del numero base del viaje.
-
-  Convencion de la empresa: la primera remesa lleva el numero tal cual (el
-  mismo del manifiesto) y las siguientes agregan una letra. Es la misma regla
-  que aplica el backend; aqui esta solo para mostrar la vista previa.
-
-- **`tiemposDePlantilla(p)`** · _función_
-  Tiempos pactados de una plantilla, para precargarlos en la carga (vacios si no hay plantilla).
-
-- **`tiemposCambiados(r, p)`** · _función_
-  Los tiempos que se mandan: solo los que se cambiaron frente a la plantilla
-  (los demas van vacios y el servidor usa los de la plantilla).
-
-- **`proximaHoraEnPunto()`** · _función_
-  Hoy, a la siguiente hora en punto. Es la cita de cargue mas frecuente.
-
-- **`filaVacia()`** · _función_
-  Carga nueva vacia: cargue en la proxima hora en punto y descargue un dia despues.
-
-- **`Despacho({...})`** · _componente React_
-  Pantalla Despachar: asistente de tres pasos para expedir un viaje.
-
-  1. Vehiculo y conductor (con el remolque y conductor habituales sugeridos),
-     o desde una orden de carga pendiente (llena vehiculo, conductor,
-     remolque, carga y cita; al expedir se junta con el viaje y con el
-     preoperacional que el conductor ya lleno). ?orden=N la deja elegida.
-  2. Cargas: una o varias remesas, cada una desde una plantilla, con citas y peso.
-  3. Valores: flete, anticipo y via con su piso SICETAC.
-  Al enviar, el backend expide las remesas y el manifiesto en el RNDC y la
-  pantalla muestra los documentos. Si se abre con ?viaje=N, carga un viaje
-  fallido completo para corregirlo y reintentarlo.
-
-- **`diasDesdeHoy(n)`** · _función_
-  "AAAA-MM-DD" de hoy + n dias, en hora de Colombia (para inputs type="date").
-
-### `src/paginas/DocumentosEmpresas.tsx`
+### `src/paginas/catalogos/DocumentosEmpresas.tsx`
 
 > Configuracion > Empresa: documentos con vencimiento de las dos empresas
 > (Transportes Lopez y M&C), como la camara de comercio, la habilitacion o
@@ -2913,374 +3026,218 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`DocumentosEmpresas()`** · _componente React_
   Lista y formulario de los documentos de las empresas.
 
-### `src/paginas/FormularioPlantilla.tsx`
+### `src/paginas/cobros/cargaExcel.ts`
 
-> Formulario para crear o editar una plantilla de viaje: terceros, ruta,
-> mercancia, tiempos pactados y valores.
-
-- **`partidaDe(codigo)`** · _función_
-  "004707" -> "4707": la lista trabaja con los 4 digitos.
-
-- **`FormularioPlantilla({...})`** · _componente React_
-  Crea o edita una plantilla.
-
-  Si llega `plantilla`, el formulario abre en modo edicion con sus valores.
-  El valor que recibe `useState(...)` solo se usa en el PRIMER render: por eso
-  basta con pasarle el dato de la plantilla ahi y no hace falta un useEffect
-  para "copiar" la plantilla al estado.
-
-- **`SelectorMunicipio({...})`** · _componente React_
-  Municipio con buscador por nombre, mas el codigo DIVIPOLA editable a mano.
-
-  Los dos controles escriben el MISMO estado (`valor`): elegir en la lista
-  llena el codigo, y escribir el codigo selecciona el municipio si esta en la
-  lista. El campo de codigo existe porque la lista puede no traer el municipio
-  que se necesita (por ejemplo, donde arranca un tramo en vacio).
-
-- **`SelectorTercero({...})`** · _componente React_
-  Lista desplegable para elegir un tercero (cliente, remitente o destinatario).
-
-### `src/paginas/Historial.tsx`
-
-> Pantalla RNDC: libro de consecutivos de manifiestos y remesas (con su Excel),
-> lista de despachos con las acciones de cada viaje e historial de los errores
-> del RNDC al despachar.
-
-- **`Historial()`** · _componente React_
-  Pantalla RNDC. Tres vistas: "Consecutivos manifiestos y remesas" (la de
-  entrada: una fila por remesa, como el libro de control, con su Excel),
-  "Viajes despachados" (uno por fila, con su estado, plazo del cumplido y
-  acciones: imprimir, cumplir, corregir y reintentar, anular) y "Errores del
-  RNDC" (cada rechazo al despachar, ver ErroresRndc.tsx). Clic en una fila
-  abre todo lo que se registro al despachar.
-
-- **`PlazoCumplido({...})`** · _componente React_
-  Dias habiles que quedan para cumplir, en la columna de estado.
-
-### `src/paginas/Login.tsx`
-
-> Pantalla de inicio de sesion y recuperacion de contrasena por codigo al correo.
-
-- **`Login()`** · _componente React_
-  Pantalla de inicio de sesion: email y contrasena.
-
-  Es un <form> de verdad (no botones sueltos): asi Enter envia, el navegador
-  ofrece guardar la contrasena y los gestores de claves la reconocen.
-
-- **`CampoClave({...})`** · _componente React_
-  Campo de contrasena con el boton del ojo para verla. El boton solo cambia el
-  `type` del input entre "password" y "text"; el valor es el mismo.
-
-- **`Recuperar({...})`** · _componente React_
-  Recuperar la contraseña en dos pasos: pedir un codigo al correo y luego,
-  con ese codigo, crear la contraseña nueva.
-
-### `src/paginas/OrdenesCarga.tsx`
-
-> Operacion > Ordenes de carga (30/12/2026).
+> Lectura de los Excel de la carga inicial: "Cartera Total" (facturas
+> pendientes con su valor por placa), la hoja de anticipos de las EDS y los
+> nombres de los terceros de la "Matriz Terceros" y el Excel de pagos de
+> meses anteriores ("PAGOS LOPEZ", una hoja por mes).
 >
-> Antes del manifiesto se asigna un vehiculo y un conductor a un lugar de
-> cargue con su cita. La carga (plantilla: cliente y destino) es opcional:
-> en sitios que cargan para varios clientes se sabe solo al salir, y en el
-> despacho todo se puede cambiar. La orden es un
-> documento que dice que el vehiculo lo envia la empresa y a donde va a
-> cargar: se le manda al conductor por WhatsApp junto con el enlace del
-> preoperacional (asi lo hace antes de salir, con el carro quieto) y su
-> enlace se le puede pasar al cliente para que verifique el vehiculo.
-> "Despachar" abre el despacho con la orden elegida; al expedir, el
-> preoperacional queda como el del viaje y el manifiesto sale sin bloqueo.
-> Si ese manifiesto falla o se anula, la orden vuelve a pendientes. Una
-> pendiente de mas de 3 dias queda "vencida" (ya no se junta sola). La orden
-> nueva se arma como la ultima del vehiculo (lugar, carga y remolque).
-> "Editar" corrige una pendiente con la misma ventana; si cambia el vehiculo
-> o el conductor, la revision y el enlace anteriores se sueltan y se vuelve a
-> mandar al conductor nuevo.
+> leerHojas convierte el archivo en tablas de valores (con exceljs, cargado
+> solo cuando se usa); carteraDesdeFilas y anticiposDesdeFilas no dependen de
+> exceljs y se prueban aparte (cargaExcel.test.ts).
 
-- **`cita(c)`** · _función_
-  "2026-12-31 14:30" -> "31/12 2:30 p. m.".
+- **`leerHojas(archivo)`** · _función_
+  Lee todas las hojas del archivo. Las formulas llegan con su resultado.
 
-- **`preop(o)`** · _función_
-  Como va el preoperacional de la orden.
+- **`titulo(v)`** · _función_
+  Titulo de columna comparable: mayusculas, sin tildes, espacios simples.
 
-- **`OrdenesCarga()`** · _componente React_
-  Pagina del modulo.
+- **`fechaCelda(v)`** · _función_
+  Fecha de una celda como "AAAA-MM-DD" (exceljs da Date en UTC); null si no es fecha.
 
-- **`NuevaOrden({...})`** · _componente React_
-  Crear una orden: vehiculo (con su conductor y remolque habituales), la carga y la cita.
+- **`numeroCelda(v)`** · _función_
+  Numero de una celda: acepta texto con comas de miles ("3,000,000.00 ").
 
-- **`MandarOrden({...})`** · _componente React_
-  Mandar la orden al conductor por WhatsApp (con el enlace del preoperacional si aun no lo ha llenado).
+- **`placaDe(v)`** · _función_
+  Placa de un titulo de columna ("SWO-594" o "SWO594") sin guion; null si no es placa.
 
-### `src/paginas/Plantillas.tsx`
+- **`filaTitulos(filas, requeridos)`** · _función_
+  Busca la fila de titulos: la primera que tiene todas las columnas pedidas.
 
-> Pantalla Plantillas: lista de plantillas de viaje y actualizacion de tarifas por ruta.
+- **`carteraDesdeFilas(filas)`** · _función_
+  Facturas pendientes de la hoja "Cartera Total": una por fila con fecha y
+  numero de factura. Las columnas de placas (SWO-594, SRO-029...) traen el
+  valor de cada placa; "Valor Factura" es lo que debe el cliente (placas
+  menos su anticipo). Se ignoran las filas de totales por dueno y por placa.
 
-- **`Plantillas()`** · _componente React_
-  Pantalla Plantillas: lista de plantillas de viaje (nombre, ruta,
-  contratante, mercancia y tarifa); crear, editar y eliminar (desactivar), y
-  actualizar tarifas por ruta.
+- **`anticiposDesdeFilas(filas)`** · _función_
+  Anticipos de la hoja de las EDS: una fila por anticipo con fecha y placa.
+  Columnas por titulo: FECHA ANTICIPO, PLACA, EMPRESA PROV (cliente del
+  viaje), EFECTIVO, COMBUST., GALONES, DESC., EDS, N° FACTURA, FECHA FACTURA
+  y FECHA DE PAGO (a la bomba).
 
-- **`ModalTarifas({...})`** · _componente React_
-  Actualizacion masiva de tarifas por ruta.
+- **`placasEn(v)`** · _función_
+  Placas que aparecen en un texto ("UYX-813- ZAP-745" -> UYX813, ZAP745).
 
-  Va en dos tiempos a proposito: primero se elige la ruta, luego se MUESTRA que
-  plantillas se van a tocar, y solo despues aparece el campo del nuevo valor.
-  Saltarse la previsualizacion es como se le cambia sin querer la tarifa a un
-  cliente con precio negociado.
+- **`limpiarNombreTercero(v)`** · _función_
+  Nombre del titular escrito en la matriz, sin la cedula que a veces lo
+  acompana: "JAMES C.C 80.163.499" -> "JAMES". Espacios simples.
 
-### `src/paginas/Usuarios.tsx`
+- **`tercerosDesdeHojas(hojas)`** · _función_
+  Nombres de los terceros de la "Matriz Terceros" (una hoja por tercero). En
+  la fila 1 de cada hoja va el nombre, a veces la cedula ("CC 4.414.451" o un
+  numero) y la placa; las placas tambien salen del nombre de la hoja y de la
+  columna PLACA de los viajes. Las hojas repetidas ("(2)", "(3)") se juntan
+  por nombre. Se saltan las hojas sin nombre arriba (Empaques-Celso empieza
+  con los titulos).
 
-> Pantalla Usuarios (solo el rol total): crear usuarios con su rol,
-> cambiarles el nombre o el rol, activarlos o desactivarlos y restablecer su
-> clave (temporal, por correo o en pantalla).
+- **`pesosCelda(v)`** · _función_
+  Pesos de una celda: numero, o texto con puntos de miles y signo ("$5.396.000 ").
 
-- **`Usuarios()`** · _componente React_
-  Administracion de usuarios y sus roles: TOTAL (todo), ADMINISTRATIVO (lo
-  operativo sin cuentas de vehiculos) y MYC (RNDC y las cuentas de sus
-  vehiculos). Siempre queda al menos un usuario con acceso total.
+- **`fechaUltima(v)`** · _función_
+  Fecha de una celda; si trae varias ("11/03/2026 25/03/2026"), la ultima. Acepta dd/mm/aaaa.
 
-  Las contrasenas temporales las genera el servidor y se muestran UNA sola
-  vez: hay que copiarlas y entregarlas al usuario, que debera cambiarla en su
-  primer ingreso.
+- **`clientePagos(v)`** · _función_
+  Cliente sin los pesos que trae el Excel ("CORAME 33,725" -> "CARTONES AMERICA";
+  "PLECARTON 14,890 / CARTON CAJAS 15,107" -> "PLECARTON / CARTON CAJAS").
 
-- **`NuevoUsuario({...})`** · _componente React_
-  Ventana para crear un usuario con correo y nombre. Al crearlo devuelve como
-  se entrego la clave temporal (por correo o en pantalla).
+- **`pesoPagos(columna, empresa)`** · _función_
+  Peso en kg: el de la columna (toneladas si es menor a 1.000) o la suma de los pesos escritos junto al cliente ("CORAME 33,725").
 
-- **`CambiarNombre({...})`** · _componente React_
-  Ventana para cambiar el nombre de un usuario (el propio o el de otro).
+- **`pagosDesdeHojas(hojas)`** · _función_
+  Viajes del Excel de pagos: una hoja por mes ("ENE 26", "FEB 26"...; las
+  demas, como "CORAME", se ignoran). De enero a abril trae el anticipo de la
+  empresa en su columna y la bomba aparte; desde mayo, solo el anticipo de la
+  bomba y el peso de la remision. Las columnas se buscan por su titulo (en
+  cualquier orden). Sin fecha o sin placa, la fila no cuenta.
 
-- **`ClaveTemporal({...})`** · _componente React_
-  Muestra UNA vez la clave temporal cuando no se envio por correo (con el
-  motivo, si lo hay), para dictarla o copiarla.
+### `src/paginas/cobros/cartera/AnticiposEmpresas.tsx`
 
-### `src/paginas/conductores/CuentasViaje.tsx`
-
-> Cuentas de viaje, por vehiculo: arriba cada carro de la flota propia con
-> sus viajes del mes, lo gastado y el saldo con el conductor (clic para ver
-> solo ese carro); abajo sus viajes con su producido conductor y su hoja de
-> gastos (la que llena el conductor). El rol total filtra por empresa (Lopez
-> o M&C) para las cuentas de cada dueno; M&C solo ve sus carros. Clic en un viaje
-> abre la hoja: lo que recibio (anticipo de la bomba y transferencia, del
-> Cuadro pagos, y las transferencias del gerente que se agregan aqui para
-> completar el anticipo) y lo que gasto por concepto. El rojo de cada viaje es
-> gastos - lo recibido (como en el cuadro SWK-973). El ACPM sale del combustible del
-> anticipo y se puede corregir. Al guardar, los gastos quedan en el libro de
-> gastos (gasto del vehiculo) y en Utilidades el viaje cuenta lo gastado.
-
-- **`Saldo({...})`** · _componente React_
-  Saldo con su color: verde si se le debe al conductor, rojo si el debe.
-
-- **`porVehiculo(viajes)`** · _función_
-  Resumen de cada vehiculo (por placa), en orden de placa.
-
-- **`CuentasViaje({...})`** · _componente React_
-  Cuentas de viaje del mes, por vehiculo.
-
-- **`FormularioCuenta({...})`** · _componente React_
-  La hoja de cuenta de un viaje.
-
-### `src/paginas/conductores/FletesConductor.tsx`
-
-> Matriz de fletes conductor: para cada tarifa de la matriz de fletes de la
-> empresa (la misma con que se cobra el viaje), lo que vale el viaje para el
-> conductor (por tonelada o fijo), con su vigencia. Con ella se calcula el
-> producido conductor de cada viaje. Solo se ve en este modulo. Se puede
-> cargar del Excel (hoja con el bloque "FLETES CONDUCTOR", como TABLAS de
-> SWK-973): cada nombre se busca entre las tarifas de la empresa.
-
-- **`valorTexto(valor, tipo)`** · _función_
-  Valor de la matriz como texto ("4.200.000 fijo" / "100.000 por ton" / "200.000 integro").
-
-- **`FletesConductor()`** · _componente React_
-  La matriz de fletes conductor.
-
-- **`VentanaAgregar({...})`** · _componente React_
-  Agregar un flete conductor a mano: se busca la tarifa (cliente y ruta) entre
-  las de la matriz de la empresa y se abre su ventana para ponerle el valor.
-
-- **`VentanaFlete({...})`** · _componente React_
-  El flete conductor de una tarifa: historial y nuevo valor desde una fecha.
-
-- **`VentanaImportar({...})`** · _componente React_
-  Importar la matriz del Excel: lee el bloque "FLETES CONDUCTOR", muestra cuales encontro y las guarda.
-
-### `src/paginas/conductores/Liquidacion.tsx`
-
-> Liquidacion de los conductores del mes (la que hace el gerente general):
-> por conductor, el producido conductor de sus viajes (sobre el que van el %
-> salarial y el de viaticos), lo de la nomina (sueldo, % y salud y pension),
-> el rojo de sus cuentas de viaje y lo que se descuenta de sus prestamos.
-> Total a pagar = neto de la nomina + rojo - prestamos.
+> Anticipos que dan las empresas (clientes) en sus viajes: los del Zorro
+> (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje; 2.200.000 por
+> defecto), Aburra Limpio, Villapapel y los viajes sin manifiesto (salvo urbanos). Aqui se registra cuanto dio cada
+> empresa y cuando lo pago, y se ve lo que debe cada una.
 >
-> No espera la nomina: si la del mes aun no existe, SOFI hace el calculo
-> provisional con las mismas reglas (ver nomina.provisional en el backend).
-> "Liquidar" guarda la fecha en que el gerente lo liquida, aparte de la
-> nomina. La "Hoja para el conductor" es lo que se le envia: sus viajes con
-> anticipo, gastos y rojo, y el resumen (la parte gris del cuadro SWK-973);
-> se imprime o se guarda en PDF. Una liquidacion hecha se muestra como quedo
-> (la foto guardada), y sus cuentas de viaje y prestamos de ese mes no cambian
-> sin quitarla antes.
+> Solo el Zorro abona el anticipo a la bomba: esos se ven en Anticipos
+> (destino "BOMBA"). Los demas nos lo pagan a nosotros y no tocan la bomba:
+> se ven en Cartera (destino "NOSOTROS").
+
+- **`motivo(f)`** · _función_
+  Por que el viaje lleva anticipo de la empresa.
+
+- **`AnticiposEmpresas({...})`** · _componente React_
+  Vista completa: totales, lo que debe cada empresa (con "registrar pago" de
+  todos sus anticipos) y los viajes. Clic en un viaje abre su anticipo. Con
+  `abrirViaje` abre de una ese viaje (desde la alerta de la campana).
+
+- **`EditarAnticipo({...})`** · _componente React_
+  El anticipo de un viaje: valor, fecha de pago o "no aplica".
+
+- **`PagarEmpresa({...})`** · _componente React_
+  Registra el pago de todos los anticipos por cobrar de una empresa.
+
+### `src/paginas/cobros/cartera/Cartera.tsx`
+
+> Pantalla Cartera: todo lo que los clientes le deben a la empresa. Cada
+> factura con numero y fecha entra aqui sola (desde el cuadro pagos) hasta
+> que se registra la fecha pago factura. Tambien los saldos de antes de
+> septiembre cargados sin viaje, y se puede ver solo lo de un dueno. Vence en la fecha pago cliente (o, si
+> no esta escrita, a los dias de credito del cliente); pasada, avisa para
+> llamar y cobrar.
 >
-> Viajes entre meses: "Quitar de este mes" saca un viaje que ya se le pago el
-> mes anterior (por ejemplo el 28/10, que antes del corte del 27 al 26 entro
-> en octubre) o lo pasa a otro mes; "Traer viajes" trae a este mes cualquier
-> viaje del mes anterior o del siguiente (los que no se pueden, con la razon);
-> "Salieron de este mes" muestra los que se pasaron a otro, con "Devolver".
+> Notas credito: cada factura anulada se reemplaza con una nota credito
+> (consecutivo, fecha y la factura que la reemplaza). Se registra desde el
+> detalle de la factura y todas quedan en la pestana Notas credito, con su
+> reporte (ver NotasCredito.tsx).
+
+- **`totalFactura(f)`** · _función_
+  Lo que debe el cliente en total (sin filtro por dueno).
+
+- **`textoVencimiento(f)`** · _función_
+  "Vencida hace 12 dias", "Vence hoy", "Vence en 8 dias".
+
+- **`Cartera()`** · _componente React_
+  Cartera: totales, edades por cliente y facturas por cobrar. Clic en una
+  factura abre sus viajes, las gestiones de cobro y el registro del pago.
+  Abre directo una factura con ?factura=<numero>&empresa=<cliente>.
+
+- **`DetalleFactura({...})`** · _componente React_
+  Una factura por cobrar: sus viajes, el contacto de cobro del cliente, las
+  gestiones (con la fecha que prometio pagar) y el registro del pago.
+
+- **`PlazosClientes({...})`** · _componente React_
+  Plazo de credito y contacto de cobro de cada cliente. Se listan los
+  clientes con plazo guardado y los que tienen facturas por cobrar; los que no
+  tienen plazo usan 30 dias.
+
+### `src/paginas/cobros/cartera/ImportarCartera.tsx`
+
+> Carga inicial de la cartera desde el Excel "Cartera Total" (una sola vez).
 >
-> Los conductores sin viajes en el mes tambien salen (para traerles viajes),
-> al final y en gris; no suman al total a pagar mientras no se liquiden.
+> 1. Se elige el archivo; el navegador lee las facturas pendientes.
+> 2. El servidor propone como cargar cada una: las de antes de septiembre
+>    como saldo sin viaje; las de septiembre en adelante ligadas a sus viajes
+>    del cuadro pagos (el viaje de cada placa).
+> 3. Se revisan las dudosas (cliente distinto, varios viajes posibles, placa
+>    sin viajes) y se confirma. Reimportar no duplica.
 
-- **`Liquidacion({...})`** · _componente React_
-  Liquidacion de todos los conductores de un mes.
+- **`etiquetaViaje(c)`** · _función_
+  Texto de un viaje del cuadro para la lista.
 
-- **`Razon({...})`** · _componente React_
-  Por que no se puede mover un viaje: en varias lineas y con el nombre del mes (el servidor manda "2026-11").
+- **`ImportarCartera({...})`** · _componente React_
+  Ventana de la carga de cartera: leer el Excel, revisar cada factura y cargar.
 
-- **`sinViajes(c)`** · _función_
-  Sin viajes en el mes y sin liquidar: sale al final, en gris, y no suma al total.
+- **`FilasFactura({...})`** · _componente React_
+  Las filas de una factura: su cabecera (modo) y una linea por placa.
 
-- **`intentar(accion, fn)`** · _función_
-  Corre un cambio con accion (que recarga) y devuelve el error, o null si
-  salio bien: para mostrarlo dentro de una ventana (el aviso de la pagina
-  queda detras de ella).
+### `src/paginas/cobros/cartera/NotasCredito.tsx`
 
-- **`Renglon({...})`** · _componente React_
-  Un renglon del desglose.
+> Notas credito (Cartera > Notas credito): por ley, cada factura anulada se
+> reemplaza con una nota credito. Aqui estan todas, con su consecutivo,
+> fecha, cliente, la factura que anulan y la que la reemplaza, para
+> consultarlas y descargar el reporte en Excel. Tambien se registran (para
+> una factura que ya no este en la cartera) y se borran si se digitaron mal.
+> Desde el detalle de una factura de la cartera se registra la suya. La
+> factura con nota credito sale de la cartera: se entiende que otra la
+> reemplazo.
 
-- **`DetalleLiquidacion({...})`** · _componente React_
-  El desglose de la liquidacion de un conductor, sus prestamos y sus viajes.
+- **`FormularioNotaCredito({...})`** · _componente React_
+  Formulario de una nota credito. Con factura (desde la cartera), el cliente y la factura anulada ya vienen.
 
-- **`mesVecino(mes, paso)`** · _función_
-  Mes anterior o siguiente ("AAAA-MM").
+- **`NotasDeFactura({...})`** · _componente React_
+  Las notas credito de una factura de la cartera (en su detalle), con el formulario para registrar la suya.
 
-- **`QuitarDelMes({...})`** · _componente React_
-  Saca un viaje de la liquidacion de este mes: al mes anterior (si ya esta
-  liquidado, ya se le pago ahi y no se le vuelve a pagar; si no, entra a esa
-  liquidacion y se le paga ahi) o al siguiente. Con una nota del porque; si no
-  se puede, el aviso sale en la ventana.
+- **`BorrarNota({...})`** · _componente React_
+  Boton para borrar una nota credito (si se digito mal).
 
-- **`TraerViajes({...})`** · _componente React_
-  Viajes del conductor del mes anterior y del siguiente que cuentan en otro
-  mes, por mes: "Traer aqui" los pasa a la liquidacion de este mes. Los que no
-  se pueden (la liquidacion de donde salen ya esta hecha) salen con la razon;
-  si algo falla, el aviso sale en la ventana.
+- **`NotasCredito()`** · _componente React_
+  La pestana de las notas credito: todas, con su reporte en Excel.
 
-- **`LiquidacionPorCarro({...})`** · _componente React_
-  Liquidacion por carro de un conductor que manejo varios en el mes: cada
-  dueno paga lo de su carro: sus viajes con cuenta (su % y su rojo); lo fijo
-  de la nomina se reparte por los dias de cada carro. Los prestamos del mes se
-  descuentan en el carro que se elija (si no, en el ultimo que se liquide).
+### `src/paginas/cobros/cartera/Papeles.tsx`
 
-- **`HojaConductor({...})`** · _componente React_
-  La hoja que se le envia al conductor (la parte gris del cuadro SWK-973):
-  sus viajes con el flete conductor, lo que recibio (anticipos y
-  transferencias), lo que gasto y el rojo; y el resumen de su liquidacion: el
-  %, el rojo, el sueldo, el seguro (salud y pension), los prestamos y el total.
-  Abajo, "DEBE": cada prestamo que le queda pendiente (concepto y valor),
-  se le haya descontado algo este mes o no.
-  "Imprimir" la imprime o la guarda en PDF (solo la hoja, en blanco y negro).
+> Seguimiento de papeles (ventana del Cuadro pagos): los viajes que ya descargaron y aun no
+> estan facturados. Muestra donde estan los papeles, quien los tiene, si
+> estan completos y a que conductores hay que llamar hoy (sobre todo en
+> CORAME / Cartones America).
 
-- **`FilaPrestamo({...})`** · _componente React_
-  Un prestamo: saldo y cuanto se descuenta este mes (vacio = no se descuenta).
+- **`diasDescargue(f)`** · _función_
+  Dias desde el descargue (null si no hay fecha o aun no llega).
 
-### `src/paginas/conductores/LiquidacionConductores.tsx`
+- **`alertaDe(f)`** · _función_
+  La alerta mas grave del viaje (papeles o facturacion).
 
-> Pantalla Cuentas conductores: las cuentas de viaje de cada vehiculo de la
-> flota propia y la liquidacion de sus conductores, mes a mes. Solo el rol
-> total y M&C (M&C solo ve sus vehiculos; el rol total filtra por empresa,
-> Lopez o M&C, para llevar las cuentas de cada dueno).
->
-> La cuenta de cada vehiculo (el cuadro SWK-973) esta en Rentabilidad.
-> - Cuentas de viaje: por vehiculo, la hoja de gastos de cada viaje (ver
->   CuentasViaje.tsx).
-> - Liquidacion: por conductor, el producido conductor de sus viajes, lo de
->   la nomina, el saldo de sus cuentas de viaje y los prestamos; el total a
->   pagar y la marca de pagado (ver Liquidacion.tsx).
-> - Prestamos: monto, saldo y lo descontado cada mes (ver Prestamos.tsx).
-> - Fletes conductor: la matriz con que se calcula el producido conductor
->   (ver FletesConductor.tsx). Solo se ve aqui.
+- **`motivosDe(f)`** · _función_
+  Motivos de las dos alertas juntos.
 
-- **`LiquidacionConductores()`** · _componente React_
-  Pantalla del modulo.
+- **`descargado(f)`** · _función_
+  Ya descargo: los papeles salieron de "en ruta" o paso la fecha de descargue.
 
-### `src/paginas/conductores/Prestamos.tsx`
+- **`listos(f)`** · _función_
+  Papeles listos para facturar: "listo para facturar" o, en CORAME, ya radicados.
 
-> Prestamos a los empleados: el monto, la cuota sugerida y lo descontado mes
-> a mes, con su saldo. Cada mes se decide si se descuenta y cuanto (aqui, en
-> la liquidacion del conductor o en la nomina: es el mismo dato).
+- **`Papeles({...})`** · _componente React_
+  Seguimiento de papeles (se abre como ventana desde el Cuadro pagos): clic en
+  un viaje abre "Registrar seguimiento" para anotar lo que dijo el conductor.
+  `viajeInicial` (id del cuadro) abre directo ese viaje: asi llegan las
+  alertas de la campana. `alCambiarCuadro` refresca el cuadro pagos de atras.
 
-- **`Prestamos({...})`** · _componente React_
-  Lista de prestamos.
+- **`RegistrarPapeles({...})`** · _componente React_
+  Ventana para registrar lo que se supo de los papeles (normalmente al
+  llamar al conductor): donde estan, quien los tiene, si estan completos,
+  que falta y una nota. Guardar apaga la alerta de "comunicarse" por hoy.
 
-- **`FormularioPrestamo({...})`** · _componente React_
-  Registrar o cambiar un prestamo.
-
-### `src/paginas/conductores/calculos.ts`
-
-> Calculos del modulo Conductores en el navegador (los mismos de
-> backend/src/calculoConductores.ts, para ver el resultado mientras se
-> escribe) y lectura de la matriz de fletes conductor desde el Excel.
-
-- **`c2(v)`** · _función_
-  Centavos exactos.
-
-- **`numero(v)`** · _función_
-  Numero de un campo (vacio = 0).
-
-- **`totalesCuenta(valores, combustible, recibido)`** · _función_
-  Totales de la cuenta de viaje mientras se escribe: el ACPM vacio es el
-  combustible de los anticipos; el saldo es gastos - lo recibido (positivo:
-  se le debe al conductor; negativo: el conductor debe).
-
-- **`textoSaldo(saldo)`** · _función_
-  Texto del saldo con el conductor.
-
-- **`texto(v)`** · _función_
-  Texto de una celda para comparar encabezados.
-
-- **`fecha(v)`** · _función_
-  Fecha de una celda (Date o "AAAA-MM-DD") en "AAAA-MM-DD", o null.
-
-- **`leerMatrizConductor(filas)`** · _función_
-  La matriz de fletes conductor de una hoja (filas x columnas, como el Excel
-  "SWK-973" hoja TABLAS): busca el titulo "FLETES CONDUCTOR", toma los
-  encabezados de la fila de abajo (EMPRESA, VALOR, FECHA VIGENCIA, TIPO) y lee
-  las filas hasta la primera sin nombre. Sin ese titulo, busca directamente
-  una fila con EMPRESA y VALOR. Devuelve [] si no la encuentra.
-
-- **`mesAnterior(mes)`** · _función_
-  "2026-11" -> "2026-10".
-
-- **`periodoConductores(mes)`** · _función_
-  Fechas del periodo de un mes ("AAAA-MM"), para mostrarlas.
-
-- **`textoPeriodo(mes)`** · _función_
-  "del 27/10 al 26/11"
-
-### `src/paginas/control/ControlInterno.tsx`
-
-> Control interno (solo acceso total): que se cambio en SOFI, quien y cuando.
->
-> - Bitacora: cada creacion, cambio y borrado de lo sensible (viajes del
->   cuadro, anticipos, bomba, cartera, notas credito, gastos, nomina,
->   prestamos, socios, repartos, usuarios, vehiculos...), con el valor de antes
->   y el de despues, quien lo hizo y desde que pantalla. Se filtra por fecha,
->   por que, por usuario y por accion, y se descarga en Excel.
-> - Papelera: lo borrado, con todos sus datos. Lo simple (notas, anticipos
->   del cliente, notas credito, pagos a socios, fletes conductor,
->   participaciones) se puede restaurar; lo demas se borro con otros datos
->   relacionados y queda para consultarlo.
-> Lo guarda la base (triggers), asi que tambien queda lo que hacen las
-> importaciones y los procesos automaticos ("Sistema").
-
-- **`haceDias(n)`** · _función_
-  Fecha "AAAA-MM-DD" de hace n dias.
-
-- **`ControlInterno()`** · _componente React_
-  Pantalla de Control interno.
-
-### `src/paginas/cuadro/BotonCruceManual.tsx`
+### `src/paginas/cobros/cuadro/BotonCruceManual.tsx`
 
 > Boton "Cruzar a mano" de la columna Cruce de Anticipos (por tanqueo y por
 > tramo): cruza el tanqueo sin la relacion de la bomba, o quita ese cruce.
@@ -3289,7 +3246,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   Cruzar a mano (o quitarlo) desde la fila: todos los tramos del tanqueo
   quedan con la fecha de hoy como cruzados, sin la relacion de la bomba.
 
-### `src/paginas/cuadro/CampoValorAnticipo.tsx`
+### `src/paginas/cobros/cuadro/CampoValorAnticipo.tsx`
 
 > Efectivo o combustible de un tramo de anticipo, editable ahi mismo (en el
 > Cuadro pagos y en el cuadro de anticipos). Sirve para reemplazar el valor
@@ -3301,7 +3258,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`CampoValorAnticipo({...})`** · _componente React_
   Campo de efectivo o combustible de un tramo. `alGuardar` recibe el valor nuevo con reemplazar: true.
 
-### `src/paginas/cuadro/CuadroAnticipos.tsx`
+### `src/paginas/cobros/cuadro/CuadroAnticipos.tsx`
 
 > Pantalla Anticipos (como el Excel "cuadro de anticipos"): un solo cuadro
 > con todos los anticipos de efectivo y combustible, uno por tanqueo (lo que
@@ -3359,7 +3316,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   Abono del socio directamente a la bomba: quien, cuando y cuanto a cada viaje
   (los que se cargaron con el). El total es la suma de los viajes.
 
-### `src/paginas/cuadro/CuadroCentral.tsx`
+### `src/paginas/cobros/cuadro/CuadroCentral.tsx`
 
 > Pantalla Cuadro pagos: seguimiento de cada viaje (con o sin manifiesto)
 > desde que carga hasta que todo queda pagado. Reemplaza la hoja de Excel
@@ -3378,7 +3335,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   Cuadro pagos: el control de cada viaje desde que carga hasta que todo
   queda pagado, tenga o no manifiesto. Reemplaza la hoja "CUADRO PAGOS".
 
-### `src/paginas/cuadro/DetalleCuadro.tsx`
+### `src/paginas/cobros/cuadro/DetalleCuadro.tsx`
 
 > Ventana de un viaje del cuadro pagos: papeles, datos, flete, factura, pago
 > al dueno, revisiones, anticipos (efectivo y combustible) y notas.
@@ -3417,7 +3374,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   de cruce no se facturan: se pagan con el excedente. Sin acuerdo, se abre con
   un clic (para escribir el valor a mano o marcar un cruce).
 
-### `src/paginas/cuadro/EnvioFacturacion.tsx`
+### `src/paginas/cobros/cuadro/EnvioFacturacion.tsx`
 
 > Envio a facturacion: arma el cuadro que se le manda a la contadora (factura
 > en World Office) con los viajes listos para facturar. Cada fila trae la
@@ -3437,7 +3394,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   Matriz de fletes: importar el Excel "MATRIZ FLETES" (reemplaza la actual) y
   ajustar valor, tipo y peso minimo de cada tarifa.
 
-### `src/paginas/cuadro/ImportarAnticipos.tsx`
+### `src/paginas/cobros/cuadro/ImportarAnticipos.tsx`
 
 > Carga inicial de los anticipos desde el Excel de las EDS (una sola vez).
 >
@@ -3453,7 +3410,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`ImportarAnticipos({...})`** · _componente React_
   Ventana de la carga de anticipos: leer el Excel, revisar el viaje de cada fila y cargar.
 
-### `src/paginas/cuadro/ImportarPagos.tsx`
+### `src/paginas/cobros/cuadro/ImportarPagos.tsx`
 
 > Carga del Excel de pagos de meses anteriores ("PAGOS LOPEZ": una hoja por
 > mes) al cuadro pagos, con revision antes de guardar:
@@ -3476,13 +3433,13 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`ImportarPagos({...})`** · _componente React_
   Ventana de la carga del Excel de pagos.
 
-### `src/paginas/cuadro/PastillasEstado.tsx`
+### `src/paginas/cobros/cuadro/PastillasEstado.tsx`
 
 - **`PastillasEstado({...})`** · _componente React_
   Estado de un viaje del cuadro: la pastilla de los papeles y, al lado, la de
   la factura si ya se facturo. "Todo pagado" y "Anulado" van solos.
 
-### `src/paginas/cuadro/ReporteBomba.tsx`
+### `src/paginas/cobros/cuadro/ReporteBomba.tsx`
 
 > Reportes de la bomba (como un programa contable), por periodo:
 > - Resumen: deuda al inicio, lo que presto la bomba (efectivo y combustible),
@@ -3492,13 +3449,10 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 > - Estado de cuenta: cada movimiento con el saldo de la deuda.
 > Todo se exporta a Excel (una hoja por tabla).
 
-- **`nombreMes(m)`** · _función_
-  "2026-09" -> "septiembre 2026".
-
 - **`ReporteBomba({...})`** · _componente React_
   Ventana de reportes de la bomba.
 
-### `src/paginas/cuadro/VentanaCruceBomba.tsx`
+### `src/paginas/cobros/cuadro/VentanaCruceBomba.tsx`
 
 > Cruce con la bomba (quincenal). La bomba manda una relacion de vales por
 > cada factura (AE5044797) con los tanqueos de ese periodo; aqui se compara
@@ -3549,7 +3503,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   mal del archivo) o lo registrado en el TMS en su tanqueo (si se registro
   mal); esto ultimo se guarda de una vez en el tanqueo.
 
-### `src/paginas/cuadro/VentanaRevisionAnticipos.tsx`
+### `src/paginas/cobros/cuadro/VentanaRevisionAnticipos.tsx`
 
 > Revisar anticipos: los que probablemente estan en el viaje equivocado
 > (vueltas de mas de 15 dias sin viaje, vueltas lejos de su ida, vueltas sin
@@ -3571,7 +3525,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`VentanaRevisionAnticipos({...})`** · _componente React_
   Ventana "Revisar anticipos": los casos por tipo, cada uno con sus botones para arreglarlo.
 
-### `src/paginas/cuadro/VentanasCuadro.tsx`
+### `src/paginas/cobros/cuadro/VentanasCuadro.tsx`
 
 > Ventanas auxiliares del cuadro pagos: nuevo viaje sin manifiesto, facturar
 > varios viajes y catalogo de bombas aliadas.
@@ -3587,7 +3541,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`VentanaBombas({...})`** · _componente React_
   Bombas aliadas que entregan anticipos.
 
-### `src/paginas/cuadro/VigenciasTarifa.tsx`
+### `src/paginas/cobros/cuadro/VigenciasTarifa.tsx`
 
 > Vigencias de una tarifa de la matriz de fletes: lo que se factura (y, con
 > acuerdo de excedente, lo acordado) desde cada fecha. Cambiar un precio es
@@ -3608,7 +3562,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`VigenciasTarifa({...})`** · _componente React_
   La ventana de valores (vigencias) de una tarifa, con los viajes por recalcular.
 
-### `src/paginas/cuadro/VistaTramos.tsx`
+### `src/paginas/cobros/cuadro/VistaTramos.tsx`
 
 > Anticipos por tramo, como el cuadro que lleva la empresa: una fila por
 > anticipo entregado (la ida y la vuelta por separado), con fecha, placa,
@@ -3627,7 +3581,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`VistaTramos({...})`** · _componente React_
   Cuadro de anticipos con una fila por tramo.
 
-### `src/paginas/cuadro/colorFilas.ts`
+### `src/paginas/cobros/cuadro/colorFilas.ts`
 
 > Color de la fila de un viaje en cada cuadro, para que quien revisa sepa que
 > ya reviso sin entrar al viaje:
@@ -3669,7 +3623,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`colorPagadoCliente(v)`** · _función_
   Cuentas de los conductores y de los vehiculos: verde si el cliente pago.
 
-### `src/paginas/cuadro/estadosCuadro.ts`
+### `src/paginas/cobros/cuadro/estadosCuadro.ts`
 
 > Nombres, colores y reglas de presentacion del cuadro pagos (estados,
 > papeles, flota, fechas y vencimiento de saldos).
@@ -3698,7 +3652,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`saldoVencido(f)`** · _función_
   Saldo de un tercero sin pagar y ya vencido (su viernes de pago ya llego).
 
-### `src/paginas/cuadro/excelAnticipos.ts`
+### `src/paginas/cobros/cuadro/excelAnticipos.ts`
 
 > Excel del cuadro de anticipos (el boton Exportar), como la hoja "EDS
 > CHUSACA - RETORNO - S ESTE" de docs/ejemplo cuadro anticipos.xlsx: una fila
@@ -3721,7 +3675,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`descargarAnticipos(tanqueos, nombreArchivo)`** · _función_
   Descarga el Excel de los tanqueos en pantalla, una fila por ida y otra por vuelta.
 
-### `src/paginas/cuadro/excelFacturacion.ts`
+### `src/paginas/cobros/cuadro/excelFacturacion.ts`
 
 > Excel del envio a facturacion (igual a docs/EJEMPLO CUADRO ENVIO DE
 > FACTURACION.png) y lectura del Excel de la matriz de fletes.
@@ -3753,7 +3707,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   SOCIAL, VALOR, TIPO, OBSERVACIONES) y devuelve las filas de abajo.
   Lanza Error si el archivo no tiene esa forma.
 
-### `src/paginas/cuadro/excelVales.ts`
+### `src/paginas/cobros/cuadro/excelVales.ts`
 
 > Excel "VALES" del pago a la bomba (igual a docs/Vales Coesco EJEMPLO.pdf):
 > lo que la gerente arma cada quincena para pagarle a la bomba.
@@ -3791,7 +3745,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`descargarVales(d, nombreArchivo)`** · _función_
   Arma y descarga el Excel VALES del pago a la bomba.
 
-### `src/paginas/cuadro/facturacion.ts`
+### `src/paginas/cobros/cuadro/facturacion.ts`
 
 > Reglas del envio a facturacion (cuadro para la contadora): sugerir la
 > tarifa de la matriz de fletes, el peso a facturar, el total y la nota de la
@@ -3827,9 +3781,6 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`adicionalDe(tarifa)`** · _función_
   Adicional de la tarifa, como en la formula del Excel: POR (2 clientes) suma
   300.000 y POR3 (3 clientes) 600.000 al valor x toneladas. null en las demas.
-
-- **`placaConGuion(placa)`** · _función_
-  "SZP339" -> "SZP-339" (como va en la nota y en el cuadro).
 
 - **`miles(n)`** · _función_
   34000 -> "34,000" (asi escriben las cifras en la nota).
@@ -3893,7 +3844,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`deInput(s)`** · _función_
   Valor de un input numerico (null si esta vacio o no es numero).
 
-### `src/paginas/cuadro/relacionBomba.ts`
+### `src/paginas/cobros/cuadro/relacionBomba.ts`
 
 > Lectura de la relacion quincenal de la bomba ("RELACION VALES DESPACHO -
 > CONSUMO" de COESCO, una por factura: AE5044797). Llega en PDF o en Excel;
@@ -3937,7 +3888,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   "Vale"), "Placa" y "Valor"; las demas columnas (EDS, Fecha, Hora, Cant.)
   se toman si estan. El numero de la factura se busca arriba de los titulos.
 
-### `src/paginas/cuadro/tanqueos.ts`
+### `src/paginas/cobros/cuadro/tanqueos.ts`
 
 > El cuadro de anticipos por tanqueo: lo que se entrego de una vez en una
 > bomba (la ida y, si la hay, su vuelta), con su estado frente a la bomba.
@@ -3992,7 +3943,412 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   redondeado). Precio vacio = el de la bomba; descuento vacio = galones x el
   descuento por galon de la bomba elegida en esa fecha.
 
-### `src/paginas/cuentasPagar/CuentasPagar.tsx`
+### `src/paginas/cobros/terceros/ImportarNombresTerceros.tsx`
+
+> Nombres de los terceros desde la "Matriz Terceros" de Excel.
+>
+> 1. Se elige el archivo; el navegador lee de cada hoja el nombre, la cedula
+>    y las placas del tercero.
+> 2. El servidor propone a que vehiculos de Flota se le pone cada nombre (por
+>    placa o, si no, por la cedula del tenedor).
+> 3. Al confirmar, el nombre queda como "Nombre del titular" del vehiculo
+>    (se puede cambiar en Flota) y Pago a terceros lo muestra asi.
+
+- **`ImportarNombresTerceros({...})`** · _componente React_
+  Ventana: leer la matriz, ver a que vehiculos va cada nombre y confirmar.
+
+### `src/paginas/cobros/terceros/LiquidarDueno.tsx`
+
+> Liquidacion a un dueno (docs/Liq duenos ejemplo.xlsx), como la de Pago a
+> terceros: se elige el grupo (y, si se quiere, un solo carro del grupo: los
+> carros en sociedad tienen duenos distintos y se pagan aparte) y sus viajes, se escriben los conceptos, se ve el
+> total y se descarga en Excel; "Registrar pago" ademas marca los viajes como
+> pagados al dueno y guarda la liquidacion. Lo que no se pague pasa como saldo
+> pendiente a la siguiente.
+>
+> Gastos de los carros (Celso, Miller, Luisa: se les paga cada semana): salen
+> los gastos del libro que le tocaron a los carros del grupo y aun no se le han
+> descontado; se marcan los que se descuentan ahora y los demas quedan para la
+> siguiente liquidacion.
+>
+> Salen los viajes sin fecha de pago al dueno y los que ya la tienen (la fecha
+> en que se le va a pagar, de los ultimos 30 dias o futura) pero no estan en
+> ninguna liquidacion; se filtran por esa fecha.
+>
+> Los conceptos que se van escribiendo quedan como borrador en este navegador
+> hasta que se registra.
+
+- **`claveBorrador(grupo)`** · _función_
+  Donde queda el borrador de un grupo en este navegador.
+
+- **`leerBorrador(grupo)`** · _función_
+  Borrador guardado de un grupo (el navegador puede no dejar leerlo).
+
+- **`guardarBorrador(grupo, conceptos)`** · _función_
+  Guarda o borra el borrador de un grupo.
+
+- **`llaveGasto(g)`** · _función_
+  Llave de un gasto pendiente (la causacion de un gasto en un carro).
+
+- **`esFecha(f)`** · _función_
+  Fecha valida "AAAA-MM-DD".
+
+- **`conceptoValido(c)`** · _función_
+  Sirve el concepto para liquidar: tiene descripcion y una cuenta que se entiende.
+
+- **`conceptoIncompleto(c)`** · _función_
+  Renglon a medio escribir o con una cuenta que no se entiende.
+
+- **`LiquidarDueno({...})`** · _componente React_
+  Ventana de la liquidacion a un dueno.
+
+### `src/paginas/cobros/terceros/PagoTerceros.tsx`
+
+> Pago a terceros: lo que se le paga al dueno de cada vehiculo tercero por sus
+> viajes. Reemplaza la "Matriz Terceros" de Excel (una hoja por tercero).
+>
+> Por viaje se escribe lo pactado con el tercero (por tonelada o fijo), el
+> adicional por transferencia, cuando entrego los documentos y su cuenta de
+> cobro. El efectivo y el combustible salen de los anticipos de la bomba. Las
+> retenciones se ven siempre y se descuentan solo si se marca. Se le paga el
+> viernes (descargue lunes o martes: el de esa semana; de miercoles en
+> adelante: el de la siguiente). "Por tercero" junta lo que se le debe a cada
+> uno para registrar el pago de una vez.
+
+- **`listo(v)`** · _función_
+  Listo para pagar: pactado, con documentos y sin pagar.
+
+- **`toneladas(kg)`** · _función_
+  Kilos a toneladas para mostrar (34000 -> "34"); sin peso, "-".
+
+- **`PagoTerceros()`** · _componente React_
+  Pagina completa: totales, viajes o resumen por tercero, editor del viaje y registro de pago.
+
+- **`EditarPago({...})`** · _componente React_
+  Formulario del pago de un viaje: lo pactado, la transferencia, documentos, retenciones y fechas.
+
+- **`LiquidarTercero({...})`** · _componente React_
+  Liquidacion del pago a un tercero (docs/Liq Viaje Pago ejemplo.xlsx): se
+  eligen el tercero y sus viajes, se ve el cuadro (viajes, descuentos,
+  avances y flete total) y se descarga en Excel; "Registrar pago" ademas
+  marca los viajes como pagados con la fecha y la cuenta de cobro.
+
+### `src/paginas/cobros/terceros/excelLiquidacion.ts`
+
+> Excel de la liquidacion del pago a un tercero, con el formato de
+> docs/Liq Viaje Pago ejemplo.xlsx: fecha y placa arriba, los viajes, los
+> DESCUENTOS, los AVANCES DEL VEHICULO y el flete total. Los totales van con
+> formula (como en el ejemplo) para que se puedan ajustar en el Excel.
+>
+> exceljs se carga solo al descargar (import dinamico).
+
+- **`fechaExcel(f)`** · _función_
+  "2026-10-05" -> Date a mediodia local (que Excel no lo corra de dia).
+
+- **`seccion(hoja, nombre)`** · _función_
+  Titulo de una seccion (DESCUENTOS, AVANCES DEL VEHICULO) y su encabezado Descripcion / Valor.
+
+- **`renglon(hoja, descripcion, valor, negrita)`** · _función_
+  Un renglon "descripcion | valor" (B:F y G:H unidas). Devuelve la fila.
+
+- **`agregarRenglones(hoja, renglones)`** · _función_
+  Celdas de valor (columna G) de unos renglones, para las formulas.
+
+- **`descargarLiquidacion(l, nombreArchivo)`** · _función_
+  Arma y descarga el Excel de la liquidacion.
+
+### `src/paginas/cobros/terceros/excelLiquidacionDueno.ts`
+
+> Excel de la liquidacion a un dueno, con el formato de docs/Liq duenos
+> ejemplo.xlsx: titulo "CUENTAS ... A ...", los viajes con sus 20 columnas, la
+> suma, los conceptos y el total. Los totales van con formula, y las cuentas
+> escritas en un concepto tambien, para poder ajustarlos en el Excel.
+>
+> exceljs se carga solo al descargar (import dinamico).
+
+- **`fechaExcel(f)`** · _función_
+  "2026-10-05" -> Date a mediodia local (que Excel no lo corra de dia).
+
+- **`valorConcepto(c)`** · _función_
+  Valor de un concepto: con la cuenta escrita como formula, si es una cuenta.
+
+- **`renglon(hoja, descripcion, valor)`** · _función_
+  Un renglon de conceptos: descripcion en K:Q y valor en R.
+
+- **`suma(hoja, formula, resultado)`** · _función_
+  Una suma sin borde, en la columna del saldo.
+
+- **`descargarLiquidacionDueno(l)`** · _función_
+  Arma y descarga el Excel de la liquidacion a un dueno.
+
+### `src/paginas/cobros/terceros/liquidacionDuenos.ts`
+
+> Liquidacion a un dueno (igual a docs/Liq duenos ejemplo.xlsx): sus viajes
+> con el saldo de cada uno, los conceptos que se le suman o descuentan y lo
+> que se le paga; lo que no se pague queda pendiente para la siguiente.
+>
+> No depende de exceljs: se prueba aparte (liquidacionDuenos.test.ts) y el
+> Excel lo arma excelLiquidacionDueno.ts.
+
+- **`fechaCuenta(fecha)`** · _función_
+  "2026-07-08" -> "08-JULIO - 2026", como en el titulo del ejemplo.
+
+- **`tituloCuenta(nombre, fecha)`** · _función_
+  Titulo de la hoja: "CUENTAS MILLER A 08-JULIO - 2026".
+
+- **`limpiarExpresion(texto)`** · _función_
+  Deja una cuenta escrita como la entiende Excel: sin espacios ni puntos de mil y con punto decimal.
+
+- **`evaluarExpresion(texto)`** · _función_
+  Valor de una cuenta sencilla ("82000/12*2", "(5711800/14)*4"): numeros, + - *
+  / y parentesis. null si no se entiende o da algo que no es un numero.
+
+- **`filaDeViaje(f)`** · _función_
+  La foto de un viaje para la liquidacion: su saldo sin los otros descuentos, que van como conceptos.
+
+- **`conceptosAutomaticos(viajes, anterior)`** · _función_
+  Los conceptos que salen solos: el saldo de la liquidacion anterior y los otros descuentos de los viajes.
+
+- **`conceptoDeGasto(g, monto)`** · _función_
+  Concepto de la liquidacion por un gasto del carro que se descuenta (el mismo texto que guarda el servidor).
+
+- **`armarLiquidacionDueno(viajes, conceptos, {...})`** · _función_
+  Arma la liquidacion. Sin valor pagado se le paga todo; con total negativo, nada (queda debiendo).
+
+### `src/paginas/cobros/terceros/liquidacionPago.ts`
+
+> Liquidacion del pago a un tercero (igual a docs/Liq Viaje Pago ejemplo.xlsx):
+> el cuadro que se arma cada vez que se le paga, con sus viajes, los
+> descuentos (retenciones y gestion financiera) y los avances (anticipos y
+> poliza). Flete total = total de los viajes - descuentos - avances.
+>
+> No depende de exceljs: se prueba aparte (liquidacionPago.test.ts) y el
+> Excel lo arma excelLiquidacion.ts.
+
+- **`porMil(n)`** · _función_
+  "1.234,5" del por mil para la descripcion del ICA.
+
+- **`titulo(s)`** · _función_
+  Nombre del cliente como en el ejemplo ("Ecoambiental").
+
+- **`armarLiquidacion(viajes, {...})`** · _función_
+  Arma la liquidacion de unos viajes (de un mismo tercero, ya pactados).
+  - descontar: retenciones (retefuente 1 %, FOPAT 0,1 %, ICA por cliente),
+    gestion financiera y la poliza RCE de cada manifiesto. Sin marcar solo se
+    restan los anticipos.
+  - cuenta: cuenta de cobro para los viajes que no tienen la suya.
+
+### `src/paginas/cobros/terceros/liquidacionTerceros.ts`
+
+> Cuentas del pago a terceros en el navegador, para que el formulario muestre
+> el valor a pagar mientras se escribe. Son las mismas del backend
+> (src/terceros.ts: liquidar); lo que se guarda lo calcula siempre el backend.
+
+- **`liquidarTercero(d, bomba)`** · _función_
+  Valor del tercero, retenciones y valor a pagar (efectivo y combustible salen de la bomba).
+
+- **`numeroONulo(t)`** · _función_
+  Texto del formulario a numero; vacio = null.
+
+### `src/paginas/finanzas/cuentasConductores/CuentasViaje.tsx`
+
+> Cuentas de viaje, por vehiculo: arriba cada carro de la flota propia con
+> sus viajes del mes, lo gastado y el saldo con el conductor (clic para ver
+> solo ese carro); abajo sus viajes con su producido conductor y su hoja de
+> gastos (la que llena el conductor). El rol total filtra por empresa (Lopez
+> o M&C) para las cuentas de cada dueno; M&C solo ve sus carros. Clic en un viaje
+> abre la hoja: lo que recibio (anticipo de la bomba y transferencia, del
+> Cuadro pagos, y las transferencias del gerente que se agregan aqui para
+> completar el anticipo) y lo que gasto por concepto. El rojo de cada viaje es
+> gastos - lo recibido (como en el cuadro SWK-973). El ACPM sale del combustible del
+> anticipo y se puede corregir. Al guardar, los gastos quedan en el libro de
+> gastos (gasto del vehiculo) y en Utilidades el viaje cuenta lo gastado.
+
+- **`Saldo({...})`** · _componente React_
+  Saldo con su color: verde si se le debe al conductor, rojo si el debe.
+
+- **`porVehiculo(viajes)`** · _función_
+  Resumen de cada vehiculo (por placa), en orden de placa.
+
+- **`CuentasViaje({...})`** · _componente React_
+  Cuentas de viaje del mes, por vehiculo.
+
+- **`FormularioCuenta({...})`** · _componente React_
+  La hoja de cuenta de un viaje.
+
+### `src/paginas/finanzas/cuentasConductores/FletesConductor.tsx`
+
+> Matriz de fletes conductor: para cada tarifa de la matriz de fletes de la
+> empresa (la misma con que se cobra el viaje), lo que vale el viaje para el
+> conductor (por tonelada o fijo), con su vigencia. Con ella se calcula el
+> producido conductor de cada viaje. Solo se ve en este modulo. Se puede
+> cargar del Excel (hoja con el bloque "FLETES CONDUCTOR", como TABLAS de
+> SWK-973): cada nombre se busca entre las tarifas de la empresa.
+
+- **`valorTexto(valor, tipo)`** · _función_
+  Valor de la matriz como texto ("4.200.000 fijo" / "100.000 por ton" / "200.000 integro").
+
+- **`FletesConductor()`** · _componente React_
+  La matriz de fletes conductor.
+
+- **`VentanaAgregar({...})`** · _componente React_
+  Agregar un flete conductor a mano: se busca la tarifa (cliente y ruta) entre
+  las de la matriz de la empresa y se abre su ventana para ponerle el valor.
+
+- **`VentanaFlete({...})`** · _componente React_
+  El flete conductor de una tarifa: historial y nuevo valor desde una fecha.
+
+- **`VentanaImportar({...})`** · _componente React_
+  Importar la matriz del Excel: lee el bloque "FLETES CONDUCTOR", muestra cuales encontro y las guarda.
+
+### `src/paginas/finanzas/cuentasConductores/Liquidacion.tsx`
+
+> Liquidacion de los conductores del mes (la que hace el gerente general):
+> por conductor, el producido conductor de sus viajes (sobre el que van el %
+> salarial y el de viaticos), lo de la nomina (sueldo, % y salud y pension),
+> el rojo de sus cuentas de viaje y lo que se descuenta de sus prestamos.
+> Total a pagar = neto de la nomina + rojo - prestamos.
+>
+> No espera la nomina: si la del mes aun no existe, SOFI hace el calculo
+> provisional con las mismas reglas (ver nomina.provisional en el backend).
+> "Liquidar" guarda la fecha en que el gerente lo liquida, aparte de la
+> nomina. La "Hoja para el conductor" es lo que se le envia: sus viajes con
+> anticipo, gastos y rojo, y el resumen (la parte gris del cuadro SWK-973);
+> se imprime o se guarda en PDF. Una liquidacion hecha se muestra como quedo
+> (la foto guardada), y sus cuentas de viaje y prestamos de ese mes no cambian
+> sin quitarla antes.
+>
+> Viajes entre meses: "Quitar de este mes" saca un viaje que ya se le pago el
+> mes anterior (por ejemplo el 28/10, que antes del corte del 27 al 26 entro
+> en octubre) o lo pasa a otro mes; "Traer viajes" trae a este mes cualquier
+> viaje del mes anterior o del siguiente (los que no se pueden, con la razon);
+> "Salieron de este mes" muestra los que se pasaron a otro, con "Devolver".
+>
+> Los conductores sin viajes en el mes tambien salen (para traerles viajes),
+> al final y en gris; no suman al total a pagar mientras no se liquiden.
+
+- **`Liquidacion({...})`** · _componente React_
+  Liquidacion de todos los conductores de un mes.
+
+- **`Razon({...})`** · _componente React_
+  Por que no se puede mover un viaje: en varias lineas y con el nombre del mes (el servidor manda "2026-11").
+
+- **`sinViajes(c)`** · _función_
+  Sin viajes en el mes y sin liquidar: sale al final, en gris, y no suma al total.
+
+- **`intentar(accion, fn)`** · _función_
+  Corre un cambio con accion (que recarga) y devuelve el error, o null si
+  salio bien: para mostrarlo dentro de una ventana (el aviso de la pagina
+  queda detras de ella).
+
+- **`Renglon({...})`** · _componente React_
+  Un renglon del desglose.
+
+- **`DetalleLiquidacion({...})`** · _componente React_
+  El desglose de la liquidacion de un conductor, sus prestamos y sus viajes.
+
+- **`QuitarDelMes({...})`** · _componente React_
+  Saca un viaje de la liquidacion de este mes: al mes anterior (si ya esta
+  liquidado, ya se le pago ahi y no se le vuelve a pagar; si no, entra a esa
+  liquidacion y se le paga ahi) o al siguiente. Con una nota del porque; si no
+  se puede, el aviso sale en la ventana.
+
+- **`TraerViajes({...})`** · _componente React_
+  Viajes del conductor del mes anterior y del siguiente que cuentan en otro
+  mes, por mes: "Traer aqui" los pasa a la liquidacion de este mes. Los que no
+  se pueden (la liquidacion de donde salen ya esta hecha) salen con la razon;
+  si algo falla, el aviso sale en la ventana.
+
+- **`LiquidacionPorCarro({...})`** · _componente React_
+  Liquidacion por carro de un conductor que manejo varios en el mes: cada
+  dueno paga lo de su carro: sus viajes con cuenta (su % y su rojo); lo fijo
+  de la nomina se reparte por los dias de cada carro. Los prestamos del mes se
+  descuentan en el carro que se elija (si no, en el ultimo que se liquide).
+
+- **`HojaConductor({...})`** · _componente React_
+  La hoja que se le envia al conductor (la parte gris del cuadro SWK-973):
+  sus viajes con el flete conductor, lo que recibio (anticipos y
+  transferencias), lo que gasto y el rojo; y el resumen de su liquidacion: el
+  %, el rojo, el sueldo, el seguro (salud y pension), los prestamos y el total.
+  Abajo, "DEBE": cada prestamo que le queda pendiente (concepto y valor),
+  se le haya descontado algo este mes o no.
+  "Imprimir" la imprime o la guarda en PDF (solo la hoja, en blanco y negro).
+
+- **`FilaPrestamo({...})`** · _componente React_
+  Un prestamo: saldo y cuanto se descuenta este mes (vacio = no se descuenta).
+
+### `src/paginas/finanzas/cuentasConductores/LiquidacionConductores.tsx`
+
+> Pantalla Cuentas conductores: las cuentas de viaje de cada vehiculo de la
+> flota propia y la liquidacion de sus conductores, mes a mes. Solo el rol
+> total y M&C (M&C solo ve sus vehiculos; el rol total filtra por empresa,
+> Lopez o M&C, para llevar las cuentas de cada dueno).
+>
+> La cuenta de cada vehiculo (el cuadro SWK-973) esta en Rentabilidad.
+> - Cuentas de viaje: por vehiculo, la hoja de gastos de cada viaje (ver
+>   CuentasViaje.tsx).
+> - Liquidacion: por conductor, el producido conductor de sus viajes, lo de
+>   la nomina, el saldo de sus cuentas de viaje y los prestamos; el total a
+>   pagar y la marca de pagado (ver Liquidacion.tsx).
+> - Prestamos: monto, saldo y lo descontado cada mes (ver Prestamos.tsx).
+> - Fletes conductor: la matriz con que se calcula el producido conductor
+>   (ver FletesConductor.tsx). Solo se ve aqui.
+
+- **`LiquidacionConductores()`** · _componente React_
+  Pantalla del modulo.
+
+### `src/paginas/finanzas/cuentasConductores/Prestamos.tsx`
+
+> Prestamos a los empleados: el monto, la cuota sugerida y lo descontado mes
+> a mes, con su saldo. Cada mes se decide si se descuenta y cuanto (aqui, en
+> la liquidacion del conductor o en la nomina: es el mismo dato).
+
+- **`Prestamos({...})`** · _componente React_
+  Lista de prestamos.
+
+- **`FormularioPrestamo({...})`** · _componente React_
+  Registrar o cambiar un prestamo.
+
+### `src/paginas/finanzas/cuentasConductores/calculos.ts`
+
+> Calculos del modulo Conductores en el navegador (los mismos de
+> backend/src/calculoConductores.ts, para ver el resultado mientras se
+> escribe) y lectura de la matriz de fletes conductor desde el Excel.
+
+- **`c2(v)`** · _función_
+  Centavos exactos.
+
+- **`numero(v)`** · _función_
+  Numero de un campo (vacio = 0).
+
+- **`totalesCuenta(valores, combustible, recibido)`** · _función_
+  Totales de la cuenta de viaje mientras se escribe: el ACPM vacio es el
+  combustible de los anticipos; el saldo es gastos - lo recibido (positivo:
+  se le debe al conductor; negativo: el conductor debe).
+
+- **`textoSaldo(saldo)`** · _función_
+  Texto del saldo con el conductor.
+
+- **`texto(v)`** · _función_
+  Texto de una celda para comparar encabezados.
+
+- **`fecha(v)`** · _función_
+  Fecha de una celda (Date o "AAAA-MM-DD") en "AAAA-MM-DD", o null.
+
+- **`leerMatrizConductor(filas)`** · _función_
+  La matriz de fletes conductor de una hoja (filas x columnas, como el Excel
+  "SWK-973" hoja TABLAS): busca el titulo "FLETES CONDUCTOR", toma los
+  encabezados de la fila de abajo (EMPRESA, VALOR, FECHA VIGENCIA, TIPO) y lee
+  las filas hasta la primera sin nombre. Sin ese titulo, busca directamente
+  una fila con EMPRESA y VALOR. Devuelve [] si no la encuentra.
+
+- **`periodoConductores(mes)`** · _función_
+  Fechas del periodo de un mes ("AAAA-MM"), para mostrarlas.
+
+- **`textoPeriodo(mes)`** · _función_
+  "del 27/10 al 26/11"
+
+### `src/paginas/finanzas/cuentasPagar/CuentasPagar.tsx`
 
 > Pantalla Cuentas por pagar (fase 1): facturas de proveedor, pagos y cartera
 > de proveedores de Transportes Lopez y Transportes M&C.
@@ -4034,7 +4390,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`ReporteCredito({...})`** · _componente React_
   Facturas credito para la contadora (mes o quincena): las del libro de gastos marcadas como credito.
 
-### `src/paginas/cuentasPagar/FormularioConcepto.tsx`
+### `src/paginas/finanzas/cuentasPagar/FormularioConcepto.tsx`
 
 > Formulario de un concepto de retencion: tarifa de retefuente y su base
 > minima (sobre el subtotal sin IVA), si lleva ReteIVA y con que tarifa, y la
@@ -4044,7 +4400,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioConcepto({...})`** · _componente React_
   Formulario para crear o cambiar un concepto de retencion.
 
-### `src/paginas/cuentasPagar/FormularioFactura.tsx`
+### `src/paginas/finanzas/cuentasPagar/FormularioFactura.tsx`
 
 > Formulario de una factura de proveedor (Cuentas por pagar).
 >
@@ -4070,7 +4426,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioFactura({...})`** · _componente React_
   Formulario para registrar o cambiar una factura de proveedor.
 
-### `src/paginas/cuentasPagar/FormularioPago.tsx`
+### `src/paginas/finanzas/cuentasPagar/FormularioPago.tsx`
 
 > Registrar o corregir un pago a un proveedor (comprobante de egreso):
 > empresa, proveedor, CUANDO se hizo el pago (se pregunta siempre, no se
@@ -4085,7 +4441,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioPago({...})`** · _componente React_
   Formulario de un pago. inicial: la factura desde la que se abrio (se preselecciona). pago: el que se corrige.
 
-### `src/paginas/cuentasPagar/FormularioProveedor.tsx`
+### `src/paginas/finanzas/cuentasPagar/FormularioProveedor.tsx`
 
 > Formulario de un proveedor: NIT, nombre, lo que cambia sus retenciones
 > (responsable de IVA, autorretenedor, si se le retiene ICA y su concepto por
@@ -4094,7 +4450,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioProveedor({...})`** · _componente React_
   Formulario para crear o cambiar un proveedor.
 
-### `src/paginas/cuentasPagar/retenciones.ts`
+### `src/paginas/finanzas/cuentasPagar/retenciones.ts`
 
 > Retenciones de una factura de proveedor, para verlas mientras se escribe.
 > Es la misma regla del servidor (backend/src/retenciones.ts), que es el que
@@ -4116,15 +4472,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`vencimientoDe(fecha, diasCredito)`** · _función_
   Vencimiento: la fecha de la factura mas los dias de credito.
 
-### `src/paginas/estadosViaje.ts`
-
-> Estados del viaje para mostrar: nombre para la gente y tono de color.
-
-- **`tonoEstado(estado)`** · _función_
-  Color de la pastilla de un estado de viaje: verde cumplido, azul expedido,
-  gris anulado, amarillo mientras se envia, rojo los errores.
-
-### `src/paginas/gastos/Creditos.tsx`
+### `src/paginas/finanzas/gastos/Creditos.tsx`
 
 > Creditos de las dos empresas: monto, plazo, la cuota que cobra el banco, la
 > tasa mensual (opcional: si no se escribe se deduce de la cuota), el
@@ -4157,7 +4505,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioCredito({...})`** · _componente React_
   Formulario para crear o cambiar un credito.
 
-### `src/paginas/gastos/Descontar.tsx`
+### `src/paginas/finanzas/gastos/Descontar.tsx`
 
 > Descontar: cuando un dueno o socio no tiene con que pagar su parte de una
 > cuota de un credito, la pagan los demas carros. Aqui se saca ese vehiculo
@@ -4182,7 +4530,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`DetalleDeuda({...})`** · _componente React_
   Las cuotas que no pago, sus abonos y el formulario para abonar.
 
-### `src/paginas/gastos/DeudasSocios.tsx`
+### `src/paginas/finanzas/gastos/DeudasSocios.tsx`
 
 > Deudas de socios: lo que cada socio le debe a la empresa (una cuenta por
 > cobrar), que pagan sus vehiculos.
@@ -4198,9 +4546,6 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 >   vehiculos de la deuda) o un pago directo del socio. El reparto no lo
 >   descuenta solo: avisa de las deudas y aqui se decide cuanto.
 
-- **`mesSiguiente(m)`** · _función_
-  El mes siguiente a "AAAA-MM".
-
 - **`DeudasSocios()`** · _componente React_
   Vista Deudas de socios del libro de gastos.
 
@@ -4210,7 +4555,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioDeuda({...})`** · _componente React_
   Formulario de una deuda nueva: socio, tipo, sus vehiculos y como se divide.
 
-### `src/paginas/gastos/FormularioGasto.tsx`
+### `src/paginas/finanzas/gastos/FormularioGasto.tsx`
 
 > Formulario de un gasto. Arriba se elige como es el gasto y los campos
 > cambian:
@@ -4234,7 +4579,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`FormularioGasto({...})`** · _componente React_
   Formulario para crear, editar o duplicar un gasto, o crear o cambiar un recurrente.
 
-### `src/paginas/gastos/Gastos.tsx`
+### `src/paginas/finanzas/gastos/Gastos.tsx`
 
 > Pantalla Gastos: el libro unico de gastos de Transportes Lopez y
 > Transportes M&C (fase 1 del modulo de gastos, prorrateo y reparto).
@@ -4278,7 +4623,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`VentanaConcepto({...})`** · _componente React_
   Corrige la categoria y la descripcion de un gasto (cualquier origen; no cambia valores ni reparto).
 
-### `src/paginas/gastos/Recurrentes.tsx`
+### `src/paginas/finanzas/gastos/Recurrentes.tsx`
 
 > Vista Recurrentes del libro de gastos: los gastos que se repiten cada mes o
 > quincena (arriendo, honorarios, servicios). El sistema crea el gasto de
@@ -4292,7 +4637,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`VentanaNuevoValor({...})`** · _componente React_
   El valor de un recurrente cambia desde una fecha (el historial queda).
 
-### `src/paginas/gastos/ReporteFacturas.tsx`
+### `src/paginas/finanzas/gastos/ReporteFacturas.tsx`
 
 > Vista "Facturas credito" del libro de gastos: el reporte que pide la
 > contadora cada mes o quincena, con las facturas marcadas como credito.
@@ -4301,7 +4646,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`ReporteFacturas({...})`** · _componente React_
   Reporte de facturas credito de un mes o una quincena.
 
-### `src/paginas/gastos/SelectorDestinos.tsx`
+### `src/paginas/finanzas/gastos/SelectorDestinos.tsx`
 
 > A quien va un gasto (o la cuota de un credito): se marcan los vehiculos uno
 > por uno, con los atajos "Lopez", "M&C" y "Todos" (cada carro marcado asume una
@@ -4314,7 +4659,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`SelectorDestinos({...})`** · _componente React_
   Selector de vehiculos y socios de un gasto.
 
-### `src/paginas/gastos/destinos.ts`
+### `src/paginas/finanzas/gastos/destinos.ts`
 
 > Destinos de un gasto en el formulario: los vehiculos marcados (una parte
 > cada uno, o las que se le pongan: un carro puede asumir 2 o mas partes) y las
@@ -4339,7 +4684,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   cuanto le toca a cada parte (vehiculo marcado, la empresa o socio "por partes").
   `problema` dice por que no se puede guardar todavia.
 
-### `src/paginas/gastos/facturasCredito.ts`
+### `src/paginas/finanzas/gastos/facturasCredito.ts`
 
 > Reporte de facturas credito para la contadora: las facturas marcadas como
 > credito de un mes o de una quincena (del 1 al 15, o del 16 a fin de mes),
@@ -4351,12 +4696,1261 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 - **`facturasCredito(gastos, periodo, empresa)`** · _función_
   Las facturas credito (no anuladas) de una empresa (o de las dos) en el periodo, por fecha.
 
-### `src/paginas/gastos/nombres.ts`
+### `src/paginas/finanzas/liquidacionViajes/ControlExcedentes.tsx`
 
-> Nombres para mostrar del libro de gastos (empresas, categorias, formas, periodicidad y tipo de factura).
+> Control de excedentes (Liquidacion de viajes): con algunos clientes (Aburra
+> Limpio) se factura el SICETAC pero el viaje vale lo ACORDADO; la diferencia
+> se le debe al cliente y se devuelve con viajes de CRUCE (sin factura). Como
+> el Excel "Control fletes Aburra": cada viaje con su factura, lo acordado, la
+> diferencia y el saldo a favor del cliente, y aviso cuando alcanza para un
+> cruce. El rol total arma el acuerdo (desde cuando, saldo inicial) y los
+> valores acordados de cada tarifa con su vigencia.
 
-- **`nombreMes(mes)`** · _función_
-  "2026-11" -> "Noviembre 2026".
+- **`toneladas(kg)`** · _función_
+  Toneladas con dos decimales ("32,70").
+
+- **`leerNumero(t)`** · _función_
+  Numero escrito ("120.000" o "120000") o null.
+
+- **`ControlExcedentes({...})`** · _componente React_
+  La ventana: un acuerdo por cliente (pestanas si hay varios).
+
+- **`Acuerdo({...})`** · _componente React_
+  Un acuerdo: saldo, tabla de viajes y (rol total) su configuracion.
+
+- **`Configuracion({...})`** · _componente React_
+  El acuerdo (desde, saldo inicial) y los valores acordados de cada tarifa del cliente.
+
+- **`NuevoAcuerdo({...})`** · _componente React_
+  Crear el acuerdo de otro cliente (rol total): la razon social de sus tarifas, desde cuando y el saldo inicial.
+
+### `src/paginas/finanzas/liquidacionViajes/LiquidacionViajes.tsx`
+
+> Liquidacion de viajes: cuanto se le paga a cada quien por cada viaje (el
+> dueno o el tercero) despues de los impuestos y descuentos de la factura
+> (reemplaza el Excel "ejemplo rentabilidad"). Lo que deja cada carro y la
+> empresa esta en Rentabilidad. Una pestana por grupo de
+> carros (TERCEROS, CELSO, MAURICIO, MILLER, SOCIEDAD, JTY-221, SWK-973,
+> XGJ-197); las cuentas las hace el backend (src/rentabilidad.ts) con lo que
+> ya esta en el Cuadro pagos, Anticipos y Pago a terceros.
+>
+> Clic en un viaje: se corrigen a mano la comision, T. Lopez, el descargue,
+> la poliza, el ReteICA del cliente y la fecha en que se repartio la ganancia.
+> De entrada se ven todos los grupos juntos. Exportar descarga en Excel solo
+> lo que esta en pantalla (pestana, busqueda y filtros), una hoja por grupo. "Liquidar dueno" arma las cuentas de un
+> dueno (ver LiquidarDueno.tsx).
+
+- **`descuentosEmpresa(f)`** · _función_
+  Retenciones del flete de la empresa (retefuente y FOPAT, ICA y Supertransporte; la comision bancaria no).
+
+- **`fechaO(f)`** · _función_
+  Fecha corta o "-".
+
+- **`dias(fechas)`** · _función_
+  Dias de entrega de un anticipo (un viaje puede tener varios).
+
+- **`celdaAnticipo(valor, fechas)`** · _función_
+  Valor de un anticipo con los dias en que se entrego.
+
+- **`columnasInicio(terceros)`** · _función_
+  Columnas comunes al principio de las dos tablas.
+
+- **`columnasFin(terceros)`** · _función_
+  Fechas al final (terceros: "Pago al tercero" y reparto de la ganancia; socios: "Pago al dueno").
+
+- **`estadoRevision(f)`** · _función_
+  "Revisado" o "Sin revisar" (para filtrar y ordenar).
+
+- **`celdaRevision(f)`** · _función_
+  Estado de revision con la fecha (y quien, al pasar el mouse) debajo.
+
+- **`Rentabilidad()`** · _componente React_
+  Pagina de la rentabilidad.
+
+- **`enCampo(n)`** · _función_
+  Texto de un numero para un campo (null = vacio).
+
+- **`EditarRentabilidad({...})`** · _componente React_
+  Lo que se corrige a mano en un viaje para la rentabilidad. Vacio = el valor
+  de siempre (el que se muestra en gris).
+
+- **`VentanaMatrices({...})`** · _componente React_
+  Matrices de la rentabilidad: comision y T. Lopez por cliente, y ReteICA por
+  cliente. Se pueden cargar del Excel (hojas "Matriz Comisiones" y "Matriz
+  Retenciones") y corregir aqui. El nombre del cliente se busca dentro del de
+  la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA). Cada
+  comision puede llevar municipio de cargue y/o de descargue (por sitio o ruta).
+
+- **`VentanaParametros({...})`** · _componente React_
+  El "% empresa" (lo que Transportes Lopez le descuenta a cada viaje de sus
+  carros, 5 % del flete) y los "despachos" de Cartones America (pesos por
+  tonelada del viaje, 3.000): valen para todos los viajes; en cada viaje se
+  pueden corregir o quitar.
+
+### `src/paginas/finanzas/liquidacionViajes/excelRentabilidad.ts`
+
+> Excel de la rentabilidad con las columnas de docs/ejemplo rentabilidad.xlsx:
+> una hoja por grupo (TERCEROS, CELSO, MAURICIO...). Los saldos, la
+> rentabilidad y la ganancia van con formula (como en el ejemplo) para que se
+> puedan ajustar en el Excel; al final, los totales.
+>
+> exceljs se carga solo al descargar (import dinamico).
+
+- **`m(id, titulo, valor, formula)`** · _función_
+  Columna de plata (se suma en los totales); con formula si se da.
+
+- **`t(id, titulo, valor)`** · _función_
+  Columna de texto.
+
+- **`d(id, titulo, valor)`** · _función_
+  Columna de fecha.
+
+- **`dias(fechas)`** · _función_
+  Dias de entrega de un anticipo (un viaje puede tener varios).
+
+- **`columnasSocio(grupo)`** · _función_
+  Columnas de la hoja de un socio o carro propio (saldo = lo que se le paga al dueno).
+
+- **`fechaExcel(f)`** · _función_
+  "2026-10-05" -> Date a mediodia local (que Excel no lo corra de dia).
+
+- **`letra(n)`** · _función_
+  Letra de la columna n (1 = A, 27 = AA).
+
+- **`hojaGrupo(hoja, grupo, filas)`** · _función_
+  Escribe una hoja: encabezado azul, una fila por viaje (con sus formulas) y los totales.
+
+- **`descargarRentabilidad(grupos, nombreArchivo)`** · _función_
+  Arma y descarga el Excel con una hoja por grupo (en el orden dado).
+
+- **`leerMatrices(archivo)`** · _función_
+  Lee las matrices del Excel de rentabilidad: "Matriz Comisiones" (CLIENTES,
+  COM, LOPEZ) y "Matriz Retenciones" (EMPRESA, RETEFUENTE, RETEICA, LUGAR).
+  Las filas sin cliente o sin numero se saltan.
+
+### `src/paginas/finanzas/nomina/Empleados.tsx`
+
+> Empleados de las dos empresas: conductores (con su vehiculo por fechas,
+> riesgo ARL IV y su % del producido) y personal de oficina (con a quien se
+> reparte su costo: vehiculos y/o socios, como un gasto).
+
+- **`salarioTexto(e)`** · _función_
+  Salario del empleado en texto ("Minimo + 200.000").
+
+- **`Empleados({...})`** · _componente React_
+  Lista de empleados con su formulario.
+
+- **`DetalleEmpleado({...})`** · _componente React_
+  Historial de vehiculos (conductor) o reparto (oficina) y acciones.
+
+- **`FormularioEmpleado({...})`** · _componente React_
+  Formulario de un empleado.
+
+### `src/paginas/finanzas/nomina/GastoLinea.tsx`
+
+> Lo que una linea de nomina carga al gasto (los vehiculos o el reparto del
+> empleado de oficina):
+> - Un checkbox por concepto (sueldo, auxilio, % y viaticos, cada aporte y
+>   cada provision): marcado va al gasto, desmarcado no (por ejemplo, de un
+>   empleado solo cesantias e intereses). Lo que se le paga no cambia. Se
+>   recuerda para la nomina siguiente.
+> - UPC adicional: lo que se paga por cada beneficiario adicional en salud
+>   (puede no ser empleado, por ejemplo un familiar del conductor): su cedula,
+>   su nombre, el valor y el vehiculo al que se carga. El cotizante es el
+>   empleado de la linea. Va con la salud en la planilla y la paga la empresa.
+> - Conductor: el porcentaje de su costo que va a cada vehiculo que manejo
+>   (lo que produjo en cada uno y los dias que tuvo cada uno, aunque en
+>   alguno no haya hecho viajes). Se puede corregir y queda guardado.
+
+- **`GastoLinea({...})`** · _componente React_
+  El bloque del gasto de una linea.
+
+### `src/paginas/finanzas/nomina/Nomina.tsx`
+
+> Pantalla Nomina (fase 2 del modulo de gastos): liquidaciones por periodo,
+> empleados y parametros por ano.
+>
+> - Liquidacion: se crea con desde y hasta y trae a los empleados activos.
+>   El producido de cada conductor es su PRODUCIDO CONDUCTOR (matriz de fletes
+>   conductor del modulo Cuentas vehiculos; no el flete de la empresa).
+>   Cada conductor muestra tambien el saldo de sus cuentas de viaje, sus
+>   prestamos (lo que se descuenta el mes, editable: es el mismo dato que en
+>   la liquidacion) y el total a pagar.
+>   El producido sale de los viajes del sistema (de
+>   los vehiculos que manejaba en el mes del producido; por defecto el mes en
+>   que empieza la nomina) y se puede ver viaje por viaje. Si hace falta se
+>   escribe a mano y se puede volver al del sistema. En cada linea tambien
+>   van los dias, el vehiculo y un ajuste con nota. Se ve lo que se le paga al empleado y el
+>   costo del empleador (aportes redondeados a la centena + provisiones).
+> - Los conductores se liquidan en Cuentas conductores > Liquidacion: al
+>   liquidarlo su costo ya se carga a sus vehiculos, y aqui su linea queda con
+>   esos valores (aviso "Liquidado", sin editar) y los viajes que se tomaron.
+> - Cerrar la nomina la deja para planillas y contabilidad: guarda el calculo
+>   y lleva a gastos a los que aun no tienen el suyo (oficina y conductores
+>   sin liquidar), causado por dias entre los meses del periodo: el del
+>   conductor a su vehiculo, el de oficina a su reparto. Reabrir los borra
+>   (no los de las liquidaciones de conductores).
+> - Exportar saca el Excel con las columnas del modelo de nomina.
+
+- **`Nomina()`** · _componente React_
+  Pantalla de nomina.
+
+- **`periodo(n)`** · _función_
+  "21/10 - 20/11/2026".
+
+- **`Liquidaciones({...})`** · _componente React_
+  Liquidaciones: elegir una nomina, editar sus lineas, aprobar o reabrir.
+
+- **`CampoValor({...})`** · _componente React_
+  Numero que se guarda al salir del campo (si cambio).
+
+- **`FilaLinea({...})`** · _componente React_
+  Una linea de la nomina y, al abrirla, el detalle de cada concepto.
+
+- **`Titulo({...})`** · _componente React_
+  Titulo de un bloque del detalle.
+
+- **`Renglon({...})`** · _componente React_
+  Un renglon del detalle: en cero sale apagado; el total, resaltado.
+
+- **`PeriodoProducido({...})`** · _componente React_
+  De donde sale el producido (por defecto el mes en que empieza la nomina); se puede cambiar en borrador.
+
+- **`VentanaViajes({...})`** · _componente React_
+  Los viajes del sistema que suman el producido de un conductor, por vehiculo.
+
+- **`NuevaNomina({...})`** · _componente React_
+  Crear una nomina: por defecto el periodo que sigue a la ultima.
+
+### `src/paginas/finanzas/nomina/Parametros.tsx`
+
+> Parametros de nomina por ano: minimo, auxilio de transporte y todos los
+> porcentajes (empleado y empleador, ARL por nivel de riesgo). La nomina usa
+> los del ano en que termina el periodo. Solo el rol total los cambia.
+
+- **`Parametros({...})`** · _componente React_
+  Tabla de parametros por ano.
+
+- **`FormularioParametros({...})`** · _componente React_
+  Formulario de los parametros de un ano.
+
+### `src/paginas/finanzas/nomina/excelNomina.ts`
+
+> Excel de una nomina con las mismas columnas del "Modelo Nomina" que se
+> llevaba a mano (empleado y empleador), pero con los aportes ya redondeados
+> una sola vez y el costo del empleador sin contar dos veces pension, ARL y
+> caja. Una fila por empleado y la fila de totales que agrega descargarTabla.
+> Trae tambien la UPC adicional y la salud total con UPC (para la planilla),
+> el gasto que va a los vehiculos y el reparto de cada conductor.
+
+- **`exportarNomina(n)`** · _función_
+  Descarga el Excel de la nomina.
+
+### `src/paginas/finanzas/rentabilidad/AjusteHistorico.tsx`
+
+> Reparto a socios > Ajuste historico (solo el rol total): calculo
+> promediado de lo que no se les cobro a los carros antes de SOFI (aportes y
+> prestaciones de sus conductores y su parte de la oficina), con todo
+> editable porque nada se sabe con certeza (ver calculoAjusteHistorico.ts). Se
+> guarda en el servidor para seguirlo ajustando; el calculo es del navegador.
+
+- **`Numero({...})`** · _componente React_
+  Campo numerico que deja el texto mientras se escribe.
+
+- **`Mes({...})`** · _componente React_
+  Campo de mes (AAAA-MM); vacio = lo general.
+
+- **`exportar(a, r)`** · _función_
+  Descarga el ajuste en Excel: por carro, por socio, por carro y año, y los parametros.
+
+- **`EstadosFinancieros({...})`** · _componente React_
+  Gastos de administracion de los estados financieros por año: que conceptos
+  son de oficina y cuanto va a la oficina de cada año. Se puede pegar un
+  bloque copiado de Excel (conceptos en filas, años en columnas) desde la
+  celda donde se pega.
+
+- **`AjusteHistorico()`** · _componente React_
+  Pantalla del ajuste historico.
+
+### `src/paginas/finanzas/rentabilidad/CuentaVehiculo.tsx`
+
+> Cuenta del vehiculo (lo que era el cuadro SWK-973 en Excel): arriba cada
+> carro de la flota propia con lo que produjo y lo que le queda en el mes
+> (clic para verlo); abajo, del carro elegido:
+> - Sus viajes: flete de la empresa, descuentos, producido (flete -
+>   descuentos), anticipo, saldo al dueno con su fecha de pago y, del
+>   conductor, su flete conductor (integro o no), lo que gana (el % o el
+>   integro), lo que gasto y el rojo.
+> - El resumen del mes: la cascada de Utilidades (fletes, descuentos,
+>   anticipos y gastos directos, nomina del conductor, generales y lo que
+>   queda), con los colores de Rentabilidad.
+> - Lo de cada conductor por los viajes de este carro.
+> Todo sale de lo que ya esta en el sistema (Rentabilidad, Cuentas de viaje,
+> Gastos y Nomina); si el mes esta aprobado en Utilidades, es la foto aprobada.
+
+- **`gastosDe(c)`** · _función_
+  Gastos del carro en el mes: anticipos y directos, conductor y generales.
+
+- **`CuentaVehiculo({...})`** · _componente React_
+  Cuentas de los vehiculos del mes.
+
+### `src/paginas/finanzas/rentabilidad/DesgloseVehiculo.tsx`
+
+> Desglose de un carro en el mes con la forma del cuadro de antes (SWK-973),
+> el mismo en Rentabilidad, en Reparto a socios y en la cuenta del vehiculo:
+> 1. Producido: lo que pagan los clientes menos los descuentos del viaje.
+> 2. Lo del conductor: los anticipos (lo que se le dio en los viajes), el
+>    sueldo (% + rojo + sueldo: el rojo lo asume el conductor, se le descuenta
+>    al liquidarlo) y lo que la empresa paga por el (pension, ARL, caja, prima,
+>    cesantias, intereses, vacaciones...), uno por uno.
+> 3. Arreglos y gastos del carro, y 4. gastos generales, por tipo de gasto.
+> 5. Queda: producido - todo lo anterior (la utilidad del carro).
+> 6. El fondo: + mes anterior = antes de repartir; la base que se deja en el
+>    carro; - repartimos = lo que queda. Lo pagado al dueno es solo dato.
+> Los colores son los del desglose de Rentabilidad.
+
+- **`Renglon({...})`** · _componente React_
+  Un renglon: los que restan con "-", los ingresos repartidos (negativos) con "+"; "=" es un total.
+
+- **`Titulo({...})`** · _componente React_
+  Titulo de un bloque.
+
+- **`GastosPorTipo({...})`** · _componente React_
+  Los gastos del libro de un paso, por tipo de gasto: la categoria con su subtotal y debajo cada gasto.
+
+- **`FilasCategoria({...})`** · _componente React_
+  Una categoria: su pastilla de color y subtotal; sus gastos debajo (si son varios).
+
+- **`DesgloseVehiculo({...})`** · _componente React_
+  El desglose de un carro en el mes, como el cuadro SWK-973 (ver arriba).
+
+### `src/paginas/finanzas/rentabilidad/Empresa.tsx`
+
+> Estado de resultados de la empresa en el mes (lo que es de la empresa y no
+> se reparte entre socios), con los colores del desglose de Rentabilidad:
+>   + rentabilidad de los viajes de terceros (antes del anticipo de renta)
+>   + reconocidos de todos los carros (convenio entre empresas: son de la
+>     empresa, con los descuentos de su factura)
+>   + T. Lopez cobrado en los viajes
+>   - gastos que asume la empresa (los que en el libro van a "Empresa")
+>   = utilidad de la empresa.
+> El anticipo de renta va aparte: es impuesto pagado por adelantado que se
+> cruza en la declaracion (el de terceros y reconocidos lo asume la empresa;
+> el de los carros de socios se les descuenta a ellos).
+> Transportes M&C no ve lo de los terceros (se lo quita el servidor).
+> "Generar reporte" descarga el Excel completo, con cada descuento de los
+> viajes de terceros y de los reconocidos (ver excelReporteEmpresa.ts).
+
+- **`Renglon({...})`** · _componente React_
+  Un renglon del estado de resultados: "+" suma, "-" resta, "=" total.
+
+- **`Titulo({...})`** · _componente React_
+  Titulo de un bloque.
+
+- **`Empresa({...})`** · _componente React_
+  Estado de resultados de la empresa del mes.
+
+### `src/paginas/finanzas/rentabilidad/FondosReparto.tsx`
+
+> Fondos y reparto del mes (como la hoja de la SWK-973): por vehiculo, el
+> saldo del mes anterior + la utilidad = lo que hay antes de repartir (lo que
+> se le pago al dueno por los viajes se muestra como dato: no resta); menos la base (lo que se deja por si
+> el carro se accidenta o necesita un arreglo mayor) = disponible. El rol
+> total escribe cuanto se reparte de cada carro ("Repartimos"; se sugiere el
+> disponible), recalcula y aprueba carro por carro (o todos los que falten).
+> Un carro sin aprobar no repartio nada: su saldo pasa completo al mes
+> siguiente. Debajo, lo que le toca a cada socio:
+> su parte de lo repartido menos el 4 x 1000, menos sus gastos propios = neto
+> del mes (lo pagado por los viajes y lo que el recibio, solo como dato).
+
+- **`FondosReparto({...})`** · _componente React_
+  Fondos, "Repartimos", aprobacion y reparto por socio del mes.
+
+- **`VentanaFondos({...})`** · _componente React_
+  Base y saldo inicial del fondo de cada vehiculo, y el 4 x 1000 (rol total).
+
+### `src/paginas/finanzas/rentabilidad/Participaciones.tsx`
+
+> Participaciones: de quien es cada vehiculo de la flota propia y en que
+> porcentaje (100 % del dueno, o una sociedad), con vigencia. Una nueva
+> participacion empieza en una fecha y la anterior se cierra el dia antes;
+> los meses anteriores no cambian. Los socios (tambien los externos) se crean
+> en la pestana Socios. Solo el
+> rol total cambia algo.
+
+- **`Participaciones({...})`** · _componente React_
+  Lista de vehiculos con su participacion.
+
+- **`FormularioParticipacion({...})`** · _componente React_
+  Nueva participacion de un vehiculo desde una fecha (por defecto, 50/50 si se agrega un segundo socio).
+
+### `src/paginas/finanzas/rentabilidad/PeriodoReparto.tsx`
+
+> El periodo de un mes del reparto (Reparto a socios y Rentabilidad): va del
+> dia siguiente al cierre del mes anterior hasta el cierre de este, como las
+> cuentas de los conductores (por defecto el 26: noviembre = del 27 de octubre
+> al 26 de noviembre). El rol total puede mover el cierre de un mes; el mes
+> siguiente arranca al dia siguiente.
+
+- **`PeriodoReparto({...})`** · _componente React_
+  Linea con el periodo del mes y, para el rol total, el cambio del cierre.
+
+### `src/paginas/finanzas/rentabilidad/PlataSacada.tsx`
+
+> "Plata que saco": ventana con todo lo que le salio a un socio (Reparto a
+> socios > Socios) o a los duenos de un carro (Rentabilidad > Cuenta del
+> vehiculo) en un rango de fechas: viajes pagados al dueno, liquidaciones a
+> duenos, pagos de su cuenta, prestamos y gastos propios, en orden de fecha,
+> con el total por tipo y en Excel. El calculo es del servidor (ver
+> backend/src/plataSacada.ts).
+
+- **`inicioDeMes(f)`** · _función_
+  Primer dia del mes de una fecha "AAAA-MM-DD".
+
+- **`exportar(d, titulo, nombreArchivo, porSocio)`** · _función_
+  Descarga el Excel: los movimientos y los totales por tipo.
+
+- **`PlataSacada({...})`** · _componente React_
+  La ventana. Por socio (socioId) o por carro (vehiculoId).
+
+### `src/paginas/finanzas/rentabilidad/Rentabilidad.tsx`
+
+> Rentabilidad: cuanto deja cada carro y cuanto deja la empresa, mes a mes.
+> Lee lo que calculan los demas modulos (Liquidacion de viajes, Gastos,
+> Nomina, Cuentas conductores); no calcula nada aparte.
+>
+> - Consolidado: los carros de T. Lopez, los de T. M&C y la empresa, con el
+>   total del mes (lo de los carros es de sus duenos y socios; lo de la
+>   empresa no se reparte), y como vienen los ultimos 6 meses.
+> - Empresa: el estado de resultados (terceros + reconocidos + T. Lopez -
+>   gastos de la empresa) y el anticipo de renta aparte (ver Empresa.tsx).
+> - Vehiculos: la cascada de cada carro (fletes, descuentos, directos,
+>   conductor, generales y utilidad); clic para ver cada paso.
+> - Cuenta del vehiculo: lo que era el cuadro SWK-973, viaje por viaje (ver
+>   CuentaVehiculo.tsx).
+> El rol total ve todo y filtra los carros por empresa. M&C solo ve la cuenta
+> de sus vehiculos (y de los visibles para todos): ni la empresa, ni el
+> consolidado, ni la cascada de los demas carros. Las administrativas no
+> entran a Rentabilidad.
+> El reparto entre socios esta en Reparto a socios.
+
+- **`Rentabilidad()`** · _componente React_
+  Pantalla de rentabilidad.
+
+- **`Consolidado({...})`** · _componente React_
+  Los carros de T. Lopez, los de T. M&C y la empresa, con el total del mes.
+
+- **`Variacion({...})`** · _componente React_
+  Variacion contra el mes anterior: flecha y valor, verde si sube y rojo si baja.
+
+- **`Tendencia({...})`** · _componente React_
+  Como vienen los ultimos 6 meses: la utilidad de los carros de cada empresa, la de la empresa y el total.
+
+- **`Vehiculos({...})`** · _componente React_
+  Cascada por vehiculo (filtrada por empresa).
+
+### `src/paginas/finanzas/rentabilidad/RepartoSocios.tsx`
+
+> Reparto a socios: como se reparte lo que dejaron los carros, mes a mes.
+> Lo que deja cada carro sale de Rentabilidad (su cascada).
+>
+> - Fondos y reparto: el fondo de cada vehiculo, lo que se reparte y lo que
+>   le toca a cada socio; aprobar el mes (ver FondosReparto.tsx).
+> - Participaciones: quien es dueno de cada vehiculo (sociedades).
+> - Socios: la cuenta de cada socio (saldo, netos de cada mes y pagos).
+> - Reporte por socio: lo de un socio en el mes (sus carros, su reparto y su
+>   cuenta) para mostrarselo o descargarlo en Excel (ver ReporteSocio.tsx).
+> - Ajuste historico (solo total): lo que no se les cobro a los carros antes
+>   de SOFI (aportes, prestaciones y oficina), promediado (ver AjusteHistorico.tsx).
+> Las administrativas solo ven las participaciones (el reparto es del area
+> REPARTO). Aprobar y cambiar fondos, participaciones y socios: rol total.
+
+- **`RepartoSocios()`** · _componente React_
+  Pantalla del reparto a socios.
+
+### `src/paginas/finanzas/rentabilidad/ReporteSocio.tsx`
+
+> Reporte del mes para un socio (Reparto a socios > Reporte por socio): lo
+> que produjeron sus carros, lo que le toca, el reparto y su cuenta, para
+> mostrarselo o mandarselo en Excel.
+>
+> - Sus carros: los que tiene en Participaciones en el mes, con su parte
+>   (ponderada por los dias), la cascada de cada uno (fletes, descuentos,
+>   gastos, utilidad) y su parte de la utilidad, y el fondo del carro.
+> - El reparto del mes: su parte de lo repartido - 4 x 1000 - sus gastos
+>   propios = neto (lo liquidado por los viajes, solo como dato).
+> - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
+> - El Excel abre con una hoja Resumen (lo que le toca, sus carros y su
+>   cuenta) y trae una hoja por carro: resumen con signos, fondo, conductor,
+>   arreglos, gastos generales y los viajes (ver excelReporteSocio.ts).
+> Todo sale de Rentabilidad y del reparto (si el mes esta aprobado, la foto).
+
+- **`Renglon({...})`** · _componente React_
+  Un renglon del desglose: "+" suma, "-" resta, "=" total.
+
+- **`sociosDelMes(u)`** · _función_
+  Los socios del mes: los que tienen parte en algun carro (con su nombre).
+
+- **`ReporteSocio({...})`** · _componente React_
+  El reporte de un socio en el mes.
+
+### `src/paginas/finanzas/rentabilidad/Socios.tsx`
+
+> Socios y su cuenta: los de la empresa y los externos (los que solo estan en
+> una sociedad de un vehiculo). La cuenta va mes a mes: saldo anterior + el
+> neto del reparto aprobado del mes - los pagos = saldo, que pasa al mes
+> siguiente. Asi, si un mes al socio no le alcanza para sus gastos, queda
+> debiendo y se le descuenta despues. Los pagos llevan fecha, valor, nota y el
+> link del soporte (Drive); el sistema no guarda datos bancarios. Un pago
+> negativo es lo que el socio le devolvio a la empresa. Solo el rol total
+> crea socios y registra pagos.
+
+- **`Socios({...})`** · _componente React_
+  Lista de socios con su cuenta.
+
+- **`DetalleSocio({...})`** · _componente React_
+  Lo repartido por mes, los pagos y el formulario de pago de un socio.
+
+- **`FormularioSocio({...})`** · _componente React_
+  Formulario para crear o cambiar un socio.
+
+### `src/paginas/finanzas/rentabilidad/calculoAjusteHistorico.ts`
+
+> Ajuste historico (Reparto a socios > Ajuste historico): un calculo
+> promediado de lo que no se les cobro a los carros en los anos anteriores
+> a SOFI: los aportes y prestaciones de sus conductores (la parte de la
+> empresa; los cuadros solo llevaban salud y pension 4 + 4) y su parte de
+> los gastos de la oficina.
+>
+> Nada es fijo porque no se sabe con certeza: los parametros de cada ano, los
+> meses de cada carro, desde y hasta cuando la empresa pago los aportes o se
+> repartio la oficina (en general y por carro), lo que ya se cobraba y a
+> quien se le cobra. El calculo es mes a mes:
+> - Aportes y prestaciones de cada conductor del carro: sobre el basico (el
+>   minimo del ano) mas el % salarial del producido promedio del carro ese
+>   ano; con auxilio de transporte en la base de prima y cesantias si gana
+>   hasta 2 minimos. Menos lo que el cuadro ya le cargaba al carro (% sobre
+>   el basico).
+>   Las liquidaciones de los conductores que salieron ya van aqui: la prima,
+>   las cesantias, sus intereses y las vacaciones se causan mes a mes; lo
+>   extra (indemnizaciones, meses sin conductor) va en otros cargos.
+> - Oficina: el personal de oficina de cada momento (su sueldo con sus
+>   aportes y prestaciones, con los valores de cada ano) mas los otros gastos
+>   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
+>   los que les toca ese mes segun su peso (1 = parte igual). Les toca
+>   tambien a los que no se les va a cobrar: su parte la asume la empresa.
+>   O, si se elige "por ingresos", a cada carro le toca la parte de la
+>   oficina de su producido frente a los ingresos de la empresa de ese año
+>   (estado de resultados): el resto es de los demas ingresos (otros carros,
+>   terceros) y no depende de que carros esten en el ajuste.
+>   Los gastos de administracion de los estados financieros de cada ano
+>   (nota "Gastos de administracion") tambien van a la oficina: los
+>   conceptos marcados como de oficina (por defecto arriendo, servicios,
+>   honorarios, gastos legales y seguros; no impuestos, depreciaciones ni
+>   diversos) y, si se elige, sus "gastos de personal" como el personal de
+>   oficina de ese ano: en los anos que lo traen la lista de personas no
+>   cuenta (seria contarlo dos veces).
+> - Otros cargos (gastos o creditos que quedaron sin repartir, liquidaciones
+>   extra): su valor en partes iguales en sus meses, entre los carros dados o,
+>   sin carros, entre todos los del mes segun su peso.
+
+- **`anioDeLey(anio, smmlv, auxilio)`** · _función_
+  Un ano con los porcentajes de ley (ARL riesgo 4 de los conductores; salud de la empresa exonerada).
+
+- **`carroNuevo(placa, socios)`** · _función_
+  Un carro nuevo con todo lo general.
+
+- **`ajusteInicial(carros)`** · _función_
+  El ajuste de arranque: 2019 a julio de 2026, aportes desde 2021, con los carros dados.
+
+- **`mesesEntre(desde, hasta)`** · _función_
+  Meses "AAAA-MM" de desde a hasta (incluidos).
+
+- **`dentro(mes, desde, hasta)`** · _función_
+  true si el mes esta entre desde y hasta (vacios = sin limite).
+
+- **`c0(v)`** · _función_
+  Redondea a pesos.
+
+- **`n(v)`** · _función_
+  Un numero (lo que no lo sea, 0).
+
+- **`basicoConductor(p, basicoFijo)`** · _función_
+  Basico de un conductor en un año: el fijo del carro o, sin el, el del año (0 = el minimo).
+
+- **`costoConductorMes(p, producido, pctSalarial, basicoFijo)`** · _función_
+  Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba).
+
+- **`parteOficinaPorIngresos(producidoMes, ingresosAnio)`** · _función_
+  Parte de la oficina de un mes que le toca a un carro por ingresos: su
+  producido del mes frente a los ingresos de la empresa del mes (maximo
+  todo). Ej.: produce 40.000.000 al mes y la empresa factura 4.800.000.000 al
+  año (400.000.000 al mes) = 10 %. Sin ingresos del año = 0.
+
+- **`conceptosOficinaEf(a)`** · _función_
+  Conceptos de los estados financieros que cuentan como oficina en el ajuste.
+
+- **`personalDeEf(a, p)`** · _función_
+  true si ese ano el personal de oficina sale de los estados financieros (y no de la lista de personas).
+
+- **`oficinaEfAnio(a, p)`** · _función_
+  Oficina de un ano segun los estados financieros: los conceptos de oficina
+  mas, si sale de ahi, el personal. Ej.: arriendo 10.000.000, seguros 2.000.000
+  y personal 5.000.000 (impuestos sin marcar) = 17.000.000.
+
+- **`numeroPegado(texto)`** · _función_
+  Un valor en pesos pegado de Excel o de los estados financieros: sin
+  decimales, con puntos o comas de miles ("12.345.678", "12,345,678"),
+  negativo entre parentesis; "-" o vacio = sin valor.
+
+- **`sueldoPersona(p, x)`** · _función_
+  Sueldo de una persona de la oficina en un año: el minimo de ese año si gana el minimo, si no su sueldo.
+
+- **`costoPersonaMes(p, x)`** · _función_
+  Lo que costaba al mes una persona de la oficina: su sueldo y, si tenia contrato, auxilio, aportes y prestaciones.
+
+- **`partirSocios(texto)`** · _función_
+  Los duenos de un carro: "Ana 60%; Luis 40%" -> [[Ana, 0.6], [Luis, 0.4]]; sin % reparte lo que falte por partes iguales.
+
+- **`calcularAjuste(a)`** · _función_
+  Calcula el ajuste mes a mes.
+
+### `src/paginas/finanzas/rentabilidad/cuadroCarro.ts`
+
+> El cuadro de un carro en el mes como la hoja de Excel de antes (SWK-973):
+> la tabla de viajes, los arreglos, el resumen "producido - anticipos -
+> sueldo - ... = queda" y el bloque de cada conductor. Lo nuevo frente al
+> Excel: los aportes y las prestaciones de la nomina (pension, ARL, caja,
+> prima, cesantias, intereses, vacaciones...) y los gastos generales que le
+> tocan al carro, que antes no se contaban.
+>
+> El resumen sale de la cascada de Utilidades, asi que "queda" es la utilidad
+> del carro del reparto:
+> - anticipos: los anticipos de los viajes sin cuenta de viaje + lo que
+>   cargan los viajes con cuenta (lo que recibio el conductor; si su rojo aun
+>   no paso a la nomina, sus gastos);
+> - sueldo: % + rojo + sueldo (el rojo de los viajes es un adelanto o un
+>   reembolso del sueldo y va en la nomina del conductor al liquidarlo);
+> - los aportes y prestaciones, uno por uno;
+> - arreglos (gastos directos del carro) y gastos generales.
+> Este archivo no depende de exceljs (se prueba aparte).
+
+- **`c2(v)`** · _función_
+  Centavos exactos.
+
+- **`suma(xs)`** · _función_
+  Suma a centavos exactos.
+
+- **`esCuentaViaje(p)`** · _función_
+  El gasto que es la cuenta de viaje de un viaje (lo que carga el viaje).
+
+- **`nominaPorConcepto(carro)`** · _función_
+  Lo de la nomina del carro sumado por concepto.
+
+- **`arreglosDe(carro)`** · _función_
+  Los arreglos (gastos directos del carro que no son cuentas de viaje).
+
+- **`resumenCarro(carro)`** · _función_
+  El resumen del carro como en el Excel, de producido a queda (la utilidad del carro del reparto).
+
+- **`lineasFondo(f)`** · _función_
+  Lo del fondo del carro despues de "queda", como en el Excel: + mes anterior
+  = antes de repartir; - repartimos = lo que queda en el fondo. Lo liquidado
+  al dueno por los viajes va al final, solo como dato (no resta). La base (lo que se deja en el carro) no se resta:
+  dice cuanto se puede repartir (disponible = antes de repartir - base).
+
+### `src/paginas/finanzas/rentabilidad/excelCuadroCarro.ts`
+
+> Hoja de Excel del cuadro de un carro en el mes (reporte del socio):
+>
+> - Arriba: la placa, el mes y el dueno; si el mes no esta aprobado, que es
+>   preliminar.
+> - A la izquierda, el resumen con signos: producido - anticipos - sueldo del
+>   conductor (y "de los cuales" % / rojo / basico) - prestaciones - arreglos
+>   - gastos generales = utilidad del carro, y su parte. A la derecha, el
+>   fondo del carro en palabras: utilidad + mes anterior = disponible (lo
+>   liquidado al dueno, solo como dato); - se reparte = queda para el mes siguiente; debajo el bloque
+>   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
+> - Los arreglos y los gastos generales del carro, con su total.
+> - Al final los viajes: flete, cada descuento en su columna (retencion,
+>   ICA, 3,5 %, 4 x 1000, comision, poliza...; al peso: flete - descuentos =
+>   producido en cada fila), producido, anticipo y saldo. Lo del conductor
+>   por viaje queda agrupado y plegado (se abre con el "+" de Excel). Las
+>   columnas que salen en cero en todo el mes no se ponen.
+>
+> Todo va con valores (no formulas), para que se vea igual en el celular.
+> Los estilos (estiloReporte, tituloHoja, seccion, renglon, tabla) los usa
+> tambien la hoja Resumen del socio (excelReporteSocio.ts).
+
+- **`fechaExcel(f)`** · _función_
+  "2026-10-05" -> Date a mediodia (Excel no la corre de dia).
+
+- **`p(v)`** · _función_
+  Pesos enteros.
+
+- **`normal(s)`** · _función_
+  Nombre sin tildes en mayusculas (para cruzar el conductor del viaje con el de la liquidacion).
+
+- **`conTildes(s)`** · _función_
+  Tildes de los textos que vienen del calculo (viaticos, basico, nomina...).
+
+- **`mayuscula(s)`** · _función_
+  Primera letra en mayuscula.
+
+- **`placaGuion(placa)`** · _función_
+  Placa con guion (SWK973 -> SWK-973).
+
+- **`tituloHoja(hoja, titulo, subtitulo, hasta)`** · _función_
+  Titulo de la hoja (fila 1, de la columna 1 a `hasta`) y subtitulo (fila 2); se repiten al imprimir.
+
+- **`seccion(hoja, fila, desde, hasta, texto)`** · _función_
+  Encabezado de una seccion (fila, de la columna `desde` a `hasta`).
+
+- **`renglon(hoja, fila, desde, hasta, texto, valor, tipo)`** · _función_
+  Un renglon "texto ... valor": el texto unido de `desde` a `hasta - 1` y el
+  valor en `hasta`. info: gris y en cursiva (no suma); total: en negrilla con
+  fondo; neto: verde (a favor) o rojo (en contra).
+
+- **`nota(hoja, fila, desde, hasta, texto)`** · _función_
+  Una nota en gris unida de `desde` a `hasta`.
+
+- **`tabla(hoja, fila, columnas, filas, total)`** · _función_
+  Tabla con encabezado, filas en cebra y fila de total (valores, sin
+  formulas), desde la fila `fila` y la columna 1. Pone el ancho de cada
+  columna y pliega las de detalle. Devuelve la fila siguiente a la tabla.
+
+- **`descuentosAlPeso(v)`** · _función_
+  Los descuentos del viaje en pesos enteros, cuadrados al peso: suman
+  exactamente flete - producido (redondeados), y la diferencia del redondeo
+  (centavos) se le pone al descuento mas grande.
+
+- **`columnasViajes(viajes)`** · _función_
+  Columnas de los viajes: flete, cada descuento, producido, anticipo y saldo; plegado, lo del conductor (sin las que salen en cero).
+
+- **`armarCuadroCarro(hoja, d)`** · _función_
+  Arma en la hoja el cuadro del carro. parte: % del socio en el carro; liquidaciones: las del mes de los conductores.
+
+### `src/paginas/finanzas/rentabilidad/excelReporteEmpresa.ts`
+
+> Excel del reporte de la empresa en el mes (Rentabilidad > Empresa >
+> Generar reporte), con el mismo estilo del reporte por socio:
+>
+> - Hoja "Resumen": el estado de resultados con signos (+ rentabilidad de
+>   los viajes de terceros, + reconocidos, + T. Lopez, + % empresa = total
+>   ingresos; - gastos de la empresa por categoria = total gastos; = utilidad
+>   en verde o rojo), el anticipo de renta aparte y lo que le queda a la
+>   empresa; luego el T. Lopez y el % empresa por vehiculo.
+> - "Viajes de terceros": cada descuento en su columna. Flete - retencion -
+>   ReteICA - Supertransporte - comision - T. Lopez - despachos = saldo
+>   empresa; flete pactado - sus descuentos = saldo tercero; saldo empresa -
+>   saldo tercero - otros descuentos = rentabilidad; - anticipo de renta =
+>   ganancia.
+> - "Reconocidos": flete - retencion - ReteICA - Supertransporte - otros =
+>   para la empresa, y su anticipo de renta.
+> - "Gastos de la empresa": cada gasto (los ingresos en negativo).
+>
+> Las columnas que salen en cero en todo el mes no se ponen. Todo con
+> valores (no formulas). Los meses aprobados antes de guardar el detalle de
+> los descuentos solo traen los totales: se avisa en la hoja.
+
+- **`hoy()`** · _función_
+  Hoy en Colombia, dd/mm/aaaa.
+
+- **`fecha(f)`** · _función_
+  "2026-11-27" -> "27/11/2026".
+
+- **`n(v)`** · _función_
+  Un valor opcional (las fotos viejas no lo traen) como numero.
+
+- **`gastosPorCategoria(gastos)`** · _función_
+  Gastos de la empresa sumados por categoria (los ingresos restan), de mayor a menor.
+
+- **`sinCeros(columnas, filas)`** · _función_
+  Solo las columnas con algun dato: sin las de pesos en cero ni las de texto vacias en todo el mes (las "siempre" van siempre).
+
+- **`conDetalle(v)`** · _función_
+  El viaje trae los descuentos uno por uno (las fotos de meses aprobados antes no).
+
+- **`columnasTerceros(viajes)`** · _función_
+  Columnas de los viajes de terceros.
+
+- **`columnasReconocidos(filas)`** · _función_
+  Columnas de los reconocidos.
+
+- **`armarResumenEmpresa(hoja, u, verTerceros)`** · _función_
+  Arma la hoja Resumen de la empresa.
+
+- **`hojaDetalle(hoja, titulo, subtitulo, columnas, filas, avisos, vacio)`** · _función_
+  Hoja con una tabla de detalle: titulo, una nota y la tabla.
+
+- **`exportarReporteEmpresa(u, verTerceros)`** · _función_
+  Descarga el reporte de la empresa del mes. verTerceros: false para quien no ve los viajes de terceros.
+
+### `src/paginas/finanzas/rentabilidad/excelReporteSocio.ts`
+
+> Excel del reporte de un socio en el mes (Reparto a socios > Reporte por
+> socio):
+>
+> - Hoja "Resumen" (lo primero que se abre): si el mes es definitivo o
+>   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 - sus
+>   gastos propios = neto; lo liquidado por los viajes va como dato; en verde si se le
+>   debe o en rojo si lo debe el); sus carros (su %, viajes, producido,
+>   gastos, utilidad, su parte, lo repartido y lo que queda en el fondo) y
+>   su cuenta de los ultimos 6 meses.
+> - Una hoja por carro (ver excelCuadroCarro.ts): resumen con signos, fondo,
+>   conductor, arreglos, gastos generales y los viajes.
+>
+> Todo con valores (no formulas), para que se vea bien en el celular.
+
+- **`hoy()`** · _función_
+  Hoy en Colombia, dd/mm/aaaa.
+
+- **`armarResumenSocio(hoja, d)`** · _función_
+  Arma la hoja Resumen del socio.
+
+- **`exportarReporteSocio(d)`** · _función_
+  Descarga el reporte del socio en el mes.
+
+### `src/paginas/finanzas/rentabilidad/excelUtilidades.ts`
+
+> Excel de las utilidades de un mes: la cascada (un vehiculo por fila con
+> cada paso y cada descuento) y el detalle (cada viaje y cada partida del
+> libro con su paso), para cuadrarlo contra el Excel de la empresa; los
+> fondos de los vehiculos y el reparto por socio.
+
+- **`exportarCascada(u)`** · _función_
+  Descarga la cascada por vehiculo del mes.
+
+- **`exportarDetalle(u)`** · _función_
+  Descarga el detalle del mes: cada viaje y cada partida del libro con su paso.
+
+- **`exportarFondos(u)`** · _función_
+  Descarga los fondos del mes: por vehiculo, saldo anterior, utilidad, lo pagado al dueno, base, disponible, lo repartido y el saldo final.
+
+- **`exportarReparto(u)`** · _función_
+  Descarga el reparto por socio del mes.
+
+### `src/paginas/finanzas/rentabilidad/pasos.ts`
+
+> Nombres de los pasos de la cascada y de los descuentos del viaje (los
+> mismos de backend/src/calculoUtilidades.ts), para la pantalla y el Excel.
+
+- **`porCategoria(partidas, orden)`** · _función_
+  Agrupa los gastos de un paso por categoria (vehiculo, seguros, impuestos...)
+  para el desglose: las categorias en el orden del libro de gastos y, dentro
+  de cada una, los gastos de mayor a menor.
+
+### `src/paginas/flota/inventario/CuentasSocios.tsx`
+
+> Inventario > Cuentas entre socios: lo que cada socio le debe a otro (o a la
+> empresa) por llantas y repuestos que uso en sus vehiculos y que compro el
+> otro. Se paga por aparte del reparto de utilidades (decision de la gerencia,
+> 23/12/2026). La ven todos los que ven el inventario, tambien las
+> administrativas. El calculo esta en el backend (cuentasRepuestos.ts).
+
+- **`CuentasSocios({...})`** · _componente React_
+  Pestana de cuentas entre socios.
+
+- **`FilaSaldo({...})`** · _componente React_
+  Un saldo con su detalle desplegable.
+
+- **`VentanaPago({...})`** · _componente React_
+  Registrar un pago de un socio a otro (o a la empresa).
+
+### `src/paginas/flota/inventario/Inventario.tsx`
+
+> Flota propia > Inventario (mantenimiento, fase 2).
+>
+> Lo mas sencillo posible, como lo pidio la gerencia: solo que existe, sin
+> bodegas ni ubicaciones. Cada compra es un lote con quien lo compro (un
+> socio o la empresa); las llantas las numera SOFI (LL-0001) y se montan en
+> una posicion del vehiculo (la misma de la vista desde abajo), y los demas
+> repuestos se descuentan del lote al usarlos en un vehiculo. Los km de cada
+> llanta salen del odometro del GPS.
+>
+> Arreglos (30/12/2026): lo que se le hace a un vehiculo sin repuestos del
+> inventario (cambio de aceite, engrase, alineacion, taller), con la pieza,
+> el km, el costo y quien lo pago. Las ventanas de arreglo, montar llanta y
+> usar repuesto tambien se abren desde la pieza elegida en el perfil del
+> vehiculo (PerfilVehiculo.tsx).
+
+- **`nombrePosicion(vehiculos, vehiculoId, posicion)`** · _función_
+  Nombre de una posicion de llanta en un vehiculo ("Llanta 16 (eje 2 del remolque...)").
+
+- **`AvisoKm({...})`** · _componente React_
+  Aviso (sin bloquear) si el km escrito se aleja mas de 2.000 del odometro del GPS.
+
+- **`km(n)`** · _función_
+  Km con punto de miles.
+
+- **`Inventario()`** · _componente React_
+  Pantalla de inventario.
+
+- **`TablaLlantas({...})`** · _componente React_
+  Llantas con su estado, donde estan y sus km.
+
+- **`TablaRepuestos({...})`** · _componente React_
+  Repuestos por lote con lo que queda, y lo que se ha usado en cada vehiculo.
+
+- **`TablaArreglos({...})`** · _componente React_
+  Arreglos y servicios sin repuestos del inventario (cambio de aceite, taller...).
+
+- **`nombrePieza(vehiculos, vehiculoId, parte)`** · _función_
+  Nombre de una pieza de un vehiculo ("Motor", "Llanta 16 (...)"); vacio si no hay.
+
+- **`VentanaArreglo({...})`** · _componente React_
+  Registrar un arreglo o servicio que no saca repuestos del inventario. Desde
+  el perfil del vehiculo llega con el vehiculo y la pieza ya puestos.
+
+- **`TablaCompras({...})`** · _componente React_
+  Todas las compras (lotes).
+
+- **`Pie({...})`** · _componente React_
+  Pie comun: cancelar y guardar.
+
+- **`useEnvio(alGuardar)`** · _función_
+  Envia y muestra el error en la ventana.
+
+- **`VentanaCompra({...})`** · _componente React_
+  Registrar una compra (lote de llantas o de un repuesto).
+
+- **`VentanaLlanta({...})`** · _componente React_
+  Detalle de una llanta: donde esta, sus km, su historial y que hacer con ella.
+
+- **`VentanaMontar({...})`** · _componente React_
+  Montar (o mover) una llanta en una posicion de un vehiculo. Tambien se abre desde el perfil del vehiculo.
+
+- **`VentanaUsar({...})`** · _componente React_
+  Usar repuestos de un lote en un vehiculo. Desde el perfil del vehiculo llega con el vehiculo y la pieza.
+
+### `src/paginas/flota/inventario/inventarioUtil.ts`
+
+> Calculos de la pantalla de inventario sin React (se prueban aparte en
+> inventarioUtil.test.ts).
+
+- **`hoyLocal()`** · _función_
+  Hoy "AAAA-MM-DD" en hora de Colombia.
+
+- **`posicionesLlanta(configuracion, llantas, vehiculoId)`** · _función_
+  Posiciones de llanta de un vehiculo segun su configuracion (las mismas de
+  la vista desde abajo), con la llanta montada en cada una.
+
+- **`historialParte(m, parte)`** · _función_
+  Lo que se le ha hecho a una pieza del vehiculo, lo mas reciente primero:
+  sus arreglos, los repuestos del inventario puestos en ella y, si es una
+  posicion de llanta, el montaje de la llanta que tiene. El primero es el
+  ultimo arreglo o cambio.
+
+- **`ultimoArreglo(m, tipo)`** · _función_
+  Ultimo arreglo de un tipo en el vehiculo (p. ej. el ultimo cambio de aceite), o null.
+
+- **`kmDesde(km, odometro)`** · _función_
+  Km recorridos desde un evento segun el odometro del GPS (null si falta alguno o no tiene sentido).
+
+### `src/paginas/flota/preoperacional/FormularioPreoperacional.tsx`
+
+> Ventana de la inspeccion preoperacional de un viaje (o suelta): las 38
+> preguntas del formulario por secciones, ya contestadas con lo sugerido (todo
+> en Si / Cumple, con los datos del vehiculo y el conductor). Desde el
+> 23/12/2026 lo llena el conductor por WhatsApp (componentes/PreopConductor);
+> este es el de la oficina, para cuando el conductor no puede o para corregir.
+
+- **`FormularioPreoperacional({...})`** · _componente React_
+  Ventana del formulario. Con `existente` corrige esa inspeccion.
+
+### `src/paginas/flota/preoperacional/Preoperacional.tsx`
+
+> Modulo Preoperacional: el historico de inspecciones preoperacionales (antes
+> en el Excel de respuestas del Google Forms) y los viajes despachados que aun
+> no la tienen. Exportar descarga el Excel con una columna por pregunta.
+>
+> Desde el 30/12/2026 la revision es diaria: la del dia sirve para los demas
+> manifiestos del mismo vehiculo y conductor (quedan como copia, "la del
+> dia", y no salen en el Excel).
+> Desde el 23/12/2026 lo llena el conductor desde el enlace de WhatsApp
+> (columna "Lo lleno"). Lo que reporta queda con aviso en "Sofi te cuenta"
+> hasta que alguien lo marque revisado (?ver=id abre esa inspeccion).
+>
+> "Cargar matriz" importa la MATRIZ CONTROL INTEGRAL CONDUCTORES (enlaces
+> precargados, mantenimientos, extintores y EPS / ARL / pension) para que el
+> formulario venga contestado.
+
+- **`novedades(p)`** · _función_
+  Items con novedad: los que no quedaron en Si / Cumple / No aplica, o con algo escrito en su novedad.
+
+- **`Preoperacional()`** · _componente React_
+  Pagina del modulo.
+
+### `src/paginas/flota/preoperacional/excelPreoperacional.ts`
+
+> Excel del preoperacional:
+> - leerMatriz: lee la "MATRIZ CONTROL INTEGRAL CONDUCTORES" (los enlaces
+>   precargados de la hoja RESPUESTAS, el ultimo mantenimiento de "Documentos
+>   Vehiculo", el vencimiento del extintor de "Equipo Carretera" y EPS / ARL /
+>   pension de "Datos Conductor") para sugerir las respuestas.
+> - descargarPreoperacionales: el historico con una columna por pregunta, con
+>   el formato de los demas Excel (ver componentes/excelTabla.ts).
+>
+> exceljs se carga solo al usarlo.
+
+- **`textoCelda(c)`** · _función_
+  Texto de una celda (enlaces, textos enriquecidos y fechas como 2026-12-31).
+
+- **`clavePlaca(p)`** · _función_
+  Placa sin guion para cruzar las hojas.
+
+- **`filas(hoja)`** · _función_
+  Filas de una hoja como objetos por titulo de columna (la fila 1 es el encabezado).
+
+- **`columna(f, ...inicios)`** · _función_
+  Celda de la primera columna cuyo titulo empieza por alguno de los textos.
+
+- **`leerMatriz(archivo)`** · _función_
+  Lee la matriz de control integral (ver el comentario del archivo).
+
+- **`descargarPreoperacionales(lista, nombreArchivo)`** · _función_
+  Descarga el historico de inspecciones: una fila por inspeccion y una columna por pregunta.
+
+### `src/paginas/flota/preoperacional/preguntasPreoperacional.ts`
+
+> Preguntas de la inspeccion preoperacional, en el orden del formulario de
+> Google "Inspeccion Preoperacional de Vehiculos" (Resolucion 40595), con sus
+> opciones y la respuesta por defecto (todo en "Si" / "Cumple", como estaban
+> los enlaces precargados).
+>
+> Tambien: como se leen los enlaces precargados de la Matriz Control Integral
+> (entry.N de Google Forms -> clave) y las respuestas sugeridas.
+> No depende de React: se prueba aparte (preguntasPreoperacional.test.ts).
+
+- **`item(clave, titulo, opciones, requerida)`** · _función_
+  Item de la inspeccion con su novedad.
+
+- **`normal(s)`** · _función_
+  Texto sin tildes, en mayuscula y sin espacios de mas, para comparar.
+
+- **`respuestaNormal(p, clave, valor)`** · _función_
+  Una respuesta como la escribe el formulario: "Si" / "SI" -> "Sí", la opcion
+  con su forma exacta si coincide sin tildes, y "NO" en una novedad -> vacio.
+
+- **`ciudadDeOrigen(origen)`** · _función_
+  Ciudad del formulario para el origen del viaje ("SOACHA CUNDINAMARCA" -> SOACHA, "BOGOTA, D.C." -> BOGOTA).
+
+- **`respuestasIniciales(sugeridas)`** · _función_
+  Respuestas para el formulario: las de por defecto (todo en Si / Cumple), y
+  encima las sugeridas por el servidor (ultima inspeccion de la placa o la
+  matriz importada, y lo del viaje).
+
+- **`respuestasNuevas(sugeridas)`** · _función_
+  Respuestas de un preoperacional nuevo: las sugeridas (placa, conductor,
+  EPS, ARL, tipo de vehiculo, fechas...), pero toda pregunta de opcion con
+  respuesta positiva arranca en ella ("Si", "Cumple", "MAS DE 7 HORAS",
+  aprobo "Si") y sin novedades, aunque la inspeccion anterior tuviera alguna:
+  asi el conductor solo cambia lo que de verdad tiene novedad (agiliza la
+  operacion). Al editar uno guardado se usa respuestasIniciales.
+
+- **`faltantes(r)`** · _función_
+  Preguntas obligatorias sin contestar.
+
+- **`respuestasDeEnlace(url)`** · _función_
+  Respuestas de un enlace precargado de Google Forms (las entry.N conocidas).
+
+### `src/paginas/flota/vehiculos/ChasisAbajo.tsx`
+
+> Vista desde abajo del camion para mantenimiento: ilustracion realista del
+> chasis (como desde un foso) segun su configuracion, con cada llanta (tambien
+> las interiores), frenos, suspension, motor, caja, cardanes, diferenciales,
+> tanques, quinta rueda y el remolque. Encima van las zonas que se tocan,
+> con los mismos estados que el visor de fotos (estado-novedad, iluminada,
+> elegida). La geometria sale de geometriaChasis.ts.
+
+- **`remaches(x0, x1, y, paso)`** · _función_
+  Remaches a lo largo de un riel.
+
+- **`Llanta({...})`** · _componente React_
+  Una llanta vista desde abajo: banda con labrado y costados.
+
+- **`Eje({...})`** · _componente React_
+  Un eje con sus llantas, frenos (campana, pulmon y ajustador) y suspension.
+
+- **`Dibujo({...})`** · _componente React_
+  El dibujo completo (sin zonas).
+
+- **`Defs({...})`** · _componente React_
+  Definiciones de colores y texturas del dibujo.
+
+- **`ChasisAbajo({...})`** · _componente React_
+  La vista desde abajo con sus zonas.
+
+### `src/paginas/flota/vehiculos/MantenimientoParte.tsx`
+
+> Mantenimiento en el perfil del vehiculo (30/12/2026). Con una pieza elegida
+> en la vista del camion: el ultimo arreglo o cambio de esa pieza (con los km
+> desde entonces segun el GPS), su historial y, ahi mismo, el registro de un
+> arreglo con solo fecha, descripcion y costo (el vehiculo y la pieza son los
+> elegidos, el km sale del GPS y lo paga la empresa; para mas detalle esta
+> Inventario > Arreglos). El cambio de aceite se registra eligiendo la pieza
+> "Aceite del motor (carter)". Los repuestos del inventario y las llantas se
+> ponen con las mismas ventanas de Inventario. Sin pieza: el ultimo cambio de
+> aceite del vehiculo.
+
+- **`km(n)`** · _función_
+  Km con punto de miles.
+
+- **`cuando(e, odometro)`** · _función_
+  "12/12/2026 · 512.340 km · hace 3.250 km".
+
+- **`LineaEvento({...})`** · _componente React_
+  Un evento de la pieza en una linea.
+
+- **`Ventanas({...})`** · _componente React_
+  Ventanas del inventario: cargan los lotes y llantas disponibles solo al abrirse.
+
+- **`RegistroRapido({...})`** · _componente React_
+  Registro rapido en la pieza: fecha, descripcion y costo. En el aceite es un
+  cambio de aceite (la descripcion viene puesta); en las demas, un arreglo.
+
+- **`MantenimientoParte({...})`** · _componente React_
+  Mantenimiento de una pieza (o, sin pieza, del vehiculo). `propio` = flota
+  propia: solo a esos se les registra (el inventario no lleva terceros).
+  `alElegirAceite` elige la pieza del aceite (desde el panel sin pieza).
+
+### `src/paginas/flota/vehiculos/PerfilVehiculo.tsx`
+
+> Perfil de un vehiculo: su costado y el camion de su marca, que se gira
+> (izquierda, frente, derecha) y deja elegir sus partes en la imagen o en la
+> lista (las del remolque y las que no se ven, como los ejes) para ver lo que
+> dijo de cada una el ultimo preoperacional. Alrededor: datos, documentos y
+> vencimientos, equipo y botiquin, ultimo mantenimiento y los ultimos viajes.
+> En la pieza elegida: su ultimo arreglo o cambio y los botones para
+> registrar arreglos, repuestos y llantas ahi mismo (MantenimientoParte.tsx).
+
+- **`PerfilVehiculo()`** · _componente React_
+  Pagina del perfil.
+
+### `src/paginas/flota/vehiculos/Vehiculos.tsx`
+
+> Vehiculos de los socios y la flota propia (no los terceros), en tarjetas:
+> la foto frontal del camion segun su marca (todas del mismo tamano), sus datos principales y, al
+> abrirla, el resumen (viajes, documentos, ultimo preoperacional) con el
+> enlace a su perfil.
+
+- **`estadoVencimiento(fecha)`** · _función_
+  Vencido, por vencer (30 dias) o al dia.
+
+- **`toneladas(kg)`** · _función_
+  Kilos a toneladas ("34 t").
+
+- **`Vehiculos()`** · _componente React_
+  Pagina de la lista de vehiculos.
+
+- **`TarjetaVehiculo({...})`** · _componente React_
+  Tarjeta de un vehiculo: dibujo, datos principales y, abierta, el resumen.
+
+### `src/paginas/flota/vehiculos/VisorCamion.tsx`
+
+> Imagenes del camion:
+> - CamionFrente: la foto frontal de la marca para las tarjetas y la cabeza
+>   del perfil (la mula de mantenimiento para las marcas sin foto).
+> - VisorMantenimiento: el camion de la marca que se gira arrastrando (o con
+>   las flechas) entre izquierda, frente y derecha; mientras se arrastra se
+>   inclina en 3D. Sus partes se iluminan al pasar el mouse o por grupo, se
+>   eligen con clic y se marcan en rojo si tuvieron novedad en el ultimo
+>   preoperacional.
+
+- **`CamionFrente({...})`** · _componente React_
+  Foto frontal del camion segun su marca.
+
+- **`VisorMantenimiento({...})`** · _componente React_
+  El camion de la marca, girable entre izquierda, frente y derecha, con sus partes.
+
+### `src/paginas/flota/vehiculos/esquemaCamion.ts`
+
+> Partes del camion segun su configuracion RNDC: "3S3" es un tracto de 3 ejes
+> con un semirremolque de 3 (22 llantas), "2S2" uno de 2 + 2, "3" un
+> dobletroque y "2" un sencillo. El eje delantero lleva 2 llantas y los demas
+> 4 (dobles). Cada parte tiene un id (el mismo de la pieza en el modelo 3D),
+> su grupo y las preguntas del preoperacional que la revisan. No depende de
+> React ni de Three.js: se prueba aparte (esquemaCamion.test.ts).
+
+- **`ejesDe(configuracion)`** · _función_
+  Ejes del tracto y del remolque segun la configuracion ("3S3" -> 3 y 3; "3"
+  -> 3 y 0). Tambien entiende como se escribe a mano: "2 ejes", "3EJES",
+  "2E" (rigido) y "2S" o "3S" sin los ejes del remolque (se toma de 3, el mas
+  comun en la flota). Sin dato, 3S3.
+
+- **`tipoDe(configuracion)`** · _función_
+  Tipo del vehiculo en palabras, como en el preoperacional.
+
+- **`nombreEje(i, traseros)`** · _función_
+  Nombre de un eje (0 es el delantero).
+
+- **`esquemaCamion(configuracion)`** · _función_
+  Arma la lista de partes del camion para su configuracion.
+
+- **`estadoParte(p, respuestas)`** · _función_
+  Ok si todas sus preguntas quedaron en Si / Cumple / No aplica y sin novedad escrita; sin dato si no tiene preguntas o no hay inspeccion.
+
+- **`nombreCorto(p)`** · _función_
+  Nombre corto de una parte para la lista ("Llanta 7", "Eje 2", "Tanque der.").
+
+### `src/paginas/flota/vehiculos/geometriaChasis.ts`
+
+> Vista desde abajo del camion (mantenimiento): donde va cada eje, cada
+> llanta (tambien las interiores de los ejes dobles) y cada pieza, segun la
+> configuracion RNDC ("3S3", "2S2", "3", "2"...). De aqui salen el dibujo
+> (ChasisAbajo.tsx) y las zonas que se tocan, con las mismas coordenadas.
+>
+> Coordenadas en un lienzo de ANCHO x ALTO. Visto desde abajo con el frente a
+> la izquierda, el lado del conductor (izquierdo) queda ARRIBA.
+> No depende de React: se prueba aparte (geometriaChasis.test.ts).
+
+- **`alrededor(centro, n, paso)`** · _función_
+  Reparte n ejes alrededor de un centro, separados `paso`.
+
+- **`disposicion(configuracion)`** · _función_
+  Arma la disposicion de una configuracion.
+
+- **`primeraLlanta(n)`** · _función_
+  Numero de la primera llanta de un eje (la izquierda de afuera), como en esquemaCamion.
+
+- **`zonasAbajo(d)`** · _función_
+  Las zonas de todas las partes que se ven desde abajo.
+
+### `src/paginas/flota/vehiculos/vistasMantenimiento.ts`
+
+> Vistas de mantenimiento del camion segun su marca: izquierda, frente y
+> derecha, de los renders sin fondo de la flota (Kenworth, International,
+> Shacman y Volvo). Las marcas sin render usan la mula de mantenimiento
+> (Peterbilt); como de ella solo hay un costado, el otro es la misma imagen
+> en espejo, con sus zonas volteadas (izquierda <-> derecha).
+> Cada vista tiene sus zonas: el rectangulo (en % de la imagen) de cada parte
+> que se ve ahi, para iluminarla y elegirla. Las llantas se ubican por grupo
+> de ejes (delantero, traccion, remolque), numero de eje y lado, porque su
+> numero depende de la configuracion del vehiculo.
+
+- **`z(parte, x0, y0, x1, y1)`** · _función_
+  Arma una zona desde sus bordes (izquierda, arriba, derecha, abajo) en %.
+
+- **`ll(grupo, n, lado)`** · _función_
+  Llanta de afuera de un eje.
+
+- **`imagenesDe(marca)`** · _función_
+  Imagenes de la marca, o la mula generica si no hay.
+
+- **`otroLado(parte)`** · _función_
+  La misma parte del otro lado (para la imagen en espejo).
+
+- **`zonasEnEspejo(zonas)`** · _función_
+  Zonas de la imagen volteada horizontalmente.
+
+- **`espejo(im)`** · _función_
+  La imagen del otro costado: la misma en espejo, con las zonas volteadas.
+
+- **`vistasDe(marca)`** · _función_
+  Las tres vistas del camion de la marca: izquierda, frente y derecha.
+
+- **`parteDeZona(parte, configuracion)`** · _función_
+  Id de la parte de una zona para el vehiculo; null si su configuracion no la tiene (p. ej. un segundo eje de traccion).
 
 ### `src/paginas/inicio/DatosInicio.tsx`
 
@@ -4572,7 +6166,7 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
 > fichas de indicador en vez de tablas.
 
 - **`nombreMes(mes)`** · _función_
-  Nombre de un mes: "2026-11" -> "noviembre de 2026".
+  Nombre de un mes en minuscula, para frases: "2026-11" -> "noviembre de 2026".
 
 - **`soloMes(mes)`** · _función_
   "2026-11" -> "Noviembre" (para titulos).
@@ -4692,1685 +6286,151 @@ _1229 funciones, componentes, métodos y rutas en 177 archivos._
   Viajes confirmados por semana (lunes a domingo, hora de Colombia), por fecha
   de expedicion. Devuelve la semana actual y las 4 anteriores.
 
-### `src/paginas/inventario/CuentasSocios.tsx`
+### `src/paginas/operacion/Despacho.tsx`
 
-> Inventario > Cuentas entre socios: lo que cada socio le debe a otro (o a la
-> empresa) por llantas y repuestos que uso en sus vehiculos y que compro el
-> otro. Se paga por aparte del reparto de utilidades (decision de la gerencia,
-> 23/12/2026). La ven todos los que ven el inventario, tambien las
-> administrativas. El calculo esta en el backend (cuentasRepuestos.ts).
+> Pantalla Despachar: asistente para expedir un viaje (remesas y manifiesto)
+> en el RNDC, y para corregir y reintentar un viaje fallido.
 
-- **`CuentasSocios({...})`** · _componente React_
-  Pestana de cuentas entre socios.
+- **`consecutivoRemesa(base, orden)`** · _función_
+  Consecutivo de cada remesa a partir del numero base del viaje.
 
-- **`FilaSaldo({...})`** · _componente React_
-  Un saldo con su detalle desplegable.
+  Convencion de la empresa: la primera remesa lleva el numero tal cual (el
+  mismo del manifiesto) y las siguientes agregan una letra. Es la misma regla
+  que aplica el backend; aqui esta solo para mostrar la vista previa.
 
-- **`VentanaPago({...})`** · _componente React_
-  Registrar un pago de un socio a otro (o a la empresa).
+- **`tiemposDePlantilla(p)`** · _función_
+  Tiempos pactados de una plantilla, para precargarlos en la carga (vacios si no hay plantilla).
 
-### `src/paginas/inventario/Inventario.tsx`
+- **`tiemposCambiados(r, p)`** · _función_
+  Los tiempos que se mandan: solo los que se cambiaron frente a la plantilla
+  (los demas van vacios y el servidor usa los de la plantilla).
 
-> Flota propia > Inventario (mantenimiento, fase 2).
+- **`proximaHoraEnPunto()`** · _función_
+  Hoy, a la siguiente hora en punto. Es la cita de cargue mas frecuente.
+
+- **`filaVacia()`** · _función_
+  Carga nueva vacia: cargue en la proxima hora en punto y descargue un dia despues.
+
+- **`Despacho({...})`** · _componente React_
+  Pantalla Despachar: asistente de tres pasos para expedir un viaje.
+
+  1. Vehiculo y conductor (con el remolque y conductor habituales sugeridos),
+     o desde una orden de carga pendiente (llena vehiculo, conductor,
+     remolque, carga y cita; al expedir se junta con el viaje y con el
+     preoperacional que el conductor ya lleno). ?orden=N la deja elegida.
+  2. Cargas: una o varias remesas, cada una desde una plantilla, con citas y peso.
+  3. Valores: flete, anticipo y via con su piso SICETAC.
+  Al enviar, el backend expide las remesas y el manifiesto en el RNDC y la
+  pantalla muestra los documentos. Si se abre con ?viaje=N, carga un viaje
+  fallido completo para corregirlo y reintentarlo.
+
+- **`diasDesdeHoy(n)`** · _función_
+  "AAAA-MM-DD" de hoy + n dias, en hora de Colombia (para inputs type="date").
+
+### `src/paginas/operacion/FormularioPlantilla.tsx`
+
+> Formulario para crear o editar una plantilla de viaje: terceros, ruta,
+> mercancia, tiempos pactados y valores.
+
+- **`partidaDe(codigo)`** · _función_
+  "004707" -> "4707": la lista trabaja con los 4 digitos.
+
+- **`FormularioPlantilla({...})`** · _componente React_
+  Crea o edita una plantilla.
+
+  Si llega `plantilla`, el formulario abre en modo edicion con sus valores.
+  El valor que recibe `useState(...)` solo se usa en el PRIMER render: por eso
+  basta con pasarle el dato de la plantilla ahi y no hace falta un useEffect
+  para "copiar" la plantilla al estado.
+
+- **`SelectorMunicipio({...})`** · _componente React_
+  Municipio con buscador por nombre, mas el codigo DIVIPOLA editable a mano.
+
+  Los dos controles escriben el MISMO estado (`valor`): elegir en la lista
+  llena el codigo, y escribir el codigo selecciona el municipio si esta en la
+  lista. El campo de codigo existe porque la lista puede no traer el municipio
+  que se necesita (por ejemplo, donde arranca un tramo en vacio).
+
+- **`SelectorTercero({...})`** · _componente React_
+  Lista desplegable para elegir un tercero (cliente, remitente o destinatario).
+
+### `src/paginas/operacion/OrdenesCarga.tsx`
+
+> Operacion > Ordenes de carga (30/12/2026).
 >
-> Lo mas sencillo posible, como lo pidio la gerencia: solo que existe, sin
-> bodegas ni ubicaciones. Cada compra es un lote con quien lo compro (un
-> socio o la empresa); las llantas las numera SOFI (LL-0001) y se montan en
-> una posicion del vehiculo (la misma de la vista desde abajo), y los demas
-> repuestos se descuentan del lote al usarlos en un vehiculo. Los km de cada
-> llanta salen del odometro del GPS.
->
-> Arreglos (30/12/2026): lo que se le hace a un vehiculo sin repuestos del
-> inventario (cambio de aceite, engrase, alineacion, taller), con la pieza,
-> el km, el costo y quien lo pago. Las ventanas de arreglo, montar llanta y
-> usar repuesto tambien se abren desde la pieza elegida en el perfil del
-> vehiculo (PerfilVehiculo.tsx).
+> Antes del manifiesto se asigna un vehiculo y un conductor a un lugar de
+> cargue con su cita. La carga (plantilla: cliente y destino) es opcional:
+> en sitios que cargan para varios clientes se sabe solo al salir, y en el
+> despacho todo se puede cambiar. La orden es un
+> documento que dice que el vehiculo lo envia la empresa y a donde va a
+> cargar: se le manda al conductor por WhatsApp junto con el enlace del
+> preoperacional (asi lo hace antes de salir, con el carro quieto) y su
+> enlace se le puede pasar al cliente para que verifique el vehiculo.
+> "Despachar" abre el despacho con la orden elegida; al expedir, el
+> preoperacional queda como el del viaje y el manifiesto sale sin bloqueo.
+> Si ese manifiesto falla o se anula, la orden vuelve a pendientes. Una
+> pendiente de mas de 3 dias queda "vencida" (ya no se junta sola). La orden
+> nueva se arma como la ultima del vehiculo (lugar, carga y remolque).
+> "Editar" corrige una pendiente con la misma ventana; si cambia el vehiculo
+> o el conductor, la revision y el enlace anteriores se sueltan y se vuelve a
+> mandar al conductor nuevo.
 
-- **`nombrePosicion(vehiculos, vehiculoId, posicion)`** · _función_
-  Nombre de una posicion de llanta en un vehiculo ("Llanta 16 (eje 2 del remolque...)").
+- **`cita(c)`** · _función_
+  "2026-12-31 14:30" -> "31/12 2:30 p. m.".
 
-- **`AvisoKm({...})`** · _componente React_
-  Aviso (sin bloquear) si el km escrito se aleja mas de 2.000 del odometro del GPS.
+- **`preop(o)`** · _función_
+  Como va el preoperacional de la orden.
 
-- **`km(n)`** · _función_
-  Km con punto de miles.
-
-- **`Inventario()`** · _componente React_
-  Pantalla de inventario.
-
-- **`TablaLlantas({...})`** · _componente React_
-  Llantas con su estado, donde estan y sus km.
-
-- **`TablaRepuestos({...})`** · _componente React_
-  Repuestos por lote con lo que queda, y lo que se ha usado en cada vehiculo.
-
-- **`TablaArreglos({...})`** · _componente React_
-  Arreglos y servicios sin repuestos del inventario (cambio de aceite, taller...).
-
-- **`nombrePieza(vehiculos, vehiculoId, parte)`** · _función_
-  Nombre de una pieza de un vehiculo ("Motor", "Llanta 16 (...)"); vacio si no hay.
-
-- **`VentanaArreglo({...})`** · _componente React_
-  Registrar un arreglo o servicio que no saca repuestos del inventario. Desde
-  el perfil del vehiculo llega con el vehiculo y la pieza ya puestos.
-
-- **`TablaCompras({...})`** · _componente React_
-  Todas las compras (lotes).
-
-- **`Pie({...})`** · _componente React_
-  Pie comun: cancelar y guardar.
-
-- **`useEnvio(alGuardar)`** · _función_
-  Envia y muestra el error en la ventana.
-
-- **`VentanaCompra({...})`** · _componente React_
-  Registrar una compra (lote de llantas o de un repuesto).
-
-- **`VentanaLlanta({...})`** · _componente React_
-  Detalle de una llanta: donde esta, sus km, su historial y que hacer con ella.
-
-- **`VentanaMontar({...})`** · _componente React_
-  Montar (o mover) una llanta en una posicion de un vehiculo. Tambien se abre desde el perfil del vehiculo.
-
-- **`VentanaUsar({...})`** · _componente React_
-  Usar repuestos de un lote en un vehiculo. Desde el perfil del vehiculo llega con el vehiculo y la pieza.
-
-### `src/paginas/inventario/inventarioUtil.ts`
-
-> Calculos de la pantalla de inventario sin React (se prueban aparte en
-> inventarioUtil.test.ts).
-
-- **`hoyLocal()`** · _función_
-  Hoy "AAAA-MM-DD" en hora de Colombia.
-
-- **`posicionesLlanta(configuracion, llantas, vehiculoId)`** · _función_
-  Posiciones de llanta de un vehiculo segun su configuracion (las mismas de
-  la vista desde abajo), con la llanta montada en cada una.
-
-- **`historialParte(m, parte)`** · _función_
-  Lo que se le ha hecho a una pieza del vehiculo, lo mas reciente primero:
-  sus arreglos, los repuestos del inventario puestos en ella y, si es una
-  posicion de llanta, el montaje de la llanta que tiene. El primero es el
-  ultimo arreglo o cambio.
-
-- **`ultimoArreglo(m, tipo)`** · _función_
-  Ultimo arreglo de un tipo en el vehiculo (p. ej. el ultimo cambio de aceite), o null.
-
-- **`kmDesde(km, odometro)`** · _función_
-  Km recorridos desde un evento segun el odometro del GPS (null si falta alguno o no tiene sentido).
-
-### `src/paginas/nomina/Empleados.tsx`
-
-> Empleados de las dos empresas: conductores (con su vehiculo por fechas,
-> riesgo ARL IV y su % del producido) y personal de oficina (con a quien se
-> reparte su costo: vehiculos y/o socios, como un gasto).
-
-- **`salarioTexto(e)`** · _función_
-  Salario del empleado en texto ("Minimo + 200.000").
-
-- **`Empleados({...})`** · _componente React_
-  Lista de empleados con su formulario.
-
-- **`DetalleEmpleado({...})`** · _componente React_
-  Historial de vehiculos (conductor) o reparto (oficina) y acciones.
-
-- **`FormularioEmpleado({...})`** · _componente React_
-  Formulario de un empleado.
-
-### `src/paginas/nomina/GastoLinea.tsx`
-
-> Lo que una linea de nomina carga al gasto (los vehiculos o el reparto del
-> empleado de oficina):
-> - Un checkbox por concepto (sueldo, auxilio, % y viaticos, cada aporte y
->   cada provision): marcado va al gasto, desmarcado no (por ejemplo, de un
->   empleado solo cesantias e intereses). Lo que se le paga no cambia. Se
->   recuerda para la nomina siguiente.
-> - UPC adicional: lo que se paga por cada beneficiario adicional en salud
->   (puede no ser empleado, por ejemplo un familiar del conductor): su cedula,
->   su nombre, el valor y el vehiculo al que se carga. El cotizante es el
->   empleado de la linea. Va con la salud en la planilla y la paga la empresa.
-> - Conductor: el porcentaje de su costo que va a cada vehiculo que manejo
->   (lo que produjo en cada uno y los dias que tuvo cada uno, aunque en
->   alguno no haya hecho viajes). Se puede corregir y queda guardado.
-
-- **`GastoLinea({...})`** · _componente React_
-  El bloque del gasto de una linea.
-
-### `src/paginas/nomina/Nomina.tsx`
-
-> Pantalla Nomina (fase 2 del modulo de gastos): liquidaciones por periodo,
-> empleados y parametros por ano.
->
-> - Liquidacion: se crea con desde y hasta y trae a los empleados activos.
->   El producido de cada conductor es su PRODUCIDO CONDUCTOR (matriz de fletes
->   conductor del modulo Cuentas vehiculos; no el flete de la empresa).
->   Cada conductor muestra tambien el saldo de sus cuentas de viaje, sus
->   prestamos (lo que se descuenta el mes, editable: es el mismo dato que en
->   la liquidacion) y el total a pagar.
->   El producido sale de los viajes del sistema (de
->   los vehiculos que manejaba en el mes del producido; por defecto el mes en
->   que empieza la nomina) y se puede ver viaje por viaje. Si hace falta se
->   escribe a mano y se puede volver al del sistema. En cada linea tambien
->   van los dias, el vehiculo y un ajuste con nota. Se ve lo que se le paga al empleado y el
->   costo del empleador (aportes redondeados a la centena + provisiones).
-> - Los conductores se liquidan en Cuentas conductores > Liquidacion: al
->   liquidarlo su costo ya se carga a sus vehiculos, y aqui su linea queda con
->   esos valores (aviso "Liquidado", sin editar) y los viajes que se tomaron.
-> - Cerrar la nomina la deja para planillas y contabilidad: guarda el calculo
->   y lleva a gastos a los que aun no tienen el suyo (oficina y conductores
->   sin liquidar), causado por dias entre los meses del periodo: el del
->   conductor a su vehiculo, el de oficina a su reparto. Reabrir los borra
->   (no los de las liquidaciones de conductores).
-> - Exportar saca el Excel con las columnas del modelo de nomina.
-
-- **`Nomina()`** · _componente React_
-  Pantalla de nomina.
-
-- **`periodo(n)`** · _función_
-  "21/10 - 20/11/2026".
-
-- **`Liquidaciones({...})`** · _componente React_
-  Liquidaciones: elegir una nomina, editar sus lineas, aprobar o reabrir.
-
-- **`CampoValor({...})`** · _componente React_
-  Numero que se guarda al salir del campo (si cambio).
-
-- **`FilaLinea({...})`** · _componente React_
-  Una linea de la nomina y, al abrirla, el detalle de cada concepto.
-
-- **`Titulo({...})`** · _componente React_
-  Titulo de un bloque del detalle.
-
-- **`Renglon({...})`** · _componente React_
-  Un renglon del detalle: en cero sale apagado; el total, resaltado.
-
-- **`PeriodoProducido({...})`** · _componente React_
-  De donde sale el producido (por defecto el mes en que empieza la nomina); se puede cambiar en borrador.
-
-- **`VentanaViajes({...})`** · _componente React_
-  Los viajes del sistema que suman el producido de un conductor, por vehiculo.
-
-- **`NuevaNomina({...})`** · _componente React_
-  Crear una nomina: por defecto el periodo que sigue a la ultima.
-
-### `src/paginas/nomina/Parametros.tsx`
-
-> Parametros de nomina por ano: minimo, auxilio de transporte y todos los
-> porcentajes (empleado y empleador, ARL por nivel de riesgo). La nomina usa
-> los del ano en que termina el periodo. Solo el rol total los cambia.
-
-- **`Parametros({...})`** · _componente React_
-  Tabla de parametros por ano.
-
-- **`FormularioParametros({...})`** · _componente React_
-  Formulario de los parametros de un ano.
-
-### `src/paginas/nomina/excelNomina.ts`
-
-> Excel de una nomina con las mismas columnas del "Modelo Nomina" que se
-> llevaba a mano (empleado y empleador), pero con los aportes ya redondeados
-> una sola vez y el costo del empleador sin contar dos veces pension, ARL y
-> caja. Una fila por empleado y la fila de totales que agrega descargarTabla.
-> Trae tambien la UPC adicional y la salud total con UPC (para la planilla),
-> el gasto que va a los vehiculos y el reparto de cada conductor.
-
-- **`exportarNomina(n)`** · _función_
-  Descarga el Excel de la nomina.
-
-### `src/paginas/preoperacional/FormularioPreoperacional.tsx`
-
-> Ventana de la inspeccion preoperacional de un viaje (o suelta): las 38
-> preguntas del formulario por secciones, ya contestadas con lo sugerido (todo
-> en Si / Cumple, con los datos del vehiculo y el conductor). Desde el
-> 23/12/2026 lo llena el conductor por WhatsApp (componentes/PreopConductor);
-> este es el de la oficina, para cuando el conductor no puede o para corregir.
-
-- **`FormularioPreoperacional({...})`** · _componente React_
-  Ventana del formulario. Con `existente` corrige esa inspeccion.
-
-### `src/paginas/preoperacional/Preoperacional.tsx`
-
-> Modulo Preoperacional: el historico de inspecciones preoperacionales (antes
-> en el Excel de respuestas del Google Forms) y los viajes despachados que aun
-> no la tienen. Exportar descarga el Excel con una columna por pregunta.
->
-> Desde el 30/12/2026 la revision es diaria: la del dia sirve para los demas
-> manifiestos del mismo vehiculo y conductor (quedan como copia, "la del
-> dia", y no salen en el Excel).
-> Desde el 23/12/2026 lo llena el conductor desde el enlace de WhatsApp
-> (columna "Lo lleno"). Lo que reporta queda con aviso en "Sofi te cuenta"
-> hasta que alguien lo marque revisado (?ver=id abre esa inspeccion).
->
-> "Cargar matriz" importa la MATRIZ CONTROL INTEGRAL CONDUCTORES (enlaces
-> precargados, mantenimientos, extintores y EPS / ARL / pension) para que el
-> formulario venga contestado.
-
-- **`novedades(p)`** · _función_
-  Items con novedad: los que no quedaron en Si / Cumple / No aplica, o con algo escrito en su novedad.
-
-- **`Preoperacional()`** · _componente React_
+- **`OrdenesCarga()`** · _componente React_
   Pagina del modulo.
 
-### `src/paginas/preoperacional/excelPreoperacional.ts`
+- **`NuevaOrden({...})`** · _componente React_
+  Crear una orden: vehiculo (con su conductor y remolque habituales), la carga y la cita.
 
-> Excel del preoperacional:
-> - leerMatriz: lee la "MATRIZ CONTROL INTEGRAL CONDUCTORES" (los enlaces
->   precargados de la hoja RESPUESTAS, el ultimo mantenimiento de "Documentos
->   Vehiculo", el vencimiento del extintor de "Equipo Carretera" y EPS / ARL /
->   pension de "Datos Conductor") para sugerir las respuestas.
-> - descargarPreoperacionales: el historico con una columna por pregunta, con
->   el formato de los demas Excel (ver componentes/excelTabla.ts).
->
-> exceljs se carga solo al usarlo.
+- **`MandarOrden({...})`** · _componente React_
+  Mandar la orden al conductor por WhatsApp (con el enlace del preoperacional si aun no lo ha llenado).
 
-- **`textoCelda(c)`** · _función_
-  Texto de una celda (enlaces, textos enriquecidos y fechas como 2026-12-31).
+### `src/paginas/operacion/Plantillas.tsx`
 
-- **`clavePlaca(p)`** · _función_
-  Placa sin guion para cruzar las hojas.
+> Pantalla Plantillas: lista de plantillas de viaje y actualizacion de tarifas por ruta.
 
-- **`filas(hoja)`** · _función_
-  Filas de una hoja como objetos por titulo de columna (la fila 1 es el encabezado).
+- **`Plantillas()`** · _componente React_
+  Pantalla Plantillas: lista de plantillas de viaje (nombre, ruta,
+  contratante, mercancia y tarifa); crear, editar y eliminar (desactivar), y
+  actualizar tarifas por ruta.
 
-- **`columna(f, ...inicios)`** · _función_
-  Celda de la primera columna cuyo titulo empieza por alguno de los textos.
+- **`ModalTarifas({...})`** · _componente React_
+  Actualizacion masiva de tarifas por ruta.
 
-- **`leerMatriz(archivo)`** · _función_
-  Lee la matriz de control integral (ver el comentario del archivo).
+  Va en dos tiempos a proposito: primero se elige la ruta, luego se MUESTRA que
+  plantillas se van a tocar, y solo despues aparece el campo del nuevo valor.
+  Saltarse la previsualizacion es como se le cambia sin querer la tarifa a un
+  cliente con precio negociado.
 
-- **`descargarPreoperacionales(lista, nombreArchivo)`** · _función_
-  Descarga el historico de inspecciones: una fila por inspeccion y una columna por pregunta.
+### `src/paginas/operacion/Rndc.tsx`
 
-### `src/paginas/preoperacional/preguntasPreoperacional.ts`
+> Pantalla RNDC: libro de consecutivos de manifiestos y remesas (con su Excel),
+> lista de despachos con las acciones de cada viaje e historial de los errores
+> del RNDC al despachar.
 
-> Preguntas de la inspeccion preoperacional, en el orden del formulario de
-> Google "Inspeccion Preoperacional de Vehiculos" (Resolucion 40595), con sus
-> opciones y la respuesta por defecto (todo en "Si" / "Cumple", como estaban
-> los enlaces precargados).
->
-> Tambien: como se leen los enlaces precargados de la Matriz Control Integral
-> (entry.N de Google Forms -> clave) y las respuestas sugeridas.
-> No depende de React: se prueba aparte (preguntasPreoperacional.test.ts).
+- **`Historial()`** · _componente React_
+  Pantalla RNDC. Tres vistas: "Consecutivos manifiestos y remesas" (la de
+  entrada: una fila por remesa, como el libro de control, con su Excel),
+  "Viajes despachados" (uno por fila, con su estado, plazo del cumplido y
+  acciones: imprimir, cumplir, corregir y reintentar, anular) y "Errores del
+  RNDC" (cada rechazo al despachar, ver ErroresRndc.tsx). Clic en una fila
+  abre todo lo que se registro al despachar.
 
-- **`item(clave, titulo, opciones, requerida)`** · _función_
-  Item de la inspeccion con su novedad.
+- **`PlazoCumplido({...})`** · _componente React_
+  Dias habiles que quedan para cumplir, en la columna de estado.
 
-- **`normal(s)`** · _función_
-  Texto sin tildes, en mayuscula y sin espacios de mas, para comparar.
+### `src/paginas/operacion/estadosViaje.ts`
 
-- **`respuestaNormal(p, clave, valor)`** · _función_
-  Una respuesta como la escribe el formulario: "Si" / "SI" -> "Sí", la opcion
-  con su forma exacta si coincide sin tildes, y "NO" en una novedad -> vacio.
+> Estados del viaje para mostrar: nombre para la gente y tono de color.
 
-- **`ciudadDeOrigen(origen)`** · _función_
-  Ciudad del formulario para el origen del viaje ("SOACHA CUNDINAMARCA" -> SOACHA, "BOGOTA, D.C." -> BOGOTA).
-
-- **`respuestasIniciales(sugeridas)`** · _función_
-  Respuestas para el formulario: las de por defecto (todo en Si / Cumple), y
-  encima las sugeridas por el servidor (ultima inspeccion de la placa o la
-  matriz importada, y lo del viaje).
-
-- **`respuestasNuevas(sugeridas)`** · _función_
-  Respuestas de un preoperacional nuevo: las sugeridas (placa, conductor,
-  EPS, ARL, tipo de vehiculo, fechas...), pero toda pregunta de opcion con
-  respuesta positiva arranca en ella ("Si", "Cumple", "MAS DE 7 HORAS",
-  aprobo "Si") y sin novedades, aunque la inspeccion anterior tuviera alguna:
-  asi el conductor solo cambia lo que de verdad tiene novedad (agiliza la
-  operacion). Al editar uno guardado se usa respuestasIniciales.
-
-- **`faltantes(r)`** · _función_
-  Preguntas obligatorias sin contestar.
-
-- **`respuestasDeEnlace(url)`** · _función_
-  Respuestas de un enlace precargado de Google Forms (las entry.N conocidas).
-
-### `src/paginas/seguimiento/AnticiposEmpresas.tsx`
-
-> Anticipos que dan las empresas (clientes) en sus viajes: los del Zorro
-> (Ecoambiental, Reciclajes Bogota, Bodegas de Reciclaje; 2.200.000 por
-> defecto), Aburra Limpio, Villapapel y los viajes sin manifiesto (salvo urbanos). Aqui se registra cuanto dio cada
-> empresa y cuando lo pago, y se ve lo que debe cada una.
->
-> Solo el Zorro abona el anticipo a la bomba: esos se ven en Anticipos
-> (destino "BOMBA"). Los demas nos lo pagan a nosotros y no tocan la bomba:
-> se ven en Cartera (destino "NOSOTROS").
-
-- **`motivo(f)`** · _función_
-  Por que el viaje lleva anticipo de la empresa.
-
-- **`AnticiposEmpresas({...})`** · _componente React_
-  Vista completa: totales, lo que debe cada empresa (con "registrar pago" de
-  todos sus anticipos) y los viajes. Clic en un viaje abre su anticipo. Con
-  `abrirViaje` abre de una ese viaje (desde la alerta de la campana).
-
-- **`EditarAnticipo({...})`** · _componente React_
-  El anticipo de un viaje: valor, fecha de pago o "no aplica".
-
-- **`PagarEmpresa({...})`** · _componente React_
-  Registra el pago de todos los anticipos por cobrar de una empresa.
-
-### `src/paginas/seguimiento/Cartera.tsx`
-
-> Pantalla Cartera: todo lo que los clientes le deben a la empresa. Cada
-> factura con numero y fecha entra aqui sola (desde el cuadro pagos) hasta
-> que se registra la fecha pago factura. Tambien los saldos de antes de
-> septiembre cargados sin viaje, y se puede ver solo lo de un dueno. Vence en la fecha pago cliente (o, si
-> no esta escrita, a los dias de credito del cliente); pasada, avisa para
-> llamar y cobrar.
->
-> Notas credito: cada factura anulada se reemplaza con una nota credito
-> (consecutivo, fecha y la factura que la reemplaza). Se registra desde el
-> detalle de la factura y todas quedan en la pestana Notas credito, con su
-> reporte (ver NotasCredito.tsx).
-
-- **`totalFactura(f)`** · _función_
-  Lo que debe el cliente en total (sin filtro por dueno).
-
-- **`textoVencimiento(f)`** · _función_
-  "Vencida hace 12 dias", "Vence hoy", "Vence en 8 dias".
-
-- **`Cartera()`** · _componente React_
-  Cartera: totales, edades por cliente y facturas por cobrar. Clic en una
-  factura abre sus viajes, las gestiones de cobro y el registro del pago.
-  Abre directo una factura con ?factura=<numero>&empresa=<cliente>.
-
-- **`DetalleFactura({...})`** · _componente React_
-  Una factura por cobrar: sus viajes, el contacto de cobro del cliente, las
-  gestiones (con la fecha que prometio pagar) y el registro del pago.
-
-- **`PlazosClientes({...})`** · _componente React_
-  Plazo de credito y contacto de cobro de cada cliente. Se listan los
-  clientes con plazo guardado y los que tienen facturas por cobrar; los que no
-  tienen plazo usan 30 dias.
-
-### `src/paginas/seguimiento/ControlExcedentes.tsx`
-
-> Control de excedentes (Liquidacion de viajes): con algunos clientes (Aburra
-> Limpio) se factura el SICETAC pero el viaje vale lo ACORDADO; la diferencia
-> se le debe al cliente y se devuelve con viajes de CRUCE (sin factura). Como
-> el Excel "Control fletes Aburra": cada viaje con su factura, lo acordado, la
-> diferencia y el saldo a favor del cliente, y aviso cuando alcanza para un
-> cruce. El rol total arma el acuerdo (desde cuando, saldo inicial) y los
-> valores acordados de cada tarifa con su vigencia.
-
-- **`toneladas(kg)`** · _función_
-  Toneladas con dos decimales ("32,70").
-
-- **`leerNumero(t)`** · _función_
-  Numero escrito ("120.000" o "120000") o null.
-
-- **`ControlExcedentes({...})`** · _componente React_
-  La ventana: un acuerdo por cliente (pestanas si hay varios).
-
-- **`Acuerdo({...})`** · _componente React_
-  Un acuerdo: saldo, tabla de viajes y (rol total) su configuracion.
-
-- **`Configuracion({...})`** · _componente React_
-  El acuerdo (desde, saldo inicial) y los valores acordados de cada tarifa del cliente.
-
-- **`NuevoAcuerdo({...})`** · _componente React_
-  Crear el acuerdo de otro cliente (rol total): la razon social de sus tarifas, desde cuando y el saldo inicial.
-
-### `src/paginas/seguimiento/ImportarCartera.tsx`
-
-> Carga inicial de la cartera desde el Excel "Cartera Total" (una sola vez).
->
-> 1. Se elige el archivo; el navegador lee las facturas pendientes.
-> 2. El servidor propone como cargar cada una: las de antes de septiembre
->    como saldo sin viaje; las de septiembre en adelante ligadas a sus viajes
->    del cuadro pagos (el viaje de cada placa).
-> 3. Se revisan las dudosas (cliente distinto, varios viajes posibles, placa
->    sin viajes) y se confirma. Reimportar no duplica.
-
-- **`etiquetaViaje(c)`** · _función_
-  Texto de un viaje del cuadro para la lista.
-
-- **`ImportarCartera({...})`** · _componente React_
-  Ventana de la carga de cartera: leer el Excel, revisar cada factura y cargar.
-
-- **`FilasFactura({...})`** · _componente React_
-  Las filas de una factura: su cabecera (modo) y una linea por placa.
-
-### `src/paginas/seguimiento/ImportarNombresTerceros.tsx`
-
-> Nombres de los terceros desde la "Matriz Terceros" de Excel.
->
-> 1. Se elige el archivo; el navegador lee de cada hoja el nombre, la cedula
->    y las placas del tercero.
-> 2. El servidor propone a que vehiculos de Flota se le pone cada nombre (por
->    placa o, si no, por la cedula del tenedor).
-> 3. Al confirmar, el nombre queda como "Nombre del titular" del vehiculo
->    (se puede cambiar en Flota) y Pago a terceros lo muestra asi.
-
-- **`ImportarNombresTerceros({...})`** · _componente React_
-  Ventana: leer la matriz, ver a que vehiculos va cada nombre y confirmar.
-
-### `src/paginas/seguimiento/LiquidarDueno.tsx`
-
-> Liquidacion a un dueno (docs/Liq duenos ejemplo.xlsx), como la de Pago a
-> terceros: se elige el grupo (y, si se quiere, un solo carro del grupo: los
-> carros en sociedad tienen duenos distintos y se pagan aparte) y sus viajes, se escriben los conceptos, se ve el
-> total y se descarga en Excel; "Registrar pago" ademas marca los viajes como
-> pagados al dueno y guarda la liquidacion. Lo que no se pague pasa como saldo
-> pendiente a la siguiente.
->
-> Gastos de los carros (Celso, Miller, Luisa: se les paga cada semana): salen
-> los gastos del libro que le tocaron a los carros del grupo y aun no se le han
-> descontado; se marcan los que se descuentan ahora y los demas quedan para la
-> siguiente liquidacion.
->
-> Salen los viajes sin fecha de pago al dueno y los que ya la tienen (la fecha
-> en que se le va a pagar, de los ultimos 30 dias o futura) pero no estan en
-> ninguna liquidacion; se filtran por esa fecha.
->
-> Los conceptos que se van escribiendo quedan como borrador en este navegador
-> hasta que se registra.
-
-- **`claveBorrador(grupo)`** · _función_
-  Donde queda el borrador de un grupo en este navegador.
-
-- **`leerBorrador(grupo)`** · _función_
-  Borrador guardado de un grupo (el navegador puede no dejar leerlo).
-
-- **`guardarBorrador(grupo, conceptos)`** · _función_
-  Guarda o borra el borrador de un grupo.
-
-- **`llaveGasto(g)`** · _función_
-  Llave de un gasto pendiente (la causacion de un gasto en un carro).
-
-- **`esFecha(f)`** · _función_
-  Fecha valida "AAAA-MM-DD".
-
-- **`conceptoValido(c)`** · _función_
-  Sirve el concepto para liquidar: tiene descripcion y una cuenta que se entiende.
-
-- **`conceptoIncompleto(c)`** · _función_
-  Renglon a medio escribir o con una cuenta que no se entiende.
-
-- **`LiquidarDueno({...})`** · _componente React_
-  Ventana de la liquidacion a un dueno.
-
-### `src/paginas/seguimiento/NotasCredito.tsx`
-
-> Notas credito (Cartera > Notas credito): por ley, cada factura anulada se
-> reemplaza con una nota credito. Aqui estan todas, con su consecutivo,
-> fecha, cliente, la factura que anulan y la que la reemplaza, para
-> consultarlas y descargar el reporte en Excel. Tambien se registran (para
-> una factura que ya no este en la cartera) y se borran si se digitaron mal.
-> Desde el detalle de una factura de la cartera se registra la suya. La
-> factura con nota credito sale de la cartera: se entiende que otra la
-> reemplazo.
-
-- **`FormularioNotaCredito({...})`** · _componente React_
-  Formulario de una nota credito. Con factura (desde la cartera), el cliente y la factura anulada ya vienen.
-
-- **`NotasDeFactura({...})`** · _componente React_
-  Las notas credito de una factura de la cartera (en su detalle), con el formulario para registrar la suya.
-
-- **`BorrarNota({...})`** · _componente React_
-  Boton para borrar una nota credito (si se digito mal).
-
-- **`NotasCredito()`** · _componente React_
-  La pestana de las notas credito: todas, con su reporte en Excel.
-
-### `src/paginas/seguimiento/PagoTerceros.tsx`
-
-> Pago a terceros: lo que se le paga al dueno de cada vehiculo tercero por sus
-> viajes. Reemplaza la "Matriz Terceros" de Excel (una hoja por tercero).
->
-> Por viaje se escribe lo pactado con el tercero (por tonelada o fijo), el
-> adicional por transferencia, cuando entrego los documentos y su cuenta de
-> cobro. El efectivo y el combustible salen de los anticipos de la bomba. Las
-> retenciones se ven siempre y se descuentan solo si se marca. Se le paga el
-> viernes (descargue lunes o martes: el de esa semana; de miercoles en
-> adelante: el de la siguiente). "Por tercero" junta lo que se le debe a cada
-> uno para registrar el pago de una vez.
-
-- **`listo(v)`** · _función_
-  Listo para pagar: pactado, con documentos y sin pagar.
-
-- **`toneladas(kg)`** · _función_
-  Kilos a toneladas para mostrar (34000 -> "34"); sin peso, "-".
-
-- **`PagoTerceros()`** · _componente React_
-  Pagina completa: totales, viajes o resumen por tercero, editor del viaje y registro de pago.
-
-- **`EditarPago({...})`** · _componente React_
-  Formulario del pago de un viaje: lo pactado, la transferencia, documentos, retenciones y fechas.
-
-- **`LiquidarTercero({...})`** · _componente React_
-  Liquidacion del pago a un tercero (docs/Liq Viaje Pago ejemplo.xlsx): se
-  eligen el tercero y sus viajes, se ve el cuadro (viajes, descuentos,
-  avances y flete total) y se descarga en Excel; "Registrar pago" ademas
-  marca los viajes como pagados con la fecha y la cuenta de cobro.
-
-### `src/paginas/seguimiento/Papeles.tsx`
-
-> Seguimiento de papeles (ventana del Cuadro pagos): los viajes que ya descargaron y aun no
-> estan facturados. Muestra donde estan los papeles, quien los tiene, si
-> estan completos y a que conductores hay que llamar hoy (sobre todo en
-> CORAME / Cartones America).
-
-- **`diasDescargue(f)`** · _función_
-  Dias desde el descargue (null si no hay fecha o aun no llega).
-
-- **`alertaDe(f)`** · _función_
-  La alerta mas grave del viaje (papeles o facturacion).
-
-- **`motivosDe(f)`** · _función_
-  Motivos de las dos alertas juntos.
-
-- **`descargado(f)`** · _función_
-  Ya descargo: los papeles salieron de "en ruta" o paso la fecha de descargue.
-
-- **`listos(f)`** · _función_
-  Papeles listos para facturar: "listo para facturar" o, en CORAME, ya radicados.
-
-- **`Papeles({...})`** · _componente React_
-  Seguimiento de papeles (se abre como ventana desde el Cuadro pagos): clic en
-  un viaje abre "Registrar seguimiento" para anotar lo que dijo el conductor.
-  `viajeInicial` (id del cuadro) abre directo ese viaje: asi llegan las
-  alertas de la campana. `alCambiarCuadro` refresca el cuadro pagos de atras.
-
-- **`RegistrarPapeles({...})`** · _componente React_
-  Ventana para registrar lo que se supo de los papeles (normalmente al
-  llamar al conductor): donde estan, quien los tiene, si estan completos,
-  que falta y una nota. Guardar apaga la alerta de "comunicarse" por hoy.
-
-### `src/paginas/seguimiento/Rentabilidad.tsx`
-
-> Liquidacion de viajes: cuanto se le paga a cada quien por cada viaje (el
-> dueno o el tercero) despues de los impuestos y descuentos de la factura
-> (reemplaza el Excel "ejemplo rentabilidad"). Lo que deja cada carro y la
-> empresa esta en Rentabilidad. Una pestana por grupo de
-> carros (TERCEROS, CELSO, MAURICIO, MILLER, SOCIEDAD, JTY-221, SWK-973,
-> XGJ-197); las cuentas las hace el backend (src/rentabilidad.ts) con lo que
-> ya esta en el Cuadro pagos, Anticipos y Pago a terceros.
->
-> Clic en un viaje: se corrigen a mano la comision, T. Lopez, el descargue,
-> la poliza, el ReteICA del cliente y la fecha en que se repartio la ganancia.
-> De entrada se ven todos los grupos juntos. Exportar descarga en Excel solo
-> lo que esta en pantalla (pestana, busqueda y filtros), una hoja por grupo. "Liquidar dueno" arma las cuentas de un
-> dueno (ver LiquidarDueno.tsx).
-
-- **`descuentosEmpresa(f)`** · _función_
-  Retenciones del flete de la empresa (retefuente y FOPAT, ICA y Supertransporte; la comision bancaria no).
-
-- **`fechaO(f)`** · _función_
-  Fecha corta o "-".
-
-- **`dias(fechas)`** · _función_
-  Dias de entrega de un anticipo (un viaje puede tener varios).
-
-- **`celdaAnticipo(valor, fechas)`** · _función_
-  Valor de un anticipo con los dias en que se entrego.
-
-- **`columnasInicio(terceros)`** · _función_
-  Columnas comunes al principio de las dos tablas.
-
-- **`columnasFin(terceros)`** · _función_
-  Fechas al final (terceros: "Pago al tercero" y reparto de la ganancia; socios: "Pago al dueno").
-
-- **`estadoRevision(f)`** · _función_
-  "Revisado" o "Sin revisar" (para filtrar y ordenar).
-
-- **`celdaRevision(f)`** · _función_
-  Estado de revision con la fecha (y quien, al pasar el mouse) debajo.
-
-- **`Rentabilidad()`** · _componente React_
-  Pagina de la rentabilidad.
-
-- **`enCampo(n)`** · _función_
-  Texto de un numero para un campo (null = vacio).
-
-- **`EditarRentabilidad({...})`** · _componente React_
-  Lo que se corrige a mano en un viaje para la rentabilidad. Vacio = el valor
-  de siempre (el que se muestra en gris).
-
-- **`VentanaMatrices({...})`** · _componente React_
-  Matrices de la rentabilidad: comision y T. Lopez por cliente, y ReteICA por
-  cliente. Se pueden cargar del Excel (hojas "Matriz Comisiones" y "Matriz
-  Retenciones") y corregir aqui. El nombre del cliente se busca dentro del de
-  la empresa del viaje (CORAME tambien encuentra CARTONES AMERICA). Cada
-  comision puede llevar municipio de cargue y/o de descargue (por sitio o ruta).
-
-- **`VentanaParametros({...})`** · _componente React_
-  El "% empresa" (lo que Transportes Lopez le descuenta a cada viaje de sus
-  carros, 5 % del flete) y los "despachos" de Cartones America (pesos por
-  tonelada del viaje, 3.000): valen para todos los viajes; en cada viaje se
-  pueden corregir o quitar.
-
-### `src/paginas/seguimiento/cargaExcel.ts`
-
-> Lectura de los Excel de la carga inicial: "Cartera Total" (facturas
-> pendientes con su valor por placa), la hoja de anticipos de las EDS y los
-> nombres de los terceros de la "Matriz Terceros" y el Excel de pagos de
-> meses anteriores ("PAGOS LOPEZ", una hoja por mes).
->
-> leerHojas convierte el archivo en tablas de valores (con exceljs, cargado
-> solo cuando se usa); carteraDesdeFilas y anticiposDesdeFilas no dependen de
-> exceljs y se prueban aparte (cargaExcel.test.ts).
-
-- **`leerHojas(archivo)`** · _función_
-  Lee todas las hojas del archivo. Las formulas llegan con su resultado.
-
-- **`titulo(v)`** · _función_
-  Titulo de columna comparable: mayusculas, sin tildes, espacios simples.
-
-- **`fechaCelda(v)`** · _función_
-  Fecha de una celda como "AAAA-MM-DD" (exceljs da Date en UTC); null si no es fecha.
-
-- **`numeroCelda(v)`** · _función_
-  Numero de una celda: acepta texto con comas de miles ("3,000,000.00 ").
-
-- **`placaDe(v)`** · _función_
-  Placa de un titulo de columna ("SWO-594" o "SWO594") sin guion; null si no es placa.
-
-- **`filaTitulos(filas, requeridos)`** · _función_
-  Busca la fila de titulos: la primera que tiene todas las columnas pedidas.
-
-- **`carteraDesdeFilas(filas)`** · _función_
-  Facturas pendientes de la hoja "Cartera Total": una por fila con fecha y
-  numero de factura. Las columnas de placas (SWO-594, SRO-029...) traen el
-  valor de cada placa; "Valor Factura" es lo que debe el cliente (placas
-  menos su anticipo). Se ignoran las filas de totales por dueno y por placa.
-
-- **`anticiposDesdeFilas(filas)`** · _función_
-  Anticipos de la hoja de las EDS: una fila por anticipo con fecha y placa.
-  Columnas por titulo: FECHA ANTICIPO, PLACA, EMPRESA PROV (cliente del
-  viaje), EFECTIVO, COMBUST., GALONES, DESC., EDS, N° FACTURA, FECHA FACTURA
-  y FECHA DE PAGO (a la bomba).
-
-- **`placasEn(v)`** · _función_
-  Placas que aparecen en un texto ("UYX-813- ZAP-745" -> UYX813, ZAP745).
-
-- **`limpiarNombreTercero(v)`** · _función_
-  Nombre del titular escrito en la matriz, sin la cedula que a veces lo
-  acompana: "JAMES C.C 80.163.499" -> "JAMES". Espacios simples.
-
-- **`tercerosDesdeHojas(hojas)`** · _función_
-  Nombres de los terceros de la "Matriz Terceros" (una hoja por tercero). En
-  la fila 1 de cada hoja va el nombre, a veces la cedula ("CC 4.414.451" o un
-  numero) y la placa; las placas tambien salen del nombre de la hoja y de la
-  columna PLACA de los viajes. Las hojas repetidas ("(2)", "(3)") se juntan
-  por nombre. Se saltan las hojas sin nombre arriba (Empaques-Celso empieza
-  con los titulos).
-
-- **`pesosCelda(v)`** · _función_
-  Pesos de una celda: numero, o texto con puntos de miles y signo ("$5.396.000 ").
-
-- **`fechaUltima(v)`** · _función_
-  Fecha de una celda; si trae varias ("11/03/2026 25/03/2026"), la ultima. Acepta dd/mm/aaaa.
-
-- **`clientePagos(v)`** · _función_
-  Cliente sin los pesos que trae el Excel ("CORAME 33,725" -> "CARTONES AMERICA";
-  "PLECARTON 14,890 / CARTON CAJAS 15,107" -> "PLECARTON / CARTON CAJAS").
-
-- **`pesoPagos(columna, empresa)`** · _función_
-  Peso en kg: el de la columna (toneladas si es menor a 1.000) o la suma de los pesos escritos junto al cliente ("CORAME 33,725").
-
-- **`pagosDesdeHojas(hojas)`** · _función_
-  Viajes del Excel de pagos: una hoja por mes ("ENE 26", "FEB 26"...; las
-  demas, como "CORAME", se ignoran). De enero a abril trae el anticipo de la
-  empresa en su columna y la bomba aparte; desde mayo, solo el anticipo de la
-  bomba y el peso de la remision. Las columnas se buscan por su titulo (en
-  cualquier orden). Sin fecha o sin placa, la fila no cuenta.
-
-### `src/paginas/seguimiento/excelLiquidacion.ts`
-
-> Excel de la liquidacion del pago a un tercero, con el formato de
-> docs/Liq Viaje Pago ejemplo.xlsx: fecha y placa arriba, los viajes, los
-> DESCUENTOS, los AVANCES DEL VEHICULO y el flete total. Los totales van con
-> formula (como en el ejemplo) para que se puedan ajustar en el Excel.
->
-> exceljs se carga solo al descargar (import dinamico).
-
-- **`fechaExcel(f)`** · _función_
-  "2026-10-05" -> Date a mediodia local (que Excel no lo corra de dia).
-
-- **`seccion(hoja, nombre)`** · _función_
-  Titulo de una seccion (DESCUENTOS, AVANCES DEL VEHICULO) y su encabezado Descripcion / Valor.
-
-- **`renglon(hoja, descripcion, valor, negrita)`** · _función_
-  Un renglon "descripcion | valor" (B:F y G:H unidas). Devuelve la fila.
-
-- **`agregarRenglones(hoja, renglones)`** · _función_
-  Celdas de valor (columna G) de unos renglones, para las formulas.
-
-- **`descargarLiquidacion(l, nombreArchivo)`** · _función_
-  Arma y descarga el Excel de la liquidacion.
-
-### `src/paginas/seguimiento/excelLiquidacionDueno.ts`
-
-> Excel de la liquidacion a un dueno, con el formato de docs/Liq duenos
-> ejemplo.xlsx: titulo "CUENTAS ... A ...", los viajes con sus 20 columnas, la
-> suma, los conceptos y el total. Los totales van con formula, y las cuentas
-> escritas en un concepto tambien, para poder ajustarlos en el Excel.
->
-> exceljs se carga solo al descargar (import dinamico).
-
-- **`fechaExcel(f)`** · _función_
-  "2026-10-05" -> Date a mediodia local (que Excel no lo corra de dia).
-
-- **`valorConcepto(c)`** · _función_
-  Valor de un concepto: con la cuenta escrita como formula, si es una cuenta.
-
-- **`renglon(hoja, descripcion, valor)`** · _función_
-  Un renglon de conceptos: descripcion en K:Q y valor en R.
-
-- **`suma(hoja, formula, resultado)`** · _función_
-  Una suma sin borde, en la columna del saldo.
-
-- **`descargarLiquidacionDueno(l)`** · _función_
-  Arma y descarga el Excel de la liquidacion a un dueno.
-
-### `src/paginas/seguimiento/excelRentabilidad.ts`
-
-> Excel de la rentabilidad con las columnas de docs/ejemplo rentabilidad.xlsx:
-> una hoja por grupo (TERCEROS, CELSO, MAURICIO...). Los saldos, la
-> rentabilidad y la ganancia van con formula (como en el ejemplo) para que se
-> puedan ajustar en el Excel; al final, los totales.
->
-> exceljs se carga solo al descargar (import dinamico).
-
-- **`m(id, titulo, valor, formula)`** · _función_
-  Columna de plata (se suma en los totales); con formula si se da.
-
-- **`t(id, titulo, valor)`** · _función_
-  Columna de texto.
-
-- **`d(id, titulo, valor)`** · _función_
-  Columna de fecha.
-
-- **`dias(fechas)`** · _función_
-  Dias de entrega de un anticipo (un viaje puede tener varios).
-
-- **`columnasSocio(grupo)`** · _función_
-  Columnas de la hoja de un socio o carro propio (saldo = lo que se le paga al dueno).
-
-- **`fechaExcel(f)`** · _función_
-  "2026-10-05" -> Date a mediodia local (que Excel no lo corra de dia).
-
-- **`letra(n)`** · _función_
-  Letra de la columna n (1 = A, 27 = AA).
-
-- **`hojaGrupo(hoja, grupo, filas)`** · _función_
-  Escribe una hoja: encabezado azul, una fila por viaje (con sus formulas) y los totales.
-
-- **`descargarRentabilidad(grupos, nombreArchivo)`** · _función_
-  Arma y descarga el Excel con una hoja por grupo (en el orden dado).
-
-- **`leerMatrices(archivo)`** · _función_
-  Lee las matrices del Excel de rentabilidad: "Matriz Comisiones" (CLIENTES,
-  COM, LOPEZ) y "Matriz Retenciones" (EMPRESA, RETEFUENTE, RETEICA, LUGAR).
-  Las filas sin cliente o sin numero se saltan.
-
-### `src/paginas/seguimiento/liquidacionDuenos.ts`
-
-> Liquidacion a un dueno (igual a docs/Liq duenos ejemplo.xlsx): sus viajes
-> con el saldo de cada uno, los conceptos que se le suman o descuentan y lo
-> que se le paga; lo que no se pague queda pendiente para la siguiente.
->
-> No depende de exceljs: se prueba aparte (liquidacionDuenos.test.ts) y el
-> Excel lo arma excelLiquidacionDueno.ts.
-
-- **`fechaCuenta(fecha)`** · _función_
-  "2026-07-08" -> "08-JULIO - 2026", como en el titulo del ejemplo.
-
-- **`tituloCuenta(nombre, fecha)`** · _función_
-  Titulo de la hoja: "CUENTAS MILLER A 08-JULIO - 2026".
-
-- **`limpiarExpresion(texto)`** · _función_
-  Deja una cuenta escrita como la entiende Excel: sin espacios ni puntos de mil y con punto decimal.
-
-- **`evaluarExpresion(texto)`** · _función_
-  Valor de una cuenta sencilla ("82000/12*2", "(5711800/14)*4"): numeros, + - *
-  / y parentesis. null si no se entiende o da algo que no es un numero.
-
-- **`filaDeViaje(f)`** · _función_
-  La foto de un viaje para la liquidacion: su saldo sin los otros descuentos, que van como conceptos.
-
-- **`conceptosAutomaticos(viajes, anterior)`** · _función_
-  Los conceptos que salen solos: el saldo de la liquidacion anterior y los otros descuentos de los viajes.
-
-- **`conceptoDeGasto(g, monto)`** · _función_
-  Concepto de la liquidacion por un gasto del carro que se descuenta (el mismo texto que guarda el servidor).
-
-- **`armarLiquidacionDueno(viajes, conceptos, {...})`** · _función_
-  Arma la liquidacion. Sin valor pagado se le paga todo; con total negativo, nada (queda debiendo).
-
-### `src/paginas/seguimiento/liquidacionPago.ts`
-
-> Liquidacion del pago a un tercero (igual a docs/Liq Viaje Pago ejemplo.xlsx):
-> el cuadro que se arma cada vez que se le paga, con sus viajes, los
-> descuentos (retenciones y gestion financiera) y los avances (anticipos y
-> poliza). Flete total = total de los viajes - descuentos - avances.
->
-> No depende de exceljs: se prueba aparte (liquidacionPago.test.ts) y el
-> Excel lo arma excelLiquidacion.ts.
-
-- **`porMil(n)`** · _función_
-  "1.234,5" del por mil para la descripcion del ICA.
-
-- **`titulo(s)`** · _función_
-  Nombre del cliente como en el ejemplo ("Ecoambiental").
-
-- **`armarLiquidacion(viajes, {...})`** · _función_
-  Arma la liquidacion de unos viajes (de un mismo tercero, ya pactados).
-  - descontar: retenciones (retefuente 1 %, FOPAT 0,1 %, ICA por cliente),
-    gestion financiera y la poliza RCE de cada manifiesto. Sin marcar solo se
-    restan los anticipos.
-  - cuenta: cuenta de cobro para los viajes que no tienen la suya.
-
-### `src/paginas/seguimiento/liquidacionTerceros.ts`
-
-> Cuentas del pago a terceros en el navegador, para que el formulario muestre
-> el valor a pagar mientras se escribe. Son las mismas del backend
-> (src/terceros.ts: liquidar); lo que se guarda lo calcula siempre el backend.
-
-- **`liquidarTercero(d, bomba)`** · _función_
-  Valor del tercero, retenciones y valor a pagar (efectivo y combustible salen de la bomba).
-
-- **`numeroONulo(t)`** · _función_
-  Texto del formulario a numero; vacio = null.
-
-### `src/paginas/utilidades/AjusteHistorico.tsx`
-
-> Reparto a socios > Ajuste historico (solo el rol total): calculo
-> promediado de lo que no se les cobro a los carros antes de SOFI (aportes y
-> prestaciones de sus conductores y su parte de la oficina), con todo
-> editable porque nada se sabe con certeza (ver calculoAjusteHistorico.ts). Se
-> guarda en el servidor para seguirlo ajustando; el calculo es del navegador.
-
-- **`Numero({...})`** · _componente React_
-  Campo numerico que deja el texto mientras se escribe.
-
-- **`Mes({...})`** · _componente React_
-  Campo de mes (AAAA-MM); vacio = lo general.
-
-- **`exportar(a, r)`** · _función_
-  Descarga el ajuste en Excel: por carro, por socio, por carro y año, y los parametros.
-
-- **`EstadosFinancieros({...})`** · _componente React_
-  Gastos de administracion de los estados financieros por año: que conceptos
-  son de oficina y cuanto va a la oficina de cada año. Se puede pegar un
-  bloque copiado de Excel (conceptos en filas, años en columnas) desde la
-  celda donde se pega.
-
-- **`AjusteHistorico()`** · _componente React_
-  Pantalla del ajuste historico.
-
-### `src/paginas/utilidades/CuentaVehiculo.tsx`
-
-> Cuenta del vehiculo (lo que era el cuadro SWK-973 en Excel): arriba cada
-> carro de la flota propia con lo que produjo y lo que le queda en el mes
-> (clic para verlo); abajo, del carro elegido:
-> - Sus viajes: flete de la empresa, descuentos, producido (flete -
->   descuentos), anticipo, saldo al dueno con su fecha de pago y, del
->   conductor, su flete conductor (integro o no), lo que gana (el % o el
->   integro), lo que gasto y el rojo.
-> - El resumen del mes: la cascada de Utilidades (fletes, descuentos,
->   anticipos y gastos directos, nomina del conductor, generales y lo que
->   queda), con los colores de Rentabilidad.
-> - Lo de cada conductor por los viajes de este carro.
-> Todo sale de lo que ya esta en el sistema (Rentabilidad, Cuentas de viaje,
-> Gastos y Nomina); si el mes esta aprobado en Utilidades, es la foto aprobada.
-
-- **`gastosDe(c)`** · _función_
-  Gastos del carro en el mes: anticipos y directos, conductor y generales.
-
-- **`CuentaVehiculo({...})`** · _componente React_
-  Cuentas de los vehiculos del mes.
-
-### `src/paginas/utilidades/DesgloseVehiculo.tsx`
-
-> Desglose de un carro en el mes con la forma del cuadro de antes (SWK-973),
-> el mismo en Rentabilidad, en Reparto a socios y en la cuenta del vehiculo:
-> 1. Producido: lo que pagan los clientes menos los descuentos del viaje.
-> 2. Lo del conductor: los anticipos (lo que se le dio en los viajes), el
->    sueldo (% + rojo + sueldo: el rojo lo asume el conductor, se le descuenta
->    al liquidarlo) y lo que la empresa paga por el (pension, ARL, caja, prima,
->    cesantias, intereses, vacaciones...), uno por uno.
-> 3. Arreglos y gastos del carro, y 4. gastos generales, por tipo de gasto.
-> 5. Queda: producido - todo lo anterior (la utilidad del carro).
-> 6. El fondo: + mes anterior = antes de repartir; la base que se deja en el
->    carro; - repartimos = lo que queda. Lo pagado al dueno es solo dato.
-> Los colores son los del desglose de Rentabilidad.
-
-- **`Renglon({...})`** · _componente React_
-  Un renglon: los que restan con "-", los ingresos repartidos (negativos) con "+"; "=" es un total.
-
-- **`Titulo({...})`** · _componente React_
-  Titulo de un bloque.
-
-- **`GastosPorTipo({...})`** · _componente React_
-  Los gastos del libro de un paso, por tipo de gasto: la categoria con su subtotal y debajo cada gasto.
-
-- **`FilasCategoria({...})`** · _componente React_
-  Una categoria: su pastilla de color y subtotal; sus gastos debajo (si son varios).
-
-- **`DesgloseVehiculo({...})`** · _componente React_
-  El desglose de un carro en el mes, como el cuadro SWK-973 (ver arriba).
-
-### `src/paginas/utilidades/Empresa.tsx`
-
-> Estado de resultados de la empresa en el mes (lo que es de la empresa y no
-> se reparte entre socios), con los colores del desglose de Rentabilidad:
->   + rentabilidad de los viajes de terceros (antes del anticipo de renta)
->   + reconocidos de todos los carros (convenio entre empresas: son de la
->     empresa, con los descuentos de su factura)
->   + T. Lopez cobrado en los viajes
->   - gastos que asume la empresa (los que en el libro van a "Empresa")
->   = utilidad de la empresa.
-> El anticipo de renta va aparte: es impuesto pagado por adelantado que se
-> cruza en la declaracion (el de terceros y reconocidos lo asume la empresa;
-> el de los carros de socios se les descuenta a ellos).
-> Transportes M&C no ve lo de los terceros (se lo quita el servidor).
-> "Generar reporte" descarga el Excel completo, con cada descuento de los
-> viajes de terceros y de los reconocidos (ver excelReporteEmpresa.ts).
-
-- **`Renglon({...})`** · _componente React_
-  Un renglon del estado de resultados: "+" suma, "-" resta, "=" total.
-
-- **`Titulo({...})`** · _componente React_
-  Titulo de un bloque.
-
-- **`Empresa({...})`** · _componente React_
-  Estado de resultados de la empresa del mes.
-
-### `src/paginas/utilidades/FondosReparto.tsx`
-
-> Fondos y reparto del mes (como la hoja de la SWK-973): por vehiculo, el
-> saldo del mes anterior + la utilidad = lo que hay antes de repartir (lo que
-> se le pago al dueno por los viajes se muestra como dato: no resta); menos la base (lo que se deja por si
-> el carro se accidenta o necesita un arreglo mayor) = disponible. El rol
-> total escribe cuanto se reparte de cada carro ("Repartimos"; se sugiere el
-> disponible), recalcula y aprueba carro por carro (o todos los que falten).
-> Un carro sin aprobar no repartio nada: su saldo pasa completo al mes
-> siguiente. Debajo, lo que le toca a cada socio:
-> su parte de lo repartido menos el 4 x 1000, menos sus gastos propios = neto
-> del mes (lo pagado por los viajes y lo que el recibio, solo como dato).
-
-- **`FondosReparto({...})`** · _componente React_
-  Fondos, "Repartimos", aprobacion y reparto por socio del mes.
-
-- **`VentanaFondos({...})`** · _componente React_
-  Base y saldo inicial del fondo de cada vehiculo, y el 4 x 1000 (rol total).
-
-### `src/paginas/utilidades/Participaciones.tsx`
-
-> Participaciones: de quien es cada vehiculo de la flota propia y en que
-> porcentaje (100 % del dueno, o una sociedad), con vigencia. Una nueva
-> participacion empieza en una fecha y la anterior se cierra el dia antes;
-> los meses anteriores no cambian. Los socios (tambien los externos) se crean
-> en la pestana Socios. Solo el
-> rol total cambia algo.
-
-- **`Participaciones({...})`** · _componente React_
-  Lista de vehiculos con su participacion.
-
-- **`FormularioParticipacion({...})`** · _componente React_
-  Nueva participacion de un vehiculo desde una fecha (por defecto, 50/50 si se agrega un segundo socio).
-
-### `src/paginas/utilidades/PeriodoReparto.tsx`
-
-> El periodo de un mes del reparto (Reparto a socios y Rentabilidad): va del
-> dia siguiente al cierre del mes anterior hasta el cierre de este, como las
-> cuentas de los conductores (por defecto el 26: noviembre = del 27 de octubre
-> al 26 de noviembre). El rol total puede mover el cierre de un mes; el mes
-> siguiente arranca al dia siguiente.
-
-- **`PeriodoReparto({...})`** · _componente React_
-  Linea con el periodo del mes y, para el rol total, el cambio del cierre.
-
-### `src/paginas/utilidades/PlataSacada.tsx`
-
-> "Plata que saco": ventana con todo lo que le salio a un socio (Reparto a
-> socios > Socios) o a los duenos de un carro (Rentabilidad > Cuenta del
-> vehiculo) en un rango de fechas: viajes pagados al dueno, liquidaciones a
-> duenos, pagos de su cuenta, prestamos y gastos propios, en orden de fecha,
-> con el total por tipo y en Excel. El calculo es del servidor (ver
-> backend/src/plataSacada.ts).
-
-- **`inicioDeMes(f)`** · _función_
-  Primer dia del mes de una fecha "AAAA-MM-DD".
-
-- **`exportar(d, titulo, nombreArchivo, porSocio)`** · _función_
-  Descarga el Excel: los movimientos y los totales por tipo.
-
-- **`PlataSacada({...})`** · _componente React_
-  La ventana. Por socio (socioId) o por carro (vehiculoId).
-
-### `src/paginas/utilidades/Rentabilidad.tsx`
-
-> Rentabilidad: cuanto deja cada carro y cuanto deja la empresa, mes a mes.
-> Lee lo que calculan los demas modulos (Liquidacion de viajes, Gastos,
-> Nomina, Cuentas conductores); no calcula nada aparte.
->
-> - Consolidado: los carros de T. Lopez, los de T. M&C y la empresa, con el
->   total del mes (lo de los carros es de sus duenos y socios; lo de la
->   empresa no se reparte), y como vienen los ultimos 6 meses.
-> - Empresa: el estado de resultados (terceros + reconocidos + T. Lopez -
->   gastos de la empresa) y el anticipo de renta aparte (ver Empresa.tsx).
-> - Vehiculos: la cascada de cada carro (fletes, descuentos, directos,
->   conductor, generales y utilidad); clic para ver cada paso.
-> - Cuenta del vehiculo: lo que era el cuadro SWK-973, viaje por viaje (ver
->   CuentaVehiculo.tsx).
-> El rol total ve todo y filtra los carros por empresa. M&C solo ve la cuenta
-> de sus vehiculos (y de los visibles para todos): ni la empresa, ni el
-> consolidado, ni la cascada de los demas carros. Las administrativas no
-> entran a Rentabilidad.
-> El reparto entre socios esta en Reparto a socios.
-
-- **`Rentabilidad()`** · _componente React_
-  Pantalla de rentabilidad.
-
-- **`Consolidado({...})`** · _componente React_
-  Los carros de T. Lopez, los de T. M&C y la empresa, con el total del mes.
-
-- **`Variacion({...})`** · _componente React_
-  Variacion contra el mes anterior: flecha y valor, verde si sube y rojo si baja.
-
-- **`Tendencia({...})`** · _componente React_
-  Como vienen los ultimos 6 meses: la utilidad de los carros de cada empresa, la de la empresa y el total.
-
-- **`Vehiculos({...})`** · _componente React_
-  Cascada por vehiculo (filtrada por empresa).
-
-### `src/paginas/utilidades/RepartoSocios.tsx`
-
-> Reparto a socios: como se reparte lo que dejaron los carros, mes a mes.
-> Lo que deja cada carro sale de Rentabilidad (su cascada).
->
-> - Fondos y reparto: el fondo de cada vehiculo, lo que se reparte y lo que
->   le toca a cada socio; aprobar el mes (ver FondosReparto.tsx).
-> - Participaciones: quien es dueno de cada vehiculo (sociedades).
-> - Socios: la cuenta de cada socio (saldo, netos de cada mes y pagos).
-> - Reporte por socio: lo de un socio en el mes (sus carros, su reparto y su
->   cuenta) para mostrarselo o descargarlo en Excel (ver ReporteSocio.tsx).
-> - Ajuste historico (solo total): lo que no se les cobro a los carros antes
->   de SOFI (aportes, prestaciones y oficina), promediado (ver AjusteHistorico.tsx).
-> Las administrativas solo ven las participaciones (el reparto es del area
-> REPARTO). Aprobar y cambiar fondos, participaciones y socios: rol total.
-
-- **`RepartoSocios()`** · _componente React_
-  Pantalla del reparto a socios.
-
-### `src/paginas/utilidades/ReporteSocio.tsx`
-
-> Reporte del mes para un socio (Reparto a socios > Reporte por socio): lo
-> que produjeron sus carros, lo que le toca, el reparto y su cuenta, para
-> mostrarselo o mandarselo en Excel.
->
-> - Sus carros: los que tiene en Participaciones en el mes, con su parte
->   (ponderada por los dias), la cascada de cada uno (fletes, descuentos,
->   gastos, utilidad) y su parte de la utilidad, y el fondo del carro.
-> - El reparto del mes: su parte de lo repartido - 4 x 1000 - sus gastos
->   propios = neto (lo liquidado por los viajes, solo como dato).
-> - Su cuenta: mes a mes, saldo anterior + neto - pagos = saldo.
-> - El Excel abre con una hoja Resumen (lo que le toca, sus carros y su
->   cuenta) y trae una hoja por carro: resumen con signos, fondo, conductor,
->   arreglos, gastos generales y los viajes (ver excelReporteSocio.ts).
-> Todo sale de Rentabilidad y del reparto (si el mes esta aprobado, la foto).
-
-- **`Renglon({...})`** · _componente React_
-  Un renglon del desglose: "+" suma, "-" resta, "=" total.
-
-- **`sociosDelMes(u)`** · _función_
-  Los socios del mes: los que tienen parte en algun carro (con su nombre).
-
-- **`ReporteSocio({...})`** · _componente React_
-  El reporte de un socio en el mes.
-
-### `src/paginas/utilidades/Socios.tsx`
-
-> Socios y su cuenta: los de la empresa y los externos (los que solo estan en
-> una sociedad de un vehiculo). La cuenta va mes a mes: saldo anterior + el
-> neto del reparto aprobado del mes - los pagos = saldo, que pasa al mes
-> siguiente. Asi, si un mes al socio no le alcanza para sus gastos, queda
-> debiendo y se le descuenta despues. Los pagos llevan fecha, valor, nota y el
-> link del soporte (Drive); el sistema no guarda datos bancarios. Un pago
-> negativo es lo que el socio le devolvio a la empresa. Solo el rol total
-> crea socios y registra pagos.
-
-- **`Socios({...})`** · _componente React_
-  Lista de socios con su cuenta.
-
-- **`DetalleSocio({...})`** · _componente React_
-  Lo repartido por mes, los pagos y el formulario de pago de un socio.
-
-- **`FormularioSocio({...})`** · _componente React_
-  Formulario para crear o cambiar un socio.
-
-### `src/paginas/utilidades/calculoAjusteHistorico.ts`
-
-> Ajuste historico (Reparto a socios > Ajuste historico): un calculo
-> promediado de lo que no se les cobro a los carros en los anos anteriores
-> a SOFI: los aportes y prestaciones de sus conductores (la parte de la
-> empresa; los cuadros solo llevaban salud y pension 4 + 4) y su parte de
-> los gastos de la oficina.
->
-> Nada es fijo porque no se sabe con certeza: los parametros de cada ano, los
-> meses de cada carro, desde y hasta cuando la empresa pago los aportes o se
-> repartio la oficina (en general y por carro), lo que ya se cobraba y a
-> quien se le cobra. El calculo es mes a mes:
-> - Aportes y prestaciones de cada conductor del carro: sobre el basico (el
->   minimo del ano) mas el % salarial del producido promedio del carro ese
->   ano; con auxilio de transporte en la base de prima y cesantias si gana
->   hasta 2 minimos. Menos lo que el cuadro ya le cargaba al carro (% sobre
->   el basico).
->   Las liquidaciones de los conductores que salieron ya van aqui: la prima,
->   las cesantias, sus intereses y las vacaciones se causan mes a mes; lo
->   extra (indemnizaciones, meses sin conductor) va en otros cargos.
-> - Oficina: el personal de oficina de cada momento (su sueldo con sus
->   aportes y prestaciones, con los valores de cada ano) mas los otros gastos
->   de oficina del ano / 12, menos lo que ya se repartia, entre los carros a
->   los que les toca ese mes segun su peso (1 = parte igual). Les toca
->   tambien a los que no se les va a cobrar: su parte la asume la empresa.
->   O, si se elige "por ingresos", a cada carro le toca la parte de la
->   oficina de su producido frente a los ingresos de la empresa de ese año
->   (estado de resultados): el resto es de los demas ingresos (otros carros,
->   terceros) y no depende de que carros esten en el ajuste.
->   Los gastos de administracion de los estados financieros de cada ano
->   (nota "Gastos de administracion") tambien van a la oficina: los
->   conceptos marcados como de oficina (por defecto arriendo, servicios,
->   honorarios, gastos legales y seguros; no impuestos, depreciaciones ni
->   diversos) y, si se elige, sus "gastos de personal" como el personal de
->   oficina de ese ano: en los anos que lo traen la lista de personas no
->   cuenta (seria contarlo dos veces).
-> - Otros cargos (gastos o creditos que quedaron sin repartir, liquidaciones
->   extra): su valor en partes iguales en sus meses, entre los carros dados o,
->   sin carros, entre todos los del mes segun su peso.
-
-- **`anioDeLey(anio, smmlv, auxilio)`** · _función_
-  Un ano con los porcentajes de ley (ARL riesgo 4 de los conductores; salud de la empresa exonerada).
-
-- **`carroNuevo(placa, socios)`** · _función_
-  Un carro nuevo con todo lo general.
-
-- **`ajusteInicial(carros)`** · _función_
-  El ajuste de arranque: 2019 a julio de 2026, aportes desde 2021, con los carros dados.
-
-- **`mesesEntre(desde, hasta)`** · _función_
-  Meses "AAAA-MM" de desde a hasta (incluidos).
-
-- **`dentro(mes, desde, hasta)`** · _función_
-  true si el mes esta entre desde y hasta (vacios = sin limite).
-
-- **`c0(v)`** · _función_
-  Redondea a pesos.
-
-- **`n(v)`** · _función_
-  Un numero (lo que no lo sea, 0).
-
-- **`basicoConductor(p, basicoFijo)`** · _función_
-  Basico de un conductor en un año: el fijo del carro o, sin el, el del año (0 = el minimo).
-
-- **`costoConductorMes(p, producido, pctSalarial, basicoFijo)`** · _función_
-  Aportes y prestaciones de la empresa por un conductor en un mes (menos lo que ya se cargaba).
-
-- **`parteOficinaPorIngresos(producidoMes, ingresosAnio)`** · _función_
-  Parte de la oficina de un mes que le toca a un carro por ingresos: su
-  producido del mes frente a los ingresos de la empresa del mes (maximo
-  todo). Ej.: produce 40.000.000 al mes y la empresa factura 4.800.000.000 al
-  año (400.000.000 al mes) = 10 %. Sin ingresos del año = 0.
-
-- **`conceptosOficinaEf(a)`** · _función_
-  Conceptos de los estados financieros que cuentan como oficina en el ajuste.
-
-- **`personalDeEf(a, p)`** · _función_
-  true si ese ano el personal de oficina sale de los estados financieros (y no de la lista de personas).
-
-- **`oficinaEfAnio(a, p)`** · _función_
-  Oficina de un ano segun los estados financieros: los conceptos de oficina
-  mas, si sale de ahi, el personal. Ej.: arriendo 10.000.000, seguros 2.000.000
-  y personal 5.000.000 (impuestos sin marcar) = 17.000.000.
-
-- **`numeroPegado(texto)`** · _función_
-  Un valor en pesos pegado de Excel o de los estados financieros: sin
-  decimales, con puntos o comas de miles ("12.345.678", "12,345,678"),
-  negativo entre parentesis; "-" o vacio = sin valor.
-
-- **`sueldoPersona(p, x)`** · _función_
-  Sueldo de una persona de la oficina en un año: el minimo de ese año si gana el minimo, si no su sueldo.
-
-- **`costoPersonaMes(p, x)`** · _función_
-  Lo que costaba al mes una persona de la oficina: su sueldo y, si tenia contrato, auxilio, aportes y prestaciones.
-
-- **`partirSocios(texto)`** · _función_
-  Los duenos de un carro: "Ana 60%; Luis 40%" -> [[Ana, 0.6], [Luis, 0.4]]; sin % reparte lo que falte por partes iguales.
-
-- **`calcularAjuste(a)`** · _función_
-  Calcula el ajuste mes a mes.
-
-### `src/paginas/utilidades/cuadroCarro.ts`
-
-> El cuadro de un carro en el mes como la hoja de Excel de antes (SWK-973):
-> la tabla de viajes, los arreglos, el resumen "producido - anticipos -
-> sueldo - ... = queda" y el bloque de cada conductor. Lo nuevo frente al
-> Excel: los aportes y las prestaciones de la nomina (pension, ARL, caja,
-> prima, cesantias, intereses, vacaciones...) y los gastos generales que le
-> tocan al carro, que antes no se contaban.
->
-> El resumen sale de la cascada de Utilidades, asi que "queda" es la utilidad
-> del carro del reparto:
-> - anticipos: los anticipos de los viajes sin cuenta de viaje + lo que
->   cargan los viajes con cuenta (lo que recibio el conductor; si su rojo aun
->   no paso a la nomina, sus gastos);
-> - sueldo: % + rojo + sueldo (el rojo de los viajes es un adelanto o un
->   reembolso del sueldo y va en la nomina del conductor al liquidarlo);
-> - los aportes y prestaciones, uno por uno;
-> - arreglos (gastos directos del carro) y gastos generales.
-> Este archivo no depende de exceljs (se prueba aparte).
-
-- **`c2(v)`** · _función_
-  Centavos exactos.
-
-- **`suma(xs)`** · _función_
-  Suma a centavos exactos.
-
-- **`esCuentaViaje(p)`** · _función_
-  El gasto que es la cuenta de viaje de un viaje (lo que carga el viaje).
-
-- **`nominaPorConcepto(carro)`** · _función_
-  Lo de la nomina del carro sumado por concepto.
-
-- **`arreglosDe(carro)`** · _función_
-  Los arreglos (gastos directos del carro que no son cuentas de viaje).
-
-- **`resumenCarro(carro)`** · _función_
-  El resumen del carro como en el Excel, de producido a queda (la utilidad del carro del reparto).
-
-- **`lineasFondo(f)`** · _función_
-  Lo del fondo del carro despues de "queda", como en el Excel: + mes anterior
-  = antes de repartir; - repartimos = lo que queda en el fondo. Lo liquidado
-  al dueno por los viajes va al final, solo como dato (no resta). La base (lo que se deja en el carro) no se resta:
-  dice cuanto se puede repartir (disponible = antes de repartir - base).
-
-### `src/paginas/utilidades/excelCuadroCarro.ts`
-
-> Hoja de Excel del cuadro de un carro en el mes (reporte del socio):
->
-> - Arriba: la placa, el mes y el dueno; si el mes no esta aprobado, que es
->   preliminar.
-> - A la izquierda, el resumen con signos: producido - anticipos - sueldo del
->   conductor (y "de los cuales" % / rojo / basico) - prestaciones - arreglos
->   - gastos generales = utilidad del carro, y su parte. A la derecha, el
->   fondo del carro en palabras: utilidad + mes anterior = disponible (lo
->   liquidado al dueno, solo como dato); - se reparte = queda para el mes siguiente; debajo el bloque
->   de cada conductor (%, rojo, sueldo, seguro, prestamo y total).
-> - Los arreglos y los gastos generales del carro, con su total.
-> - Al final los viajes: flete, cada descuento en su columna (retencion,
->   ICA, 3,5 %, 4 x 1000, comision, poliza...; al peso: flete - descuentos =
->   producido en cada fila), producido, anticipo y saldo. Lo del conductor
->   por viaje queda agrupado y plegado (se abre con el "+" de Excel). Las
->   columnas que salen en cero en todo el mes no se ponen.
->
-> Todo va con valores (no formulas), para que se vea igual en el celular.
-> Los estilos (estiloReporte, tituloHoja, seccion, renglon, tabla) los usa
-> tambien la hoja Resumen del socio (excelReporteSocio.ts).
-
-- **`fechaExcel(f)`** · _función_
-  "2026-10-05" -> Date a mediodia (Excel no la corre de dia).
-
-- **`p(v)`** · _función_
-  Pesos enteros.
-
-- **`normal(s)`** · _función_
-  Nombre sin tildes en mayusculas (para cruzar el conductor del viaje con el de la liquidacion).
-
-- **`conTildes(s)`** · _función_
-  Tildes de los textos que vienen del calculo (viaticos, basico, nomina...).
-
-- **`mayuscula(s)`** · _función_
-  Primera letra en mayuscula.
-
-- **`placaGuion(placa)`** · _función_
-  Placa con guion (SWK973 -> SWK-973).
-
-- **`tituloHoja(hoja, titulo, subtitulo, hasta)`** · _función_
-  Titulo de la hoja (fila 1, de la columna 1 a `hasta`) y subtitulo (fila 2); se repiten al imprimir.
-
-- **`seccion(hoja, fila, desde, hasta, texto)`** · _función_
-  Encabezado de una seccion (fila, de la columna `desde` a `hasta`).
-
-- **`renglon(hoja, fila, desde, hasta, texto, valor, tipo)`** · _función_
-  Un renglon "texto ... valor": el texto unido de `desde` a `hasta - 1` y el
-  valor en `hasta`. info: gris y en cursiva (no suma); total: en negrilla con
-  fondo; neto: verde (a favor) o rojo (en contra).
-
-- **`nota(hoja, fila, desde, hasta, texto)`** · _función_
-  Una nota en gris unida de `desde` a `hasta`.
-
-- **`tabla(hoja, fila, columnas, filas, total)`** · _función_
-  Tabla con encabezado, filas en cebra y fila de total (valores, sin
-  formulas), desde la fila `fila` y la columna 1. Pone el ancho de cada
-  columna y pliega las de detalle. Devuelve la fila siguiente a la tabla.
-
-- **`descuentosAlPeso(v)`** · _función_
-  Los descuentos del viaje en pesos enteros, cuadrados al peso: suman
-  exactamente flete - producido (redondeados), y la diferencia del redondeo
-  (centavos) se le pone al descuento mas grande.
-
-- **`columnasViajes(viajes)`** · _función_
-  Columnas de los viajes: flete, cada descuento, producido, anticipo y saldo; plegado, lo del conductor (sin las que salen en cero).
-
-- **`armarCuadroCarro(hoja, d)`** · _función_
-  Arma en la hoja el cuadro del carro. parte: % del socio en el carro; liquidaciones: las del mes de los conductores.
-
-### `src/paginas/utilidades/excelReporteEmpresa.ts`
-
-> Excel del reporte de la empresa en el mes (Rentabilidad > Empresa >
-> Generar reporte), con el mismo estilo del reporte por socio:
->
-> - Hoja "Resumen": el estado de resultados con signos (+ rentabilidad de
->   los viajes de terceros, + reconocidos, + T. Lopez, + % empresa = total
->   ingresos; - gastos de la empresa por categoria = total gastos; = utilidad
->   en verde o rojo), el anticipo de renta aparte y lo que le queda a la
->   empresa; luego el T. Lopez y el % empresa por vehiculo.
-> - "Viajes de terceros": cada descuento en su columna. Flete - retencion -
->   ReteICA - Supertransporte - comision - T. Lopez - despachos = saldo
->   empresa; flete pactado - sus descuentos = saldo tercero; saldo empresa -
->   saldo tercero - otros descuentos = rentabilidad; - anticipo de renta =
->   ganancia.
-> - "Reconocidos": flete - retencion - ReteICA - Supertransporte - otros =
->   para la empresa, y su anticipo de renta.
-> - "Gastos de la empresa": cada gasto (los ingresos en negativo).
->
-> Las columnas que salen en cero en todo el mes no se ponen. Todo con
-> valores (no formulas). Los meses aprobados antes de guardar el detalle de
-> los descuentos solo traen los totales: se avisa en la hoja.
-
-- **`hoy()`** · _función_
-  Hoy en Colombia, dd/mm/aaaa.
-
-- **`fecha(f)`** · _función_
-  "2026-11-27" -> "27/11/2026".
-
-- **`n(v)`** · _función_
-  Un valor opcional (las fotos viejas no lo traen) como numero.
-
-- **`gastosPorCategoria(gastos)`** · _función_
-  Gastos de la empresa sumados por categoria (los ingresos restan), de mayor a menor.
-
-- **`sinCeros(columnas, filas)`** · _función_
-  Solo las columnas con algun dato: sin las de pesos en cero ni las de texto vacias en todo el mes (las "siempre" van siempre).
-
-- **`conDetalle(v)`** · _función_
-  El viaje trae los descuentos uno por uno (las fotos de meses aprobados antes no).
-
-- **`columnasTerceros(viajes)`** · _función_
-  Columnas de los viajes de terceros.
-
-- **`columnasReconocidos(filas)`** · _función_
-  Columnas de los reconocidos.
-
-- **`armarResumenEmpresa(hoja, u, verTerceros)`** · _función_
-  Arma la hoja Resumen de la empresa.
-
-- **`hojaDetalle(hoja, titulo, subtitulo, columnas, filas, avisos, vacio)`** · _función_
-  Hoja con una tabla de detalle: titulo, una nota y la tabla.
-
-- **`exportarReporteEmpresa(u, verTerceros)`** · _función_
-  Descarga el reporte de la empresa del mes. verTerceros: false para quien no ve los viajes de terceros.
-
-### `src/paginas/utilidades/excelReporteSocio.ts`
-
-> Excel del reporte de un socio en el mes (Reparto a socios > Reporte por
-> socio):
->
-> - Hoja "Resumen" (lo primero que se abre): si el mes es definitivo o
->   preliminar; lo que le toca (su parte de lo repartido - 4 x 1000 - sus
->   gastos propios = neto; lo liquidado por los viajes va como dato; en verde si se le
->   debe o en rojo si lo debe el); sus carros (su %, viajes, producido,
->   gastos, utilidad, su parte, lo repartido y lo que queda en el fondo) y
->   su cuenta de los ultimos 6 meses.
-> - Una hoja por carro (ver excelCuadroCarro.ts): resumen con signos, fondo,
->   conductor, arreglos, gastos generales y los viajes.
->
-> Todo con valores (no formulas), para que se vea bien en el celular.
-
-- **`hoy()`** · _función_
-  Hoy en Colombia, dd/mm/aaaa.
-
-- **`armarResumenSocio(hoja, d)`** · _función_
-  Arma la hoja Resumen del socio.
-
-- **`exportarReporteSocio(d)`** · _función_
-  Descarga el reporte del socio en el mes.
-
-### `src/paginas/utilidades/excelUtilidades.ts`
-
-> Excel de las utilidades de un mes: la cascada (un vehiculo por fila con
-> cada paso y cada descuento) y el detalle (cada viaje y cada partida del
-> libro con su paso), para cuadrarlo contra el Excel de la empresa; los
-> fondos de los vehiculos y el reparto por socio.
-
-- **`exportarCascada(u)`** · _función_
-  Descarga la cascada por vehiculo del mes.
-
-- **`exportarDetalle(u)`** · _función_
-  Descarga el detalle del mes: cada viaje y cada partida del libro con su paso.
-
-- **`exportarFondos(u)`** · _función_
-  Descarga los fondos del mes: por vehiculo, saldo anterior, utilidad, lo pagado al dueno, base, disponible, lo repartido y el saldo final.
-
-- **`exportarReparto(u)`** · _función_
-  Descarga el reparto por socio del mes.
-
-### `src/paginas/utilidades/pasos.ts`
-
-> Nombres de los pasos de la cascada y de los descuentos del viaje (los
-> mismos de backend/src/calculoUtilidades.ts), para la pantalla y el Excel.
-
-- **`nombreMes(mes)`** · _función_
-  "2026-10" -> "Octubre 2026".
-
-- **`mesAnterior(mes)`** · _función_
-  El mes anterior a "AAAA-MM".
-
-- **`porCategoria(partidas, orden)`** · _función_
-  Agrupa los gastos de un paso por categoria (vehiculo, seguros, impuestos...)
-  para el desglose: las categorias en el orden del libro de gastos y, dentro
-  de cada una, los gastos de mayor a menor.
-
-### `src/paginas/vehiculos/ChasisAbajo.tsx`
-
-> Vista desde abajo del camion para mantenimiento: ilustracion realista del
-> chasis (como desde un foso) segun su configuracion, con cada llanta (tambien
-> las interiores), frenos, suspension, motor, caja, cardanes, diferenciales,
-> tanques, quinta rueda y el remolque. Encima van las zonas que se tocan,
-> con los mismos estados que el visor de fotos (estado-novedad, iluminada,
-> elegida). La geometria sale de geometriaChasis.ts.
-
-- **`remaches(x0, x1, y, paso)`** · _función_
-  Remaches a lo largo de un riel.
-
-- **`Llanta({...})`** · _componente React_
-  Una llanta vista desde abajo: banda con labrado y costados.
-
-- **`Eje({...})`** · _componente React_
-  Un eje con sus llantas, frenos (campana, pulmon y ajustador) y suspension.
-
-- **`Dibujo({...})`** · _componente React_
-  El dibujo completo (sin zonas).
-
-- **`Defs({...})`** · _componente React_
-  Definiciones de colores y texturas del dibujo.
-
-- **`ChasisAbajo({...})`** · _componente React_
-  La vista desde abajo con sus zonas.
-
-### `src/paginas/vehiculos/MantenimientoParte.tsx`
-
-> Mantenimiento en el perfil del vehiculo (30/12/2026). Con una pieza elegida
-> en la vista del camion: el ultimo arreglo o cambio de esa pieza (con los km
-> desde entonces segun el GPS), su historial y, ahi mismo, el registro de un
-> arreglo con solo fecha, descripcion y costo (el vehiculo y la pieza son los
-> elegidos, el km sale del GPS y lo paga la empresa; para mas detalle esta
-> Inventario > Arreglos). El cambio de aceite se registra eligiendo la pieza
-> "Aceite del motor (carter)". Los repuestos del inventario y las llantas se
-> ponen con las mismas ventanas de Inventario. Sin pieza: el ultimo cambio de
-> aceite del vehiculo.
-
-- **`km(n)`** · _función_
-  Km con punto de miles.
-
-- **`cuando(e, odometro)`** · _función_
-  "12/12/2026 · 512.340 km · hace 3.250 km".
-
-- **`LineaEvento({...})`** · _componente React_
-  Un evento de la pieza en una linea.
-
-- **`Ventanas({...})`** · _componente React_
-  Ventanas del inventario: cargan los lotes y llantas disponibles solo al abrirse.
-
-- **`RegistroRapido({...})`** · _componente React_
-  Registro rapido en la pieza: fecha, descripcion y costo. En el aceite es un
-  cambio de aceite (la descripcion viene puesta); en las demas, un arreglo.
-
-- **`MantenimientoParte({...})`** · _componente React_
-  Mantenimiento de una pieza (o, sin pieza, del vehiculo). `propio` = flota
-  propia: solo a esos se les registra (el inventario no lleva terceros).
-  `alElegirAceite` elige la pieza del aceite (desde el panel sin pieza).
-
-### `src/paginas/vehiculos/PerfilVehiculo.tsx`
-
-> Perfil de un vehiculo: su costado y el camion de su marca, que se gira
-> (izquierda, frente, derecha) y deja elegir sus partes en la imagen o en la
-> lista (las del remolque y las que no se ven, como los ejes) para ver lo que
-> dijo de cada una el ultimo preoperacional. Alrededor: datos, documentos y
-> vencimientos, equipo y botiquin, ultimo mantenimiento y los ultimos viajes.
-> En la pieza elegida: su ultimo arreglo o cambio y los botones para
-> registrar arreglos, repuestos y llantas ahi mismo (MantenimientoParte.tsx).
-
-- **`PerfilVehiculo()`** · _componente React_
-  Pagina del perfil.
-
-### `src/paginas/vehiculos/Vehiculos.tsx`
-
-> Vehiculos de los socios y la flota propia (no los terceros), en tarjetas:
-> la foto frontal del camion segun su marca (todas del mismo tamano), sus datos principales y, al
-> abrirla, el resumen (viajes, documentos, ultimo preoperacional) con el
-> enlace a su perfil.
-
-- **`estadoVencimiento(fecha)`** · _función_
-  Vencido, por vencer (30 dias) o al dia.
-
-- **`toneladas(kg)`** · _función_
-  Kilos a toneladas ("34 t").
-
-- **`Vehiculos()`** · _componente React_
-  Pagina de la lista de vehiculos.
-
-- **`TarjetaVehiculo({...})`** · _componente React_
-  Tarjeta de un vehiculo: dibujo, datos principales y, abierta, el resumen.
-
-### `src/paginas/vehiculos/VisorCamion.tsx`
-
-> Imagenes del camion:
-> - CamionFrente: la foto frontal de la marca para las tarjetas y la cabeza
->   del perfil (la mula de mantenimiento para las marcas sin foto).
-> - VisorMantenimiento: el camion de la marca que se gira arrastrando (o con
->   las flechas) entre izquierda, frente y derecha; mientras se arrastra se
->   inclina en 3D. Sus partes se iluminan al pasar el mouse o por grupo, se
->   eligen con clic y se marcan en rojo si tuvieron novedad en el ultimo
->   preoperacional.
-
-- **`CamionFrente({...})`** · _componente React_
-  Foto frontal del camion segun su marca.
-
-- **`VisorMantenimiento({...})`** · _componente React_
-  El camion de la marca, girable entre izquierda, frente y derecha, con sus partes.
-
-### `src/paginas/vehiculos/esquemaCamion.ts`
-
-> Partes del camion segun su configuracion RNDC: "3S3" es un tracto de 3 ejes
-> con un semirremolque de 3 (22 llantas), "2S2" uno de 2 + 2, "3" un
-> dobletroque y "2" un sencillo. El eje delantero lleva 2 llantas y los demas
-> 4 (dobles). Cada parte tiene un id (el mismo de la pieza en el modelo 3D),
-> su grupo y las preguntas del preoperacional que la revisan. No depende de
-> React ni de Three.js: se prueba aparte (esquemaCamion.test.ts).
-
-- **`ejesDe(configuracion)`** · _función_
-  Ejes del tracto y del remolque segun la configuracion ("3S3" -> 3 y 3; "3"
-  -> 3 y 0). Tambien entiende como se escribe a mano: "2 ejes", "3EJES",
-  "2E" (rigido) y "2S" o "3S" sin los ejes del remolque (se toma de 3, el mas
-  comun en la flota). Sin dato, 3S3.
-
-- **`tipoDe(configuracion)`** · _función_
-  Tipo del vehiculo en palabras, como en el preoperacional.
-
-- **`nombreEje(i, traseros)`** · _función_
-  Nombre de un eje (0 es el delantero).
-
-- **`esquemaCamion(configuracion)`** · _función_
-  Arma la lista de partes del camion para su configuracion.
-
-- **`estadoParte(p, respuestas)`** · _función_
-  Ok si todas sus preguntas quedaron en Si / Cumple / No aplica y sin novedad escrita; sin dato si no tiene preguntas o no hay inspeccion.
-
-- **`nombreCorto(p)`** · _función_
-  Nombre corto de una parte para la lista ("Llanta 7", "Eje 2", "Tanque der.").
-
-### `src/paginas/vehiculos/geometriaChasis.ts`
-
-> Vista desde abajo del camion (mantenimiento): donde va cada eje, cada
-> llanta (tambien las interiores de los ejes dobles) y cada pieza, segun la
-> configuracion RNDC ("3S3", "2S2", "3", "2"...). De aqui salen el dibujo
-> (ChasisAbajo.tsx) y las zonas que se tocan, con las mismas coordenadas.
->
-> Coordenadas en un lienzo de ANCHO x ALTO. Visto desde abajo con el frente a
-> la izquierda, el lado del conductor (izquierdo) queda ARRIBA.
-> No depende de React: se prueba aparte (geometriaChasis.test.ts).
-
-- **`alrededor(centro, n, paso)`** · _función_
-  Reparte n ejes alrededor de un centro, separados `paso`.
-
-- **`disposicion(configuracion)`** · _función_
-  Arma la disposicion de una configuracion.
-
-- **`primeraLlanta(n)`** · _función_
-  Numero de la primera llanta de un eje (la izquierda de afuera), como en esquemaCamion.
-
-- **`zonasAbajo(d)`** · _función_
-  Las zonas de todas las partes que se ven desde abajo.
-
-### `src/paginas/vehiculos/vistasMantenimiento.ts`
-
-> Vistas de mantenimiento del camion segun su marca: izquierda, frente y
-> derecha, de los renders sin fondo de la flota (Kenworth, International,
-> Shacman y Volvo). Las marcas sin render usan la mula de mantenimiento
-> (Peterbilt); como de ella solo hay un costado, el otro es la misma imagen
-> en espejo, con sus zonas volteadas (izquierda <-> derecha).
-> Cada vista tiene sus zonas: el rectangulo (en % de la imagen) de cada parte
-> que se ve ahi, para iluminarla y elegirla. Las llantas se ubican por grupo
-> de ejes (delantero, traccion, remolque), numero de eje y lado, porque su
-> numero depende de la configuracion del vehiculo.
-
-- **`z(parte, x0, y0, x1, y1)`** · _función_
-  Arma una zona desde sus bordes (izquierda, arriba, derecha, abajo) en %.
-
-- **`ll(grupo, n, lado)`** · _función_
-  Llanta de afuera de un eje.
-
-- **`imagenesDe(marca)`** · _función_
-  Imagenes de la marca, o la mula generica si no hay.
-
-- **`otroLado(parte)`** · _función_
-  La misma parte del otro lado (para la imagen en espejo).
-
-- **`zonasEnEspejo(zonas)`** · _función_
-  Zonas de la imagen volteada horizontalmente.
-
-- **`espejo(im)`** · _función_
-  La imagen del otro costado: la misma en espejo, con las zonas volteadas.
-
-- **`vistasDe(marca)`** · _función_
-  Las tres vistas del camion de la marca: izquierda, frente y derecha.
-
-- **`parteDeZona(parte, configuracion)`** · _función_
-  Id de la parte de una zona para el vehiculo; null si su configuracion no la tiene (p. ej. un segundo eje de traccion).
+- **`tonoEstado(estado)`** · _función_
+  Color de la pastilla de un estado de viaje: verde cumplido, azul expedido,
+  gris anulado, amarillo mientras se envia, rojo los errores.
 
 ### `src/permisos.ts`
 

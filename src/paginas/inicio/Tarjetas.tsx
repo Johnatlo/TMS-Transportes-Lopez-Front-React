@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, soloDia } from "../../api/cliente";
+import { api } from "../../api/cliente";
 import MapaSeguimiento from "../../componentes/MapaSeguimiento";
 import MapaGps from "../../componentes/MapaGps";
 import UbicacionGps from "../../componentes/UbicacionGps";
@@ -19,6 +19,7 @@ import type { AlertaDocumento, Conductor, TramoGps, Trayecto, Viaje } from "../.
 import { useInicio } from "./DatosInicio";
 import { Esqueleto, Marco } from "./MarcoTarjeta";
 import { claseEstado, claveDia, diaMes, estadoViaje, hora, ruta, variacion, type Semana } from "./reglasInicio";
+import { fechaCorta } from "../../formato";
 
 /** Tarjeta de una sola cifra: una ficha (etiqueta, cifra grande y titulo). */
 function TarjetaCifra(props: Parameters<typeof Ficha>[0]) {
@@ -75,7 +76,7 @@ function AlertaDestacada({ alerta, icono, tono, vacio }: { alerta: AlertaDocumen
             </strong>
             <span>
               {dias < 0 ? `Vencio hace ${Math.abs(dias)} dias` : dias === 0 ? "Vence hoy" : `Vence en ${dias} dias`}
-              {alerta.fechaVencimiento ? ` · ${soloDia(alerta.fechaVencimiento)}` : ""}
+              {alerta.fechaVencimiento ? ` · ${fechaCorta(alerta.fechaVencimiento)}` : ""}
             </span>
           </>
         ) : (

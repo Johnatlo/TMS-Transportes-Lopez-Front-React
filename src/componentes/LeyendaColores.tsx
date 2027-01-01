@@ -1,9 +1,9 @@
 /**
  * Leyenda de los colores de las filas de un cuadro (ver
- * paginas/cuadro/colorFilas.ts): un cuadrito de cada color con lo que quiere
+ * paginas/cobros/cuadro/colorFilas.ts): un cuadrito de cada color con lo que quiere
  * decir en ese cuadro.
  */
-import type { ColorFila } from "../paginas/cuadro/colorFilas";
+import type { ColorFila } from "../paginas/cobros/cuadro/colorFilas";
 
 /** La leyenda: los colores que usa el cuadro, en orden. */
 export default function LeyendaColores({ colores }: { colores: Array<[Exclude<ColorFila, null>, string]> }) {

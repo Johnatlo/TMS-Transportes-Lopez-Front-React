@@ -3,11 +3,10 @@
  * Liquidacion de viajes y en la Cuenta del vehiculo: el valor y su estado
  * (pagado, por cobrar o falta registrar) y la fecha en que lo pago, igual que en el Cuadro pagos.
  */
-import { moneda } from "../api/cliente";
 import type { EstadoAnticipoEmpresa } from "../api/cliente";
-import { fechaCorta } from "../paginas/cuadro/estadosCuadro";
 import { Pastilla } from "./TablaDatos";
 import type { Columna } from "./TablaDatos";
+import { fechaCorta, moneda } from "../formato";
 
 /** Lo que se necesita del viaje. */
 export interface DatosAnticipoEmpresa {

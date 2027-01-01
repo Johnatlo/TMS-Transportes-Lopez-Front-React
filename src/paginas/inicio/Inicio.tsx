@@ -15,6 +15,7 @@ import { TABLAS_INICIO } from "./TablasInicio";
 import { ProveedorResumen } from "./ResumenInicio";
 import { GRUPOS, inicioDelRol, inicioUsable, ordenLectura, partesDe, tarjetaDeRuta, tarjetasDelRol } from "./catalogoInicio";
 import type { DefinicionTarjeta } from "./catalogoInicio";
+import { confirmar } from "../../componentes/Confirmar";
 
 /** Todas las tarjetas por id: las de operacion, las del resumen y las tablas. */
 const COMPONENTES: Record<string, () => JSX.Element> = { ...TARJETAS, ...TARJETAS_SOFI, ...TABLAS_INICIO };
@@ -188,7 +189,7 @@ function PaginaInicio() {
   }
 
   async function volverAlDelRol() {
-    if (!window.confirm("¿Volver al inicio de tu rol? Se pierde lo que personalizaste.")) return;
+    if (!(await confirmar("¿Volver al inicio de tu rol? Se pierde lo que personalizaste."))) return;
     setGuardando(true);
     try {
       await auth.borrarInicio();
