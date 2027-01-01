@@ -891,6 +891,65 @@ table.tabla-compacta td {
 .boton-con-texto {
   white-space: nowrap;
 }
+
+/* ---------- Botones globales ---------- */
+/* Boton de accion principal que sirve igual en un enlace (<Link>) o en un <button>: pildora con flecha. */
+.boton-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  padding: 0.5rem 0.95rem 0.5rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-sobre-acento);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.boton-accion:hover {
+  background: var(--color-accent-dark);
+  color: var(--color-sobre-acento);
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+.boton-accion:active {
+  transform: translateY(1px);
+}
+.boton-accion:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.boton-accion .flecha {
+  transition: transform 0.15s;
+}
+.boton-accion:hover .flecha {
+  transform: translateX(3px);
+}
+/* Liquidacion de conductores: los que no tienen viajes en el mes (al final y sin sumar al total). */
+tr.fila-sin-viajes > td {
+  color: var(--gris-500);
+}
+tr.fila-sin-viajes .principal {
+  color: var(--gris-500) !important;
+  font-weight: 500;
+}
+/* Boton chico (en tablas y ventanas): se suma a btn-primary o btn-secondary. */
+button.btn-chico {
+  padding: 0.3rem 0.7rem;
+  font-size: var(--texto-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+}
 @media (max-width: 640px) {
   .topbar .boton-con-texto {
     padding: 0.45rem 0.7rem;

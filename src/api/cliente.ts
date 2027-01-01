@@ -3723,6 +3723,9 @@ export interface ViajeConductor {
   /** El mes al que se paso a mano (null si cuenta en el de su fecha). */
   mesMovido?: string | null;
   notaMovido?: string | null;
+  /** Solo en viajesCercanos: el mes de su fecha (con el corte) y por que no se puede traer al mes que se ve (null si se puede). */
+  mesPropio?: string;
+  problemaTraer?: string | null;
   /** Empleado al que se le cuenta: quien manejo el viaje o, si no esta en Nomina, el asignado al vehiculo. */
   empleadoId: number | null;
   conductor: string | null;
@@ -3818,6 +3821,8 @@ export interface LiquidacionConductor {
   prestamosEn?: string | null;
   /** Por carro: cuantos carros van liquidados de cuantos. */
   parcial?: { liquidadas: number; de: number } | null;
+  /** Carros con la liquidacion del mes anterior hecha (0 = toda la del mes); vacio si no esta liquidado. */
+  liquidadoAnterior?: number[];
 }
 
 /** La liquidacion de un conductor en uno de sus carros del mes. */

@@ -122,12 +122,11 @@ function TarjetaVehiculo({ v, abierta, alAlternar }: { v: PerfilVehiculo; abiert
               <dd>{v.ultimosViajes[0] ? `${fechaCorta(v.ultimosViajes[0].fecha)} · ${v.ultimosViajes[0].empresa}` : "-"}</dd>
             </div>
           </dl>
-          <Link
-            className="btn-primary boton-con-texto"
-            style={{ justifySelf: "start", textDecoration: "none" }}
-            to={`/vehiculos/${encodeURIComponent(v.placa)}`}
-          >
+          <Link className="boton-accion" style={{ justifySelf: "start" }} to={`/vehiculos/${encodeURIComponent(v.placa)}`}>
             Ver perfil del vehiculo
+            <span className="flecha" aria-hidden>
+              →
+            </span>
           </Link>
         </div>
       )}

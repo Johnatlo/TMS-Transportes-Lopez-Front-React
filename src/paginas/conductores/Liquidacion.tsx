@@ -14,10 +14,14 @@
  * (la foto guardada), y sus cuentas de viaje y prestamos de ese mes no cambian
  * sin quitarla antes.
  *
- * Viajes del cierre: "Quitar de este mes" saca un viaje que ya se le pago el
+ * Viajes entre meses: "Quitar de este mes" saca un viaje que ya se le pago el
  * mes anterior (por ejemplo el 28/10, que antes del corte del 27 al 26 entro
- * en octubre) o lo pasa al siguiente; "Traer viajes del cierre" trae a este
- * mes viajes de la ultima semana del anterior o de la primera del siguiente.
+ * en octubre) o lo pasa a otro mes; "Traer viajes" trae a este mes cualquier
+ * viaje del mes anterior o del siguiente (los que no se pueden, con la razon);
+ * "Salieron de este mes" muestra los que se pasaron a otro, con "Devolver".
+ *
+ * Los conductores sin viajes en el mes tambien salen (para traerles viajes),
+ * al final y en gris; no suman al total a pagar mientras no se liquiden.
  */
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -40,14 +44,17 @@ import type { FiltroEmpresa } from "./LiquidacionConductores";
 
 /** Liquidacion de todos los conductores de un mes. */
 export default function Liquidacion({ mes, empresa, irACuentas }: { mes: string; empresa: FiltroEmpresa; irACuentas: () => void }) {
-  const carga = useDatos(() => Promise.all([apiConductores.liquidacion(mes), apiConductores.viajes(mes)]), [mes]);
+  const carga = useDatos(() => Promise.all([apiConductores.liquidacion(mes), apiConductores.viajes(mes), apiConductores.viajesCercanos(mes)]), [mes]);
   const [error, setError] = useState<string | null>(null);
   if (carga.cargando && !carga.datos) return <Cargando que="la liquidacion" />;
   if (carga.error || !carga.datos) return <ErrorCarga mensaje={carga.error ?? "Sin datos"} alReintentar={carga.recargar} />;
-  const [liq, viajes] = carga.datos;
-  // El rol total filtra por la empresa del conductor (M&C ya llega solo con los suyos).
-  const filas = liq.conductores.filter((c) => empresa === "TODAS" || c.empresa === empresa);
-  const total = (f: (c: LiquidacionConductor) => number | null) => filas.reduce((s, c) => s + (f(c) ?? 0), 0);
+  const [liq, viajes, cercanos] = carga.datos;
+  // El rol total filtra por la empresa del conductor (M&C ya llega solo con los suyos). Los sin viajes van al final.
+  const filas = liq.conductores.filter((c) => empresa === "TODAS" || c.empresa === empresa).sort((a, b) => Number(sinViajes(a)) - Number(sinViajes(b)));
+  // Los totales sin los conductores sin viajes que aun no se liquidan (solo saldria su sueldo).
+  const cuentan = filas.filter((c) => !sinViajes(c));
+  const total = (f: (c: LiquidacionConductor) => number | null) => cuentan.reduce((s, c) => s + (f(c) ?? 0), 0);
+  const nSinViajes = filas.length - cuentan.length;
 
   /** Ejecuta un cambio y recarga. */
   async function accion(fn: () => Promise<unknown>) {
@@ -69,7 +76,8 @@ export default function Liquidacion({ mes, empresa, irACuentas }: { mes: string;
         <>
           <span className="principal">{c.nombre}</span>
           <span className="dato-sec">
-            {c.viajes} viaje(s){c.viajesSinCuenta ? ` · ${c.viajesSinCuenta} sin cuenta` : ""}
+            {c.viajes ? `${c.viajes} viaje(s)` : "Sin viajes este mes"}
+            {c.viajesSinCuenta ? ` · ${c.viajesSinCuenta} sin cuenta` : ""}
           </span>
         </>
       ),
@@ -154,10 +162,15 @@ export default function Liquidacion({ mes, empresa, irACuentas }: { mes: string;
           dinero
           titulo={`Producido conductor de ${nombreMes(mes)}`}
           valor={moneda(total((c) => c.producido))}
-          detalle={`${filas.length} conductor(es)`}
+          detalle={`${cuentan.length} conductor(es)${nSinViajes ? ` · ${nSinViajes} sin viajes` : ""}`}
         />
         <Indicador dinero titulo="Rojo de las cuentas de viaje" valor={moneda(total((c) => c.saldoCuentas))} detalle="+ se les debe / - deben" />
-        <Indicador dinero titulo="Total a pagar" valor={moneda(total((c) => c.totalAPagar))} detalle={`${filas.filter((c) => c.pagada).length} liquidado(s)`} />
+        <Indicador
+          dinero
+          titulo="Total a pagar"
+          valor={moneda(total((c) => c.totalAPagar))}
+          detalle={`${filas.filter((c) => c.pagada).length} liquidado(s)${nSinViajes ? " · sin contar los sin viajes" : ""}`}
+        />
         <Indicador
           titulo="Viajes sin conductor"
           valor={liq.viajesSinConductor}
@@ -189,14 +202,49 @@ export default function Liquidacion({ mes, empresa, irACuentas }: { mes: string;
           clave={(c) => c.empleadoId}
           nombreArchivo={`liquidacion-conductores-${mes}`}
           placeholderBusqueda="Buscar conductor..."
-          vacio="No hay conductores con viajes, nomina o prestamos en ese mes."
+          vacio="No hay conductores en ese mes."
+          claseFila={(c) => (sinViajes(c) ? "fila-sin-viajes" : undefined)}
           detalle={(c) => (
-            <DetalleLiquidacion c={c} mes={mes} viajes={viajes.filter((v) => v.empleadoId === c.empleadoId)} irACuentas={irACuentas} accion={accion} />
+            <DetalleLiquidacion
+              c={c}
+              mes={mes}
+              viajes={viajes.filter((v) => v.empleadoId === c.empleadoId)}
+              cercanos={cercanos.filter((v) => v.empleadoId === c.empleadoId)}
+              irACuentas={irACuentas}
+              accion={accion}
+            />
           )}
         />
       </div>
     </>
   );
+}
+
+/** Por que no se puede mover un viaje: en varias lineas y con el nombre del mes (el servidor manda "2026-11"). */
+const Razon = ({ texto }: { texto: string }) => (
+  <span className="texto-aviso" style={{ display: "inline-block", whiteSpace: "normal", maxWidth: "18rem", fontSize: "var(--texto-xs)" }}>
+    {texto.replace(/\d{4}-\d{2}/g, (m) => nombreMes(m))}
+  </span>
+);
+
+/** Sin viajes en el mes y sin liquidar: sale al final, en gris, y no suma al total. */
+const sinViajes = (c: LiquidacionConductor) => c.viajes === 0 && !c.pagada && !c.parcial?.liquidadas;
+
+/**
+ * Corre un cambio con accion (que recarga) y devuelve el error, o null si
+ * salio bien: para mostrarlo dentro de una ventana (el aviso de la pagina
+ * queda detras de ella).
+ */
+async function intentar(accion: (fn: () => Promise<unknown>) => Promise<void>, fn: () => Promise<unknown>): Promise<string | null> {
+  let fallo = null as string | null;
+  await accion(async () => {
+    try {
+      await fn();
+    } catch (exc) {
+      fallo = exc instanceof Error ? exc.message : "No se pudo guardar.";
+    }
+  });
+  return fallo;
 }
 
 /** Un renglon del desglose. */
@@ -212,12 +260,15 @@ function DetalleLiquidacion({
   c,
   mes,
   viajes,
+  cercanos,
   irACuentas,
   accion,
 }: {
   c: LiquidacionConductor;
   mes: string;
   viajes: ViajeConductor[];
+  /** Sus viajes de los meses vecinos (para traer) y los que salieron de este mes. */
+  cercanos: ViajeConductor[];
   irACuentas: () => void;
   accion: (fn: () => Promise<unknown>) => Promise<void>;
 }) {
@@ -225,7 +276,11 @@ function DetalleLiquidacion({
   const [verHoja, setVerHoja] = useState(false);
   const [moviendo, setMoviendo] = useState<ViajeConductor | null>(null);
   const [trayendo, setTrayendo] = useState(false);
+  const [devolviendo, setDevolviendo] = useState<number | null>(null);
+  const [avisoSalieron, setAvisoSalieron] = useState<string | null>(null);
   const n = c.nomina;
+  const salieron = cercanos.filter((v) => v.mesPropio === mes);
+  const paraTraer = cercanos.filter((v) => v.mesPropio !== mes);
   return (
     <div className="detalle-tanqueo" onClick={(e) => e.stopPropagation()}>
       {c.congelada && (
@@ -369,7 +424,7 @@ function DetalleLiquidacion({
               }
               onClick={() =>
                 window.confirm(
-                  `¿Liquidar a ${c.nombre} por ${moneda(c.totalAPagar)}? Su nomina se carga de una vez a los gastos de sus vehiculos (para la rentabilidad y el reparto a socios) y en Nomina su linea queda con estos valores.`,
+                  `${c.viajes === 0 ? `${c.nombre} no tiene viajes en ${nombreMes(mes)}: solo se le pagaria la nomina (sueldo). Si le falta traer viajes, hazlo antes.\n\n` : ""}¿Liquidar a ${c.nombre} por ${moneda(c.totalAPagar)}? Su nomina se carga de una vez a los gastos de sus vehiculos (para la rentabilidad y el reparto a socios) y en Nomina su linea queda con estos valores.`,
                 ) && accion(() => apiConductores.pagar(c.empleadoId, mes, fechaPago))
               }
             >
@@ -449,13 +504,61 @@ function DetalleLiquidacion({
           />
         </div>
       )}
+      {salieron.length > 0 && (
+        <div style={{ marginTop: "0.8rem" }}>
+          <h5 style={{ margin: "0 0 0.3rem" }}>Salieron de este mes</h5>
+          {avisoSalieron && <div className="alert danger">{avisoSalieron}</div>}
+          <MiniTabla
+            filas={salieron}
+            clave={(v) => v.cuadroViajeId}
+            nombre="viajes"
+            visibles={5}
+            columnas={[
+              { titulo: "Fecha", celda: (v) => fechaCorta(v.fecha) },
+              { titulo: "Placa", celda: (v) => <strong>{placaConGuion(v.placa)}</strong> },
+              { titulo: "Cliente", celda: (v) => v.cliente },
+              { titulo: "Producido", num: true, celda: (v) => (v.producido === null ? "-" : moneda(v.producido)) },
+              { titulo: "Cuenta en", celda: (v) => (v.mesConductor ? nombreMes(v.mesConductor) : "-") },
+              { titulo: "Nota", celda: (v) => <span className="dato-sec">{v.notaMovido ?? "-"}</span> },
+              {
+                titulo: "",
+                celda: (v) =>
+                  c.congelada ? null : v.problemaTraer ? (
+                    <Razon texto={v.problemaTraer} />
+                  ) : (
+                    <button
+                      className="btn-secondary btn-chico"
+                      disabled={devolviendo !== null}
+                      title={`Vuelve a contar en ${nombreMes(mes)}`}
+                      onClick={async () => {
+                        setDevolviendo(v.cuadroViajeId);
+                        setAvisoSalieron(await intentar(accion, () => apiConductores.moverDeMes(v.cuadroViajeId, { mes: null })));
+                        setDevolviendo(null);
+                      }}
+                    >
+                      {devolviendo === v.cuadroViajeId ? "Devolviendo..." : "Devolver"}
+                    </button>
+                  ),
+              },
+            ]}
+          />
+        </div>
+      )}
       {!c.congelada && (
         <button className="btn-link" style={{ marginTop: "0.5rem" }} onClick={() => setTrayendo(true)}>
-          Traer viajes del cierre (ultima semana del mes anterior o primera del siguiente)
+          Traer viajes de {nombreMes(mesVecino(mes, -1))} o {nombreMes(mesVecino(mes, 1))}
         </button>
       )}
-      {moviendo && <QuitarDelMes viaje={moviendo} mes={mes} accion={accion} alCerrar={() => setMoviendo(null)} />}
-      {trayendo && <TraerDelCierre c={c} mes={mes} accion={accion} alCerrar={() => setTrayendo(false)} />}
+      {moviendo && (
+        <QuitarDelMes
+          viaje={moviendo}
+          mes={mes}
+          anteriorLiquidado={(c.liquidadoAnterior ?? []).some((x) => x === 0 || x === moviendo.vehiculoId)}
+          accion={accion}
+          alCerrar={() => setMoviendo(null)}
+        />
+      )}
+      {trayendo && <TraerViajes c={c} mes={mes} viajes={paraTraer} accion={accion} alCerrar={() => setTrayendo(false)} />}
     </div>
   );
 }
@@ -468,17 +571,22 @@ function mesVecino(mes: string, paso: 1 | -1): string {
 }
 
 /**
- * Saca un viaje de la liquidacion de este mes: al mes anterior (ya se le
- * pago ahi; no se le vuelve a pagar) o al siguiente. Con una nota del porque.
+ * Saca un viaje de la liquidacion de este mes: al mes anterior (si ya esta
+ * liquidado, ya se le pago ahi y no se le vuelve a pagar; si no, entra a esa
+ * liquidacion y se le paga ahi) o al siguiente. Con una nota del porque; si no
+ * se puede, el aviso sale en la ventana.
  */
 function QuitarDelMes({
   viaje,
   mes,
+  anteriorLiquidado,
   accion,
   alCerrar,
 }: {
   viaje: ViajeConductor;
   mes: string;
+  /** La liquidacion del mes anterior de este conductor (en este carro) ya esta hecha. */
+  anteriorLiquidado: boolean;
   accion: (fn: () => Promise<unknown>) => Promise<void>;
   alCerrar: () => void;
 }) {
@@ -486,6 +594,8 @@ function QuitarDelMes({
   const siguiente = mesVecino(mes, 1);
   const [destino, setDestino] = useState(anterior);
   const [nota, setNota] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
   return (
     <Modal
       titulo={`Quitar de ${nombreMes(mes)} · ${placaConGuion(viaje.placa)} ${fechaCorta(viaje.fecha)}`}
@@ -497,23 +607,30 @@ function QuitarDelMes({
           </button>
           <button
             className="btn-primary"
+            disabled={enviando}
             onClick={async () => {
-              await accion(() => apiConductores.moverDeMes(viaje.cuadroViajeId, { mes: destino, nota: nota || undefined }));
-              alCerrar();
+              setEnviando(true);
+              const fallo = await intentar(accion, () => apiConductores.moverDeMes(viaje.cuadroViajeId, { mes: destino, nota: nota || undefined }));
+              setEnviando(false);
+              if (fallo) setAviso(fallo);
+              else alCerrar();
             }}
           >
-            Quitar de {nombreMes(mes)}
+            {enviando ? "Quitando..." : `Quitar de ${nombreMes(mes)}`}
           </button>
         </>
       }
     >
+      {aviso && <div className="alert danger">{aviso}</div>}
       <p className="dato-sec" style={{ marginTop: 0 }}>
         {viaje.cliente} · {viaje.remision ? `remision ${viaje.remision}` : (viaje.manifiesto ?? "")}. El viaje no se borra del Cuadro ni de la rentabilidad:
         solo deja de contar en esta liquidacion.
       </p>
       <label className="opcion-radio">
         <input type="radio" checked={destino === anterior} onChange={() => setDestino(anterior)} />
-        Ya se le liquido en {nombreMes(anterior)} (no se le vuelve a pagar)
+        {anteriorLiquidado
+          ? `Ya se le pago en la liquidacion de ${nombreMes(anterior)} (ya esta liquidada: no se le vuelve a pagar)`
+          : `Pasarlo a la liquidacion de ${nombreMes(anterior)} (aun no esta liquidada: se le paga ahi)`}
       </label>
       <label className="opcion-radio">
         <input type="radio" checked={destino === siguiente} onChange={() => setDestino(siguiente)} />
@@ -528,23 +645,27 @@ function QuitarDelMes({
 }
 
 /**
- * Viajes del conductor cerca del cierre que cuentan en otro mes (la ultima
- * semana del periodo anterior o la primera del siguiente, o los que se
- * sacaron de este): "Traer" los pasa a la liquidacion de este mes.
+ * Viajes del conductor del mes anterior y del siguiente que cuentan en otro
+ * mes, por mes: "Traer aqui" los pasa a la liquidacion de este mes. Los que no
+ * se pueden (la liquidacion de donde salen ya esta hecha) salen con la razon;
+ * si algo falla, el aviso sale en la ventana.
  */
-function TraerDelCierre({
+function TraerViajes({
   c,
   mes,
+  viajes,
   accion,
   alCerrar,
 }: {
   c: LiquidacionConductor;
   mes: string;
+  viajes: ViajeConductor[];
   accion: (fn: () => Promise<unknown>) => Promise<void>;
   alCerrar: () => void;
 }) {
-  const carga = useDatos(() => apiConductores.viajesCercanos(mes), [mes]);
-  const suyos = (carga.datos ?? []).filter((v) => v.empleadoId === c.empleadoId);
+  const [trayendo, setTrayendo] = useState<number | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const meses = [...new Set(viajes.map((v) => v.mesConductor ?? ""))].sort();
   return (
     <Modal
       titulo={`Traer viajes a ${nombreMes(mes)} · ${c.nombre}`}
@@ -556,40 +677,50 @@ function TraerDelCierre({
         </button>
       }
     >
-      {carga.cargando && !carga.datos ? (
-        <Cargando que="los viajes del cierre" />
-      ) : carga.error ? (
-        <ErrorCarga mensaje={carga.error} alReintentar={carga.recargar} />
-      ) : suyos.length === 0 ? (
-        <p className="dato-sec">No hay viajes de {c.nombre} cerca del cierre que cuenten en otro mes.</p>
+      {aviso && <div className="alert danger">{aviso}</div>}
+      {viajes.length === 0 ? (
+        <p className="dato-sec">
+          {c.nombre} no tiene viajes de {nombreMes(mesVecino(mes, -1))} ni de {nombreMes(mesVecino(mes, 1))} que cuenten en otro mes.
+        </p>
       ) : (
-        <MiniTabla
-          filas={suyos}
-          clave={(v) => v.cuadroViajeId}
-          nombre="viajes"
-          visibles={20}
-          columnas={[
-            { titulo: "Fecha", celda: (v) => fechaCorta(v.fecha) },
-            { titulo: "Placa", celda: (v) => <strong>{placaConGuion(v.placa)}</strong> },
-            { titulo: "Cliente", celda: (v) => v.cliente },
-            { titulo: "Producido", num: true, celda: (v) => (v.producido === null ? "-" : moneda(v.producido)) },
-            { titulo: "Cuenta en", celda: (v) => (v.mesConductor ? nombreMes(v.mesConductor) : "-") },
-            {
-              titulo: "",
-              celda: (v) => (
-                <button
-                  className="btn-secondary"
-                  onClick={async () => {
-                    await accion(() => apiConductores.moverDeMes(v.cuadroViajeId, { mes, nota: `Traido a ${nombreMes(mes)}` }));
-                    carga.recargar();
-                  }}
-                >
-                  Traer a {nombreMes(mes)}
-                </button>
-              ),
-            },
-          ]}
-        />
+        meses.map((m) => (
+          <div key={m} style={{ marginBottom: "0.8rem" }}>
+            <h5 style={{ margin: "0 0 0.3rem" }}>Cuentan en {m ? nombreMes(m) : "-"}</h5>
+            <MiniTabla
+              filas={viajes.filter((v) => (v.mesConductor ?? "") === m)}
+              clave={(v) => v.cuadroViajeId}
+              nombre="viajes"
+              visibles={10}
+              columnas={[
+                { titulo: "Fecha", celda: (v) => fechaCorta(v.fecha) },
+                { titulo: "Placa", celda: (v) => <strong>{placaConGuion(v.placa)}</strong> },
+                { titulo: "Cliente", celda: (v) => v.cliente },
+                { titulo: "Remision", celda: (v) => <span className="codigo">{v.remision ?? v.manifiesto ?? "-"}</span> },
+                { titulo: "Producido", num: true, celda: (v) => (v.producido === null ? "-" : moneda(v.producido)) },
+                {
+                  titulo: "",
+                  celda: (v) =>
+                    v.problemaTraer ? (
+                      <Razon texto={v.problemaTraer} />
+                    ) : (
+                      <button
+                        className="btn-secondary btn-chico"
+                        disabled={trayendo !== null}
+                        title={`Pasar este viaje a la liquidacion de ${nombreMes(mes)}`}
+                        onClick={async () => {
+                          setTrayendo(v.cuadroViajeId);
+                          setAviso(await intentar(accion, () => apiConductores.moverDeMes(v.cuadroViajeId, { mes, nota: `Traido a ${nombreMes(mes)}` })));
+                          setTrayendo(null);
+                        }}
+                      >
+                        {trayendo === v.cuadroViajeId ? "Trayendo..." : "Traer aqui"}
+                      </button>
+                    ),
+                },
+              ]}
+            />
+          </div>
+        ))
       )}
     </Modal>
   );
