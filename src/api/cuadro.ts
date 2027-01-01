@@ -505,9 +505,27 @@ export interface NotaCuadro {
   autor: string | null;
 }
 
+/**
+ * Otra fila del mismo viaje (trayecto): otra remesa del manifiesto en la misma placa o un
+ * reconocido del viaje. Las cuentas del viaje se llevan juntas para todas sus filas.
+ */
+export interface FilaMismoViaje {
+  id: number;
+  remesa: string | null;
+  remision: string | null;
+  empresa: string | null;
+  reconocido: boolean;
+  anticipos: number;
+  cuentaViaje: boolean;
+}
+
 export interface DetalleCuadro extends FilaCuadro {
   anticipos: AnticipoBomba[];
   listaNotas: NotaCuadro[];
+  /** Las otras filas del mismo viaje (vacio si el viaje es una sola fila). */
+  mismoViaje?: FilaMismoViaje[];
+  /** Esta fila tiene la cuenta de viaje. */
+  cuentaViajeAqui?: boolean;
 }
 
 export interface Bomba {

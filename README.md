@@ -175,7 +175,7 @@ entrada indica la firma, el tipo (función, componente, método) y qué hace y
 cómo.
 
 <!-- REFERENCIA:INICIO -->
-_1227 funciones, componentes, métodos y rutas en 188 archivos._
+_1229 funciones, componentes, métodos y rutas en 188 archivos._
 
 - [`src/App.tsx`](#srcapptsx) (2)
 - [`src/api/cliente.ts`](#srcapiclientets) (97)
@@ -257,7 +257,7 @@ _1227 funciones, componentes, métodos y rutas en 188 archivos._
 - [`src/paginas/cobros/cuadro/CampoValorAnticipo.tsx`](#srcpaginascobroscuadrocampovaloranticipotsx) (1)
 - [`src/paginas/cobros/cuadro/CuadroAnticipos.tsx`](#srcpaginascobroscuadrocuadroanticipostsx) (10)
 - [`src/paginas/cobros/cuadro/CuadroCentral.tsx`](#srcpaginascobroscuadrocuadrocentraltsx) (4)
-- [`src/paginas/cobros/cuadro/DetalleCuadro.tsx`](#srcpaginascobroscuadrodetallecuadrotsx) (8)
+- [`src/paginas/cobros/cuadro/DetalleCuadro.tsx`](#srcpaginascobroscuadrodetallecuadrotsx) (10)
 - [`src/paginas/cobros/cuadro/EnvioFacturacion.tsx`](#srcpaginascobroscuadroenviofacturaciontsx) (3)
 - [`src/paginas/cobros/cuadro/ImportarAnticipos.tsx`](#srcpaginascobroscuadroimportaranticipostsx) (2)
 - [`src/paginas/cobros/cuadro/ImportarPagos.tsx`](#srcpaginascobroscuadroimportarpagostsx) (2)
@@ -3358,6 +3358,14 @@ _1227 funciones, componentes, métodos y rutas en 188 archivos._
 
 - **`pesos(v)`** · _función_
   Numero de un campo de pesos ("" -> 0).
+
+- **`nombreFila(x)`** · _función_
+  Como se nombra una fila del viaje en el aviso: cliente y remesa (o remision).
+
+- **`AvisoMismoViaje({...})`** · _componente React_
+  Aviso de un viaje con varias filas en el cuadro (remesas del mismo manifiesto o reconocidos):
+  las cuentas del viaje (anticipos y cuenta de viaje) se llevan juntas, por viaje y no por
+  remesa, y dice en que fila esta la cuenta de viaje y cuanto hay de anticipos en cada una.
 
 - **`Anticipos({...})`** · _componente React_
   Anticipos del viaje (aparte del anticipo del manifiesto): cada tramo con su

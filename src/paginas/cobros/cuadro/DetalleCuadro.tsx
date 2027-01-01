@@ -202,6 +202,7 @@ export default function DetalleCuadro({
           </div>
           {error && <div className="alert danger">{error}</div>}
           {aviso && <div className="alert success">{aviso}</div>}
+          <AvisoMismoViaje d={d} />
           {d.anulado && d.reemplazoSugerido && (
             <div className="alert info">
               Este manifiesto se anulo. Parece que se volvio a expedir como el manifiesto <strong>{d.reemplazoSugerido.manifiesto ?? "sin numero"}</strong> del{" "}
@@ -210,7 +211,9 @@ export default function DetalleCuadro({
                 className="btn-link"
                 onClick={async () => {
                   if (
-                    !(await confirmar("¿Unir? Al nuevo le pasa lo registrado aqui (anticipos, notas, cuenta de viaje y lo que este vacio alla) y esta fila anulada se borra."))
+                    !(await confirmar(
+                      "¿Unir? Al nuevo le pasa lo registrado aqui (anticipos, notas, cuenta de viaje y lo que este vacio alla) y esta fila anulada se borra.",
+                    ))
                   )
                     return;
                   try {
@@ -473,7 +476,12 @@ export default function DetalleCuadro({
                           className="btn-secondary"
                           onClick={() =>
                             aplicar(() =>
-                              apiCuadro.revisar(id, quien, true, fechaRevision[quien] && fechaRevision[quien] !== hoyColombia() ? fechaRevision[quien] : undefined),
+                              apiCuadro.revisar(
+                                id,
+                                quien,
+                                true,
+                                fechaRevision[quien] && fechaRevision[quien] !== hoyColombia() ? fechaRevision[quien] : undefined,
+                              ),
                             )
                           }
                         >
@@ -523,6 +531,37 @@ type FormularioAnticipo = ReturnType<typeof anticipoVacio>;
 
 /** Numero de un campo de pesos ("" -> 0). */
 const pesos = (v: string) => (v.trim() === "" ? 0 : Number(v) || 0);
+
+/** Como se nombra una fila del viaje en el aviso: cliente y remesa (o remision). */
+const nombreFila = (x: { empresa: string | null; remesa: string | null; remision: string | null }) =>
+  `${x.empresa ?? "-"}${x.remesa ? ` (remesa ${x.remesa})` : x.remision ? ` (rem. ${x.remision})` : ""}`;
+
+/**
+ * Aviso de un viaje con varias filas en el cuadro (remesas del mismo manifiesto o reconocidos):
+ * las cuentas del viaje (anticipos y cuenta de viaje) se llevan juntas, por viaje y no por
+ * remesa, y dice en que fila esta la cuenta de viaje y cuanto hay de anticipos en cada una.
+ */
+function AvisoMismoViaje({ d }: { d: Detalle }) {
+  const otras = d.mismoViaje ?? [];
+  if (!otras.length) return null;
+  const conCuenta = otras.find((x) => x.cuentaViaje);
+  const total = d.totalAnticipos + otras.reduce((s, x) => s + x.anticipos, 0);
+  return (
+    <div className="alert warning">
+      <strong>Este viaje tiene {otras.length === 1 ? "otra fila" : `${otras.length} filas mas`} en el cuadro:</strong>{" "}
+      {otras.map((x) => `${nombreFila(x)}${x.reconocido ? " · reconocido" : ""}`).join("; ")}. Las cuentas del viaje (anticipos y cuenta de viaje) se llevan
+      juntas, por viaje y no por remesa:{" "}
+      {d.cuentaViajeAqui
+        ? "la cuenta de viaje esta en esta fila y suma los anticipos de todas."
+        : conCuenta
+          ? `la cuenta de viaje esta en la fila de ${nombreFila(conCuenta)} y suma los anticipos de todas.`
+          : "todavia ninguna fila tiene cuenta de viaje."}{" "}
+      Anticipos del viaje completo: <strong>{moneda(total)}</strong> (esta fila {moneda(d.totalAnticipos)}
+      {otras.map((x) => `; ${x.empresa ?? "otra"} ${moneda(x.anticipos)}`).join("")}). Revisa las otras filas antes de anotar un anticipo, para no cargarlo dos
+      veces.
+    </div>
+  );
+}
 
 /**
  * Anticipos del viaje (aparte del anticipo del manifiesto): cada tramo con su
@@ -665,9 +704,11 @@ function Anticipos({ d, aplicar, enfocar }: { d: Detalle; aplicar: Aplicar; enfo
                       type="button"
                       className="btn-link"
                       onClick={async () =>
-                        (await confirmar(a.tramo === "IDA" && a.idaYVuelta
+                        (await confirmar(
+                          a.tramo === "IDA" && a.idaYVuelta
                             ? "¿Quitar este anticipo? Si su vuelta aun no se asigno a otro viaje, tambien se quita."
-                            : "¿Quitar este anticipo?")) && aplicar(() => apiCuadro.borrarAnticipo(d.id, a.id))
+                            : "¿Quitar este anticipo?",
+                        )) && aplicar(() => apiCuadro.borrarAnticipo(d.id, a.id))
                       }
                     >
                       Quitar
@@ -850,9 +891,7 @@ function AcuerdoExcedente({
         <input type="checkbox" checked={d.cruceExcedente} onChange={(e) => alMarcarCruce(e.target.checked)} />
         Viaje de cruce: no se factura; se le paga al vehiculo con el excedente del acuerdo
       </label>
-      <div className="campos-cuadro">
-        {campo("valorAcordadoManual", "Valor del viaje a mano (si no, el acordado de la tarifa)", "number", { min: 0 })}
-      </div>
+      <div className="campos-cuadro">{campo("valorAcordadoManual", "Valor del viaje a mano (si no, el acordado de la tarifa)", "number", { min: 0 })}</div>
     </div>
   );
 }
